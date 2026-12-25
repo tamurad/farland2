@@ -422,11 +422,6 @@ public sealed partial class BattleScreen
             return false;
         if (waitingForCloud || resolvingTurn)
             return true;
-        if (inventory.Stamina < 1)
-        {
-            ReturnToTown("スタミナを使い切ったので、街に戻った。");
-            return true;
-        }
         waitingForCloud = true;
         string area = runArea,
             quest = runQuest;

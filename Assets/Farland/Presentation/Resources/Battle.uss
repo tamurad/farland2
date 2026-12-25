@@ -328,6 +328,11 @@ Button:disabled { opacity:.61; }
 #endActions #continue { flex-grow: 1.32; color: #ffefd1; background-color: #782b2e; }
 #endActions #continue:hover { background-color: #97412b; }
 #endActions #continue:active { background-color: #af5825; }
+#hud #endActions #continue:disabled {
+    background-color:#20202c; border-color:#876956; color:#c9c5c2; opacity:1;
+    font-size:24px; letter-spacing:0; padding:0;
+    -unity-font-definition:resource("NotoSansJP-Regular");
+}
 #hud.fieldBattle #info { font-size: 26px; letter-spacing: 1px; }
 #hud .impact, #skill {
     -unity-font-definition: resource("ShipporiMincho-Bold");

@@ -18,6 +18,8 @@ public sealed partial class BattleScreen
     int autoStartFrame,
         countdownNumber;
     float autoRemaining;
+    int shownStamina,
+        shownRecovery;
 
     void BindAuto()
     {
@@ -53,6 +55,37 @@ public sealed partial class BattleScreen
             pickingMode = PickingMode.Ignore,
         };
         continueButton.Add(countdownBar);
+    }
+
+    // A prepaid fight is still playable when the unreserved balance is zero.
+    // Allow auto to finish the last fight, then wait for a manual restart.
+    void RefreshBattleStamina(bool newTurn = false)
+    {
+        int stamina = StaminaLeft;
+        if (newTurn || stamina != shownStamina)
+        {
+            shownStamina = stamina;
+            ShowRound(stamina);
+        }
+        bool available = !CanContinue || stamina > 0;
+        if (newTurn || continueButton.enabledSelf != available)
+        {
+            continueButton.SetEnabled(available);
+            if (!available)
+                autoWanted = false;
+            bool mayAutomate = !duel.Finished || (CanContinue && available);
+            autoToggle.SetEnabled(mayAutomate && !(waitingVisit && card?.Phantom == true));
+            SetAuto(mayAutomate && autoWanted);
+            shownRecovery = -1;
+        }
+        if (available)
+            return;
+        int wait = inventory.StaminaWait;
+        if (shownRecovery == wait)
+            return;
+        shownRecovery = wait;
+        continueButton.text =
+            $"戦闘を続ける\n<color=#ffbd94>スタミナ不足　回復まで {wait / 60}:{wait % 60:00}</color>";
     }
 
     // All actions, including continuing early, go
@@ -92,6 +125,7 @@ public sealed partial class BattleScreen
             inTown
             || sequence != null
             || !CanContinue
+            || StaminaLeft < 1
             || ExplorationBusy
             || ResupplyBeforeContinue()
         )
@@ -117,8 +151,8 @@ public sealed partial class BattleScreen
     {
         applicationPaused = paused;
         autoStartFrame = Time.frameCount;
-        // In a sortie the next settlement reads the stamina again.
-        if (!paused && inTown && home == null)
+        // After settlement a player may wait here for a point while the app sleeps.
+        if (!paused && home == null && (inTown || (runId == null && CanContinue)))
             Cloud?.Refresh();
     }
 

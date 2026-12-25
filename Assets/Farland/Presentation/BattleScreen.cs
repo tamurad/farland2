@@ -696,9 +696,7 @@ public sealed partial class BattleScreen : MonoBehaviour
         root.Q("endActions").style.display =
             commanding || waitingVisit ? DisplayStyle.None : DisplayStyle.Flex;
         continueButton.style.display = CanContinue ? DisplayStyle.Flex : DisplayStyle.None;
-        bool mayAutomate = !duel.Finished || CanContinue;
-        autoToggle.SetEnabled(mayAutomate && !(waitingVisit && card?.Phantom == true));
-        SetAuto(mayAutomate && autoWanted);
+        RefreshBattleStamina(newTurn: true);
         Button("next").text = "街に戻る";
         Button("next").style.visibility = duel.RivalOpens
             ? Visibility.Hidden
@@ -708,14 +706,6 @@ public sealed partial class BattleScreen : MonoBehaviour
         ShowDefense(true, duel.RivalDefense);
         ShowWeaken(false, duel.HeroWeakenTurns);
         ShowWeaken(true, duel.RivalWeakenTurns);
-        string location =
-            card?.Special == true ? $"★{card.stars} {card.title}" + (card.floor > 0 ? $"  {card.floor}階" : "")
-            : duel.Foe.QuestId != null ? $"討伐依頼　{duel.Foe.Name}"
-            : InField ? $"{activeField.title}　第{wins + (duel.Rival == 0 ? 0 : 1)}戦"
-            : town.Title;
-        Label("round").text = duel.Foe.Visit
-            ? $"{location}　/　スタミナ {StaminaLeft}"
-            : $"{location}　/　TURN {duel.Turn - (duel.Finished ? 1 : 0):00}　/　スタミナ {StaminaLeft}";
         Label("info").text = Message(parried);
         bool explainingSkill = doubleBlow && guide.ExplainDoubleBlow(hud, duel, ShowBattleGuide);
         if (!explainingSkill)
@@ -725,6 +715,18 @@ public sealed partial class BattleScreen : MonoBehaviour
         FinishExploration();
         if (duel.Rival == 0)
             VictorySound();
+    }
+
+    void ShowRound(int stamina)
+    {
+        string location =
+            card?.Special == true ? $"★{card.stars} {card.title}" + (card.floor > 0 ? $"  {card.floor}階" : "")
+            : duel.Foe.QuestId != null ? $"討伐依頼　{duel.Foe.Name}"
+            : InField ? $"{activeField.title}　第{wins + (duel.Rival == 0 ? 0 : 1)}戦"
+            : town.Title;
+        Label("round").text = duel.Foe.Visit
+            ? $"{location}　/　スタミナ {stamina}"
+            : $"{location}　/　TURN {duel.Turn - (duel.Finished ? 1 : 0):00}　/　スタミナ {stamina}";
     }
 
     void ShowBattleGuide()
@@ -1022,6 +1024,8 @@ public sealed partial class BattleScreen : MonoBehaviour
             arena.AdvanceArrival(RevealDelta, SceneTop);
         if (sequence != null)
             Advance(dt);
+        if (sequence == null && InField)
+            RefreshBattleStamina();
         TickExploration(dt);
         TickOpening();
         TickAuto();

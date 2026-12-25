@@ -112,6 +112,72 @@ public static partial class BattleCheck
         Expect(screen.ReplayInventory.Stamina == 0, "opening the panel paid a reward");
         Press("journalBack");
         yield return null;
-        Debug.Log("Stamina row, panel, herb price, recovery, verified ad and limits checks passed");
+        // Spend the last point in the field. Offline checks do not reserve it on departure.
+        foreach (var f in ReloadFromSnapshot(Save(1, 0, 0, 1318, 150)))
+            yield return f;
+        bag = screen.ReplayInventory;
+        var again = root.Q<Button>("continue");
+        var auto = root.Q<Button>("auto");
+        void WaitForPoint(int elapsed)
+        {
+            long start = (long)(Time.realtimeSinceStartupAsDouble * 1000) - elapsed * 1000L;
+            JsonUtility.FromJsonOverwrite(
+                $"{{\"stamina\":0,\"staminaNext\":150,\"staminaClock\":{start}}}", bag
+            );
+        }
+        Press("depart");
+        yield return null;
+        screen.ReplaySeed = 2;
+        Press("grassland");
+        for (int i = 0; i < 5; i++)
+            yield return null;
+        WaitForPoint(0);
+        Press("auto");
+        for (int i = 0; i < 900 && again.enabledSelf; i++)
+            yield return null;
+        Expect(!again.enabledSelf && !screen.Animating, "did not finish the last battle");
+        screen.SendMessage("ContinueBattle");
+        foreach (var f in WorldViews(false, "stamina-exhausted", 0, "continue", "next", "round"))
+            yield return f;
+        Expect(
+            !auto.enabledSelf && !auto.ClassListContains("running")
+                && !again.ClassListContains("counting")
+                && again.text.Contains("スタミナ不足") && again.text.Contains("回復まで 2:")
+                && Text("round").EndsWith("スタミナ 0") && root.Q<Button>("next").enabledInHierarchy,
+            "exhaustion: " + again.text + " / " + Text("round")
+        );
+        WaitForPoint(135);
+        yield return null;
+        yield return null;
+        Expect(!again.enabledSelf && again.text.Contains("回復まで 0:1"), "timer: " + again.text);
+        WaitForPoint(150);
+        for (int i = 0; i < 5; i++)
+            yield return null;
+        Expect(
+            again.enabledInHierarchy && again.text == "戦闘を続ける" && auto.enabledInHierarchy
+                && !auto.ClassListContains("running") && Text("round").EndsWith("スタミナ 1"),
+            "recovery: " + again.text + " / " + Text("round")
+        );
+        Capture("stamina-restored");
+        Press("continue");
+        for (int i = 0; i < 5; i++)
+            yield return null;
+        Expect(Text("round").Contains("第2戦"), "manual continuation: " + Text("round"));
+        WaitForPoint(0);
+        for (int i = 0; i < 15 && again.enabledSelf; i++)
+        {
+            Press("slash");
+            yield return null;
+            Press("next");
+            for (int j = 0; j < 3; j++)
+                yield return null;
+        }
+        Expect(!again.enabledSelf, "manual exhaustion");
+        Press("next");
+        for (int i = 0; i < 5; i++)
+            yield return null;
+        Expect(Text("staminaValue") == "スタミナ  0 / 100", "return with no stamina");
+        screen.ReplaySeed = null;
+        Debug.Log("Stamina row, panel, herb, ad, last battle, auto stop, recovery and return passed");
     }
 }
