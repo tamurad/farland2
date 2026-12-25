@@ -55,7 +55,7 @@ namespace Farland.Presentation
                 7 => 4.85f,
                 6 => 4.55f,
                 5 => 4.25f,
-                _ => 3.95f,
+                _ => 2.95f,
             };
             accent = card.stars switch
             {

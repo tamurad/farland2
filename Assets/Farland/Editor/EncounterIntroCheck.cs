@@ -127,7 +127,7 @@ public static partial class BattleCheck
             Press("depart");
             yield return null;
             float warning = id is "abyss" or "desert" ? 1.45f : 0;
-            float title = 3.95f + .30f * Mathf.Max(0, c.stars - 4);
+            float title = c.stars < 5 ? 2.95f : 4.25f + .30f * (c.stars - 5);
             int endFrame = Time.frameCount + Mathf.CeilToInt((warning + title) / Time.captureDeltaTime);
             Press("grassland");
             yield return null;
