@@ -291,8 +291,8 @@ public sealed partial class BattleScreen
         if (tower)
         {
             directions = Note(journalPage, string.IsNullOrEmpty(s.hint)
-                ? "分かれ道　進む道の矢印をタップ"
-                : "階段から光が差している。光る矢印をタップ", "forkInstruction");
+                ? "分かれ道　絵の左半分か右半分をタップ"
+                : "階段から光が差している。光る側をタップ", "forkInstruction");
             fork = new TowerFork(s.floor, s.hint, Choose);
             journalPage.Add(fork);
             Footer("leaveTower", "ここで帰る", () => Choose("leave")).AddToClassList("quiet");

@@ -1647,7 +1647,7 @@ public static partial class BattleCheck
         screen.ReplayDuel(SparringPartner);
     }
 
-    static void Press(string name, string targetName = null)
+    static void Press(string name, string targetName = null, Vector2? tapPosition = null)
     {
         var button = doc.rootVisualElement.Q<Button>(name);
         // Battles have no skip. The old "next" press during a turn now checks that no
@@ -1670,7 +1670,8 @@ public static partial class BattleCheck
             || button.resolvedStyle.display == DisplayStyle.None
         )
             throw new Exception($"Button unavailable: {name}");
-        Vector2 point = (targetName == null ? button : button.Q(targetName)).worldBound.center;
+        Vector2 point =
+            tapPosition ?? (targetName == null ? button : button.Q(targetName)).worldBound.center;
         var target = button.panel.Pick(point);
         if (target != button && !button.Contains(target))
             throw new Exception($"{name} blocked by {target?.name} at {point}");

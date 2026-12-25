@@ -213,6 +213,22 @@ public static partial class BattleCheck
             yield return null;
     }
 
+    static void CheckTowerTargets(string shot)
+    {
+        var fork = doc.rootVisualElement.Q("towerFork");
+        var left = fork.Q<Button>("doorleft");
+        var right = fork.Q<Button>("doorright");
+        // Check the artwork itself. A short button can still be clicked at its own center.
+        foreach (float x in new[] { .01f, .29f, .495f, .505f, .71f, .99f })
+            foreach (float y in new[] { .01f, .43f, .65f, .89f, .99f })
+            {
+                var point = Rect.NormalizedToPoint(fork.worldBound, new Vector2(x, y));
+                var picked = fork.panel.Pick(point);
+                if (picked != (x < .5f ? left : right))
+                    throw new Exception($"Tower tap at {x}, {y} hit {picked?.name} in {shot}");
+            }
+    }
+
     static IEnumerable CheckEncounters()
     {
         // The generated cases and the recorded RPC responses include the opening roll.
@@ -334,7 +350,19 @@ public static partial class BattleCheck
                     throw new Exception("Unexpected tower exits " + left + " / " + right);
             }
             if (tower)
+            {
                 CheckPath(hint);
+                if (hint == "left")
+                    foreach (
+                        var step in WorldViews(
+                            false, "tower-taps", 0, CheckTowerTargets,
+                            "doorleft", "doorright", "leaveTower"
+                        )
+                    )
+                        yield return step;
+                else
+                    CheckTowerTargets("tower " + choice);
+            }
             Capture("exploration-" + (tower ? "fork-" + (hint == "" ? "hidden" : hint) : "box"));
             int calls = 0;
             screen.ReplayRequest = (rpc, body) =>
@@ -346,7 +374,18 @@ public static partial class BattleCheck
                 journey.prompt = "";
                 return JsonUtility.ToJson(new ExplorationResult { journey = journey, prize = prize });
             };
-            Press(!tower ? "box1" : choice == "leave" ? "leaveTower" : "door" + choice);
+            if (tower && choice != "leave")
+            {
+                // Tap the stairs label, left arrow or right-hand floor, as a player would.
+                var at =
+                    hint == "left" ? new Vector2(.27f, .89f)
+                    : choice == "left" ? new Vector2(.29f, .43f)
+                    : new Vector2(.81f, .75f);
+                var fork = root.Q("towerFork");
+                Press("door" + choice, tapPosition: Rect.NormalizedToPoint(fork.worldBound, at));
+            }
+            else
+                Press(tower ? "leaveTower" : "box1");
             for (int j = 0; j < 4; j++)
                 yield return null;
             if (tower && choice != "leave")

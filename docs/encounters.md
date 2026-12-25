@@ -25,7 +25,7 @@
 
 [<img src="exploration/tower.png" alt="塔内の修練場" width="170">](exploration/tower.png) [<img src="exploration/fork.png" alt="左右の矢印" width="170">](exploration/fork.png) [<img src="exploration/stairs.png" alt="次の階へ続く階段" width="170">](exploration/stairs.png) [<img src="exploration/dead-end.png" alt="行き止まり" width="170">](exploration/dead-end.png)
 
-塔では[室内の床の上で戦う](exploration/tower-strike.png)。分かれ道では進む方向の矢印をタップする。サーバーからヒントが届いたとき（1/3）は最初から階段の方向が分かる。ヒントがないときは選んだ後に階段と行き止まりが現れる。次の出撃先はサーバーが確定する。
+塔では[室内の床の上で戦う](exploration/tower-strike.png)。分かれ道の絵は左半分が左の道、右半分が右の道に対応する。矢印、アーチ、足元の床、階段の文字のどこをタップしても、その側の道に進む。サーバーからヒントが届いたとき（1/3）は最初から階段の方向が分かる。ヒントがないときは選んだ後に階段と行き止まりが現れる。次の出撃先はサーバーが確定する。
 
 勝利時は敵の上に獲得額・EXP・ジョブPTを実数で表示する。10万G以上、通常のミミック、黄金ラッシュの「大量」「超大量」では[宝箱から金貨が飛び出す](exploration/treasure.png)。ジュエルを得ると[赤い宝石が弾け](exploration/jewels.png)、[両方を獲得した場合](exploration/prize.png)は同時に表示する。レベルアップ時には[前作のレベルアップ音](../Assets/Farland/Presentation/Resources/lvup.mp3)が鳴る。
 

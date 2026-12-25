@@ -40,7 +40,8 @@
 #journalShade #towerFork { height:296px; flex-shrink:0; overflow:hidden; margin:0; }
 #journalShade #towerFork .forkPath, #journalShade #towerFork .forkPath:hover, #journalShade #towerFork .forkPath:active {
     background-color:rgba(0,0,0,0); background-image:none; margin:0; padding:0; border-width:0;
-    position:absolute; top:0; bottom:0; width:50%; border-radius:0;
+    /* Override Battle.uss's fixed button height so both halves reach the floor and labels. */
+    position:absolute; top:0; width:50%; height:100%; border-radius:0;
 }
 #doorleft { left:0; }
 #doorright { right:0; }
