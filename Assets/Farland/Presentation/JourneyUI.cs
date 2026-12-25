@@ -114,7 +114,7 @@ namespace Farland.Presentation
             bool animate = false
         )
         {
-            if (guise < 1 || guise > (int)Species.Blackhorn)
+            if (Opponent.Find((Species)guise) == null)
                 return;
             var art = MonsterArt.Load((Species)guise);
             if (art?.Atlas == null)

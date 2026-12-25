@@ -30,7 +30,10 @@ namespace Farland.Presentation
                 Species.MinerGoblin or Species.IronWarden => .44f,
                 Species.Wisp or Species.LanternMoth or Species.MagmaScorpion => .19f,
                 Species.CrystalWyrm => .16f,
-                Species.Blackhorn => .25f,
+                Species.Blackhorn or Species.HollowRider => .25f,
+                Species.BellGriffin or Species.BellLion => .68f,
+                Species.BronzeIdol or Species.RimeQueen => .1f,
+                Species.DuskWraith or Species.EclipsePriest or Species.SolarDragon => .17f,
                 Species.Bee or Species.Bat => .18f,
                 _ => .36f,
             };
@@ -45,7 +48,9 @@ namespace Farland.Presentation
             frames = pixels;
             // Use the authored atlas dimensions even when a device imports a smaller texture.
             var source =
-                kind == Species.Blackhorn ? new Vector2(1254, 1254) : new Vector2(1774, 887);
+                kind is Species.Blackhorn or Species.BellLion
+                    ? new Vector2(1254, 1254)
+                    : new Vector2(1774, 887);
             for (int i = 0; i < frames.Length; i++)
             {
                 var r = frames[i];
@@ -74,7 +79,7 @@ namespace Farland.Presentation
 
         public int Idle(float time)
         {
-            if (Flying && Foe.Kind != Species.Wisp)
+            if (Flying && Foe.Kind is not (Species.Wisp or Species.DuskWraith))
                 return Mathf.FloorToInt(time * (Foe.Kind == Species.Bee ? 14 : 7)) % 2;
             return Mathf.Repeat(time, 2.8f) > 2.16f ? 1 : 0;
         }
@@ -324,6 +329,116 @@ namespace Farland.Presentation
                     Cell(642, 212, 1237, 513),
                     Cell(15, 760, 611, 1101),
                     Cell(687, 652, 1195, 1199)
+                ),
+                Species.DuskWraith => new(
+                    kind,
+                    "Vigil",
+                    1.08f,
+                    .24f,
+                    Cell(95, 19, 381, 425),
+                    Cell(503, 15, 851, 426),
+                    Cell(898, 49, 1322, 407),
+                    Cell(1404, 18, 1724, 425)
+                ),
+                Species.DawnSentry => new(
+                    kind,
+                    "Vigil",
+                    1.74f,
+                    0,
+                    Cell(32, 464, 412, 847),
+                    Cell(466, 468, 825, 845),
+                    Cell(845, 491, 1337, 844),
+                    Cell(1403, 477, 1752, 855)
+                ),
+                Species.PaleKnight => new(
+                    kind,
+                    "Oath",
+                    1.96f,
+                    0,
+                    Cell(34, 60, 408, 371),
+                    Cell(537, 59, 829, 369),
+                    Cell(872, 111, 1318, 366),
+                    Cell(1372, 66, 1726, 371)
+                ),
+                Species.HollowRider => new(
+                    kind,
+                    "Oath",
+                    2.14f,
+                    0,
+                    Cell(33, 497, 408, 823),
+                    Cell(456, 496, 852, 822),
+                    Cell(889, 516, 1318, 823),
+                    Cell(1408, 479, 1740, 822)
+                ),
+                Species.BellGriffin => new(
+                    kind,
+                    "Choir",
+                    1.81f,
+                    0,
+                    Cell(63, 74, 400, 391),
+                    Cell(472, 67, 834, 388),
+                    Cell(881, 29, 1316, 394),
+                    Cell(1393, 98, 1712, 390)
+                ),
+                Species.EclipsePriest => new(
+                    kind,
+                    "Choir",
+                    1.22f,
+                    0,
+                    Cell(80, 463, 381, 853),
+                    Cell(475, 486, 805, 847),
+                    Cell(830, 503, 1295, 847),
+                    Cell(1400, 503, 1690, 847)
+                ),
+                Species.CinderFiend => new(
+                    kind,
+                    "Relic",
+                    2.14f,
+                    0,
+                    Cell(24, 65, 414, 378),
+                    Cell(474, 56, 840, 378),
+                    Cell(872, 72, 1312, 377),
+                    Cell(1377, 45, 1757, 378)
+                ),
+                Species.BronzeIdol => new(
+                    kind,
+                    "Relic",
+                    1.86f,
+                    0,
+                    Cell(26, 458, 406, 847),
+                    Cell(485, 463, 831, 847),
+                    Cell(856, 470, 1328, 847),
+                    Cell(1365, 470, 1746, 847)
+                ),
+                Species.RimeQueen => new(
+                    kind,
+                    "Zenith",
+                    1.39f,
+                    0,
+                    Cell(67, 19, 369, 397),
+                    Cell(481, 21, 817, 391),
+                    Cell(849, 28, 1324, 394),
+                    Cell(1419, 19, 1715, 390)
+                ),
+                Species.SolarDragon => new(
+                    kind,
+                    "Zenith",
+                    1.98f,
+                    0,
+                    Cell(38, 474, 401, 836),
+                    Cell(435, 485, 823, 833),
+                    Cell(848, 458, 1343, 838),
+                    Cell(1391, 498, 1749, 829)
+                ),
+                Species.BellLion => new(
+                    kind,
+                    "BellLion",
+                    2.07f,
+                    0,
+                    Cell(131, 108, 534, 500),
+                    Cell(707, 177, 1146, 500),
+                    Cell(92, 768, 562, 1073),
+                    Cell(724, 711, 1148, 1108)
                 ),
                 _ => throw new System.ArgumentOutOfRangeException(nameof(kind)),
             };

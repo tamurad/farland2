@@ -1,3 +1,4 @@
+#town.destinations .compactStatus #townCentre.compact #speaker { left:46%; right:18%; top:-98px; }
 #town.destinations #townPanel { padding: 18px 24px 22px; }
 #fieldHeading, #routeLegend {
     flex-direction: row;
@@ -29,12 +30,12 @@
     font-size:24px; color:#ffe5ac; padding:3px 12px 4px;
     border-right-width:3px; border-right-color:#e7af55; background-color:rgba(43,17,9,.94);
 }
-#routeLegend { padding: 6px 12px 12px; }
-#town #routeName { letter-spacing: 0; font-size: 31px; -unity-text-outline: 1px #121a2a; }
-#town #routeDetail { color: #ffe5a6; font-size: 24px; letter-spacing: 0; }
+#routeLegend { padding: 6px 10px 12px; }
+#town #routeName { letter-spacing: 0; font-size: 29px; -unity-text-outline: 1px #121a2a; }
+#town #routeDetail { color: #ffe5a6; font-size: 24px; letter-spacing: -0.5px; }
 #town #bridge #routeDetail { color: #ffc5ae; }
 #town.wide #townPanel Button.route { height: 135px; }
-#town.wide #routeLegend, .compactStatus #routeLegend { padding: 0 12px; }
+#town.wide #routeLegend, .compactStatus #routeLegend { padding: 0 10px; }
 #town.wide #routeLevel, #town.wide #routeLock, .compactStatus #routeLevel, .compactStatus #routeLock { top:5px; padding-top:1px; padding-bottom:2px; }
 #town.wide #routeGear, .compactStatus #routeGear { top:44px; padding-top:1px; padding-bottom:2px; }
 .compactStatus #townPanel Button.route { height: 152px; }

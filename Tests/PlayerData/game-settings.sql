@@ -35,7 +35,7 @@ begin
  assert (select count(*)=0 from game.entry_odds('grassland',1) where site in ('palace','ruins'));
  assert (select abs(probability-8.66*2/115)<1e-9 from game.entry_odds('grassland',2) where site='forest');
  assert (select abs(probability-8.66/100000)<1e-9 from game.entry_odds('mine',2) where site='abyss');
- assert (select count(*)=4 from game.special_rate where (species,tickets) in ((11,4),(12,2)));
+ assert (select count(*)=6 from game.special_rate where (species,tickets) in ((11,4),(12,2)));
  assert (select count(*) filter(where game.draw('grassland',n)=11)=4
              and count(*) filter(where game.draw('mine',n)=12)=2 from generate_series(1,100) n);
  assert not game.route_hit('spring','lake');

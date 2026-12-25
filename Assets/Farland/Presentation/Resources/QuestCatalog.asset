@@ -15,3 +15,13 @@ MonoBehaviour:
     starterLevel: 25
     gold: 3000
     rewardItem: -1
+  - id: bell_lion
+    prerequisite: blackhorn
+    title: 暁を閉ざす獅子
+    brief: 坑道の先、山頂の神殿で朝の鐘が途絶えた。参道を守る鎮鐘の獅子を討ち、鐘守たちの道を開いてくれ。
+    completed: 鎮鐘の獅子は静かに眠りについた。雲を越え、澄んだ鐘の音がふもとの街に朝を告げる。
+    routeId: sanctuary
+    target: 34
+    starterLevel: 55
+    gold: 10000
+    rewardItem: -1

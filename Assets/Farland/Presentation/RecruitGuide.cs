@@ -406,7 +406,7 @@ namespace Farland.Presentation
             Text(row, "encounterName", $"{foe.Name}  1/{odds}");
             var reward =
                 species == Species.Mimic
-                    ? $"{foe.Experience:N0} EXP・{Opponent.MimicMinGold:N0}〜{Opponent.MimicMaxGold:N0} G"
+                    ? $"{foe.Experience:N0} EXP・{Opponent.MimicMinGold / 10000m:0.##}万〜{Opponent.MimicMaxGold / 10000m:0.##}万 G"
                     : $"{foe.Experience:N0} EXP・{foe.Gold:N0} G";
             Text(row, "encounterPrize", reward);
         }

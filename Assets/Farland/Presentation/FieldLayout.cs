@@ -33,6 +33,9 @@ namespace Farland.Presentation
 
         [Range(0, 1)]
         public float previewHorizon = .34f;
+        [Tooltip("立体的な床に投影するときの足元の位置（画像上端からの割合）。0 なら横に広い風景。")]
+        [Range(0, 1)]
+        public float projectedFeet;
         public bool underground;
 
         [Tooltip("出撃を解放する依頼ID。空欄なら最初から出撃できます。")]
@@ -61,6 +64,28 @@ namespace Farland.Presentation
             "通常枠94%を均等に割り振ります。ミミック4%（1/25）と星冠の霊鹿2%（1/50）は別枠です。"
         )]
         public Species[] monsters = Array.Empty<Species>();
+
+        // The route and unlock lesson show the same base rewards, before boosts and rare rolls.
+        public string Rewards
+        {
+            get
+            {
+                int minGold = int.MaxValue,
+                    maxGold = 0,
+                    minExp = int.MaxValue,
+                    maxExp = 0;
+                foreach (var kind in monsters)
+                {
+                    var foe = Opponent.Find(kind);
+                    minGold = Mathf.Min(minGold, foe.Gold);
+                    maxGold = Mathf.Max(maxGold, foe.Gold);
+                    minExp = Mathf.Min(minExp, foe.Experience);
+                    maxExp = Mathf.Max(maxExp, foe.Experience);
+                }
+                string Range(int min, int max) => min == max ? $"{min:N0}" : $"{min:N0}〜{max:N0}";
+                return $"{Range(minExp, maxExp)} EXP {Range(minGold, maxGold)} G ジョブPT +{jobPoints}";
+            }
+        }
 
         public string ValidationError()
         {

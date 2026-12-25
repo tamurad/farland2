@@ -391,8 +391,7 @@ public sealed partial class BattleScreen : MonoBehaviour
             hunt = town.Layout.quests ? town.Layout.quests.Find(questId) : null;
             if (
                 hunt == null
-                || !inventory.CanHunt(destination, questId)
-                || hunt.routeId != destination.routeId
+                || !inventory.CanHunt(destination, hunt)
                 || inventory.HuntStatus(questId) != HuntState.Accepted
             )
                 return;

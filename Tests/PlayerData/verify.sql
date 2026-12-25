@@ -56,9 +56,11 @@ rollback to classic;
 \ir bestiary-upgrade.sql
 \ir ../../supabase/migrations/20261226000000_monster_bestiary.sql
 \ir ../../supabase/migrations/20261226010000_game_settings.sql
+\ir ../../supabase/migrations/20261226020000_dawn_temple.sql
 \ir encounters.sql
 \ir bestiary.sql
 \ir game-settings.sql
+\ir sanctuary.sql
 \if :{?fixtures}
 \ir encounter-fixtures.sql
 \endif
@@ -94,7 +96,12 @@ create temp view db_job_rank as
  from game.job j cross join game.job_rank r left join game.job_title t on t.job=j.id and t.level=r.level;
 create temp table m_job_skill(job int,move text,position int);
 create temp table m_ability(id int,name text,description text);
-create temp table m_hunt(id text,title text,brief text,completed text,starter_level int);
+create temp table m_hunt(id text,title text,brief text,completed text,starter_level int,area text,target int,gold int,prerequisite text);
+create temp view db_hunt as select id,title,brief,completed,starter_level,area,target,gold,prerequisite from game.hunt;
+create temp table m_field_pool(area text,title text,required_hunt text,job_points int,roster int[]);
+create temp view db_field_pool as
+ select d.area,s.title,d.required_hunt,d.job_points,f.roster from game.destination d
+ left join game.bestiary_section s using(area) left join game.field_pool f using(area) where d.selectable;
 create temp table m_special_rate(area text,species int,tickets int,position int);
 create temp table m_job_drill(job int,hp int,mp int,attack int,defense int,speed int,intelligence int,faith int,mystery int);
 create temp table m_drill_cost(caps game.stats,cost int);
@@ -112,6 +119,7 @@ create temp table m_drill_cost(caps game.stats,cost int);
 \copy m_job_skill from 'Logs/masters/job_skill.tsv'
 \copy m_ability from 'Logs/masters/ability.tsv'
 \copy m_hunt from 'Logs/masters/hunt.tsv'
+\copy m_field_pool from 'Logs/masters/field_pool.tsv'
 create temp table master_diff as
  select 'country' tbl,count(*) n from ((select id,name,title from game.country except select * from m_country)
    union all (select * from m_country except select id,name,title from game.country)) d
@@ -131,8 +139,10 @@ create temp table master_diff as
  union all select 'job_skill',count(*) from ((select * from game.job_skill except select * from m_job_skill) union all (select * from m_job_skill except select * from game.job_skill)) d
  union all select 'ability',count(*) from ((select id,name,description from game.ability except select * from m_ability)
    union all (select * from m_ability except select id,name,description from game.ability)) d
- union all select 'hunt',count(*) from ((select id,title,brief,completed,starter_level from game.hunt except select * from m_hunt)
-   union all (select * from m_hunt except select id,title,brief,completed,starter_level from game.hunt)) d
+ union all select 'hunt',count(*) from ((select * from db_hunt except select * from m_hunt)
+   union all (select * from m_hunt except select * from db_hunt)) d
+ union all select 'field_pool',count(*) from ((select * from db_field_pool except select * from m_field_pool)
+   union all (select * from m_field_pool except select * from db_field_pool)) d
  union all select 'special_rate',count(*) from ((select * from game.special_rate except select * from m_special_rate)
    union all (select * from m_special_rate except select * from game.special_rate)) d
  union all select 'job_drill',count(*) from ((select * from game.job_drill except select * from m_job_drill)
@@ -140,7 +150,7 @@ create temp table master_diff as
  union all select 'drill_cost',count(*) from m_drill_cost where cost<>game.drill_cost(caps);
 select * from master_diff where n>0;
 do $$begin
- assert (select sum(n)=0 and count(*)=14 from master_diff);
+ assert (select sum(n)=0 and count(*)=15 from master_diff);
  raise notice 'OK: masters match the game catalogs';
 end $$;
 \endif
@@ -324,31 +334,18 @@ end$$;
 \endif
 \endif
 \if :{?mine}
-create temp table mine_cases(job int, xp int, weapon int, armor int, accessory int, seed int,
+\set current_field mine
+create temp table area_cases(job int, xp int, weapon int, armor int, accessory int, seed int,
       kind int, gold int, reward_xp int, job_pt int, seq text, expected text);
-\copy mine_cases from 'Logs/mine-cases.tsv'
-create temp table mine_draws as
- select seed,game.encounter('mine',seed) as foe, d.job_points from (select distinct seed from mine_cases) s
- cross join game.destination d where d.area='mine';
-alter table mine_draws add primary key(seed);
-analyze mine_draws;
-create temp table mine_comparison as
- select f.job,weapon,armor,accessory,kind,count(*) as cases,
-        count(*) filter(where kind<>(e.foe).species or f.gold<>(e.foe).gold or reward_xp<>(e.foe).xp
-          or f.job_pt<>e.job_points or expected is distinct from game.replay(seq,f.job,f.xp,w,d,c,e.foe,f.seed,null,null,j.boost,j.adjusted)) as mismatches
-   from mine_cases f
-   join replay_jobs j on j.profession=f.job and j.experience=f.xp
-   join game.gear w on weapon=w.id
-   left join game.gear d on armor=d.id
-   left join game.gear c on accessory=c.id
-   join mine_draws e on e.seed=f.seed
-   group by f.job,weapon,armor,accessory,kind;
-select sum(cases) cases,count(distinct job) jobs, count(distinct kind) species,
-       count(distinct (weapon,armor,accessory)) loadouts,sum(mismatches) mismatches from mine_comparison;
-do $$begin
-  assert (select sum(cases)=40800 and sum(mismatches)=0 and count(distinct job)=5
-      and count(distinct kind)=12 and count(distinct (weapon,armor,accessory))=12 from mine_comparison);
-end$$;
+\copy area_cases from 'Logs/mine-cases.tsv'
+\ir compare-field.sql
+\endif
+\if :{?sanctuary}
+\set current_field sanctuary
+create temp table area_cases(job int, xp int, weapon int, armor int, accessory int, seed int,
+      kind int, gold int, reward_xp int, job_pt int, seq text, expected text);
+\copy area_cases from 'Logs/sanctuary-cases.tsv'
+\ir compare-field.sql
 \endif
 \if :{?training}
 create temp table training_cases(job int,mask int,spent int,xp int,weapon int,seed int,seq text,expected text);

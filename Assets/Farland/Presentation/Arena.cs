@@ -574,6 +574,7 @@ public sealed partial class Arena : VisualElement
                     or Species.Boar
                     or Species.OreCrab
                     or Species.Blackhorn
+                    or Species.BronzeIdol
                     or Species.IceGolem
             )
             {

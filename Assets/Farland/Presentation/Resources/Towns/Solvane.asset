@@ -19,6 +19,7 @@ MonoBehaviour:
   quests: {fileID: 11400000, guid: c113636a4e634cc48c921d318214762d, type: 2}
   additionalFields:
   - {fileID: 11400000, guid: a7d587ae44f2445e8b31aaf606f67854, type: 2}
+  - {fileID: 11400000, guid: 16ac5ccbbd8bcb8edf453507ce6f5833, type: 2}
   development: 780
   victoryGold: 100
   victoryExp: 25

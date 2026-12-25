@@ -288,7 +288,7 @@ namespace Farland.Presentation
             bool flip = false
         )
         {
-            if (id < 1 || id > (int)Species.Blackhorn)
+            if (Opponent.Find((Species)id) == null)
                 return;
             if (!illustrations.TryGetValue(id, out var art))
                 illustrations[id] = art = MonsterArt.Load((Species)id);

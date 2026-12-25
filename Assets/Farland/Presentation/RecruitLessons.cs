@@ -55,16 +55,17 @@ namespace Farland.Presentation
             {
                 // Explain this unlock once on return. Acknowledging it must not consume
                 // the separate career goal or prevent going straight to the new field.
-                string rewards =
-                    unlocked.routeId == "mine"
-                        ? "「黄金の宮殿」では大金を、「古戦場跡」では貴重なジュエルを狙えますよ。"
-                        : "特殊エリアで勝てば、貴重な報酬が手に入りますよ。";
+                string message = unlocked.routeId switch
+                {
+                    "sanctuary" => $"通常戦の報酬は {unlocked.Rewards}。\n10種を討伐したら図鑑から霊気の丹を2個受け取れますよ。",
+                    "mine" => "敵が強いエリアほどEXPとGoldが増え、出会える特殊エリアの種類も増えます。\n「黄金の宮殿」では大金を、「古戦場跡」では貴重なジュエルを狙えますよ。",
+                    _ => $"通常戦の報酬は {unlocked.Rewards}。\n特殊エリアで勝てば、貴重な報酬が手に入りますよ。",
+                };
                 Tip(
                     RecruitLesson.None,
                     town.Q("depart"),
                     $"{unlocked.title}を解放！",
-                    "敵が強いエリアほどEXPとGoldが増え、出会える特殊エリアの種類も増えます。\n"
-                        + rewards,
+                    message,
                     () => Plaza(town, map),
                     mood: Mood.Celebration
                 );
@@ -403,7 +404,7 @@ namespace Farland.Presentation
                     RecruitLesson.Field,
                     panel.Q("grassland"),
                     "草原の出会い",
-                    "草原では、こんな珍しい魔物にも出会えますよ。",
+                    "草原で出会える珍しい魔物です。",
                     encounters: true,
                     mood: Mood.Welcome
                 );

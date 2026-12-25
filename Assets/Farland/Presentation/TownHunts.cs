@@ -48,8 +48,15 @@ namespace Farland.Presentation
         public bool Unlocked(FieldLayout field) =>
             field && (!field.RequiresQuest || HuntStatus(field.requiredQuest) == HuntState.Cleared);
 
-        public bool CanHunt(FieldLayout field, string id) =>
-            field && (Unlocked(field) || field.requiredQuest == id);
+        public string MissingHunt(FieldLayout field, QuestCatalog.Hunt hunt)
+        {
+            if (!string.IsNullOrEmpty(hunt.prerequisite) && HuntStatus(hunt.prerequisite) != HuntState.Cleared)
+                return hunt.prerequisite;
+            return !Unlocked(field) && field.requiredQuest != hunt.id ? field.requiredQuest : null;
+        }
+
+        public bool CanHunt(FieldLayout field, QuestCatalog.Hunt hunt) =>
+            field && hunt != null && field.routeId == hunt.routeId && MissingHunt(field, hunt) == null;
 
         public bool TryAcceptHunt(string id)
         {
@@ -58,7 +65,7 @@ namespace Farland.Presentation
             if (
                 hunt == null
                 || HuntStatus(id) != HuntState.Offered
-                || !CanHunt(town.FindField(hunt.routeId), id)
+                || !CanHunt(town.FindField(hunt.routeId), hunt)
             )
                 return false;
             acceptedHunts.Add(id);
@@ -77,7 +84,7 @@ namespace Farland.Presentation
                 hunt != null
                 && hunt.target == foe.Kind
                 && hunt.gold == foe.Gold
-                && CanHunt(town.FindField(hunt.routeId), hunt.id)
+                && CanHunt(town.FindField(hunt.routeId), hunt)
                 ? hunt
                 : null;
         }

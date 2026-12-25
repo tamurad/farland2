@@ -12,11 +12,11 @@ namespace Farland.Presentation
         public readonly float Feet;
         public float Aspect => Atlas ? Region.width * Atlas.width / (Region.height * Atlas.height) : 1;
 
-        EncounterScenery(string image)
+        EncounterScenery(Texture2D scene, float feet)
         {
-            Atlas = Resources.Load<Texture2D>("Art/Encounter/" + image);
+            Atlas = scene;
             Region = new Rect(0, 0, 1, 1);
-            Feet = .72f;
+            Feet = feet;
         }
 
         EncounterScenery(string sheet, int cell, float feet = 0)
@@ -55,9 +55,9 @@ namespace Farland.Presentation
                 return new EncounterScenery("Apparitions", index, field.underground ? .81f : .75f);
             }
             if (string.IsNullOrEmpty(foe.Site))
-                return default;
+                return field && field.projectedFeet > 0 ? new EncounterScenery(field.scenery, field.projectedFeet) : default;
             if (foe.Site == "tower")
-                return new EncounterScenery("TrainingHall");
+                return new EncounterScenery(Resources.Load<Texture2D>("Art/Encounter/TrainingHall"), .72f);
             var (sheet, cell) = foe.Site switch
             {
                 "forest" => ("Woodland", 0),

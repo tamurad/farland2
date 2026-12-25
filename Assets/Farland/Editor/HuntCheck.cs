@@ -9,13 +9,14 @@ public static partial class BattleCheck
 {
     static IEnumerable CheckHunts()
     {
-        // Only the blackhorn is published. Install two extra contracts in memory
+        // Keep both gate contracts and install two extra contracts in memory
         // for this test; both name the same species and one has an item-only bounty.
         var map = TownLayout.Load(screen.CurrentTown);
         var book = map.quests;
         var mine = map.HuntField;
         var original = book.hunts;
         var boss = book.Find(mine.requiredQuest);
+        var lion = book.Find("bell_lion");
         TownInventory Bag() => screen.ReplayInventory;
         var root = doc.rootVisualElement;
         TownInventory.TestSnapshot = "";
@@ -143,10 +144,10 @@ public static partial class BattleCheck
         };
         try
         {
-            book.hunts = new[] { boss, first, first };
+            book.hunts = new[] { boss, lion, first, first };
             if (map.ValidationError() == null)
                 throw new Exception("Duplicate quest ID allowed");
-            book.hunts = new[] { boss, first, second };
+            book.hunts = new[] { boss, lion, first, second };
             if (map.ValidationError() != null)
                 throw new Exception(map.ValidationError());
             foreach (var step in Steps("tavern"))
@@ -175,12 +176,12 @@ public static partial class BattleCheck
                 )
             )
                 yield return step;
-            book.hunts = new[] { first, second, boss };
+            book.hunts = new[] { first, second, boss, lion };
             foreach (var step in ReloadFromSnapshot(TownInventory.TestSnapshot))
                 yield return step;
             foreach (var quest in book.hunts)
                 if (
-                    Bag().HuntStatus(quest.id) != HuntState.Accepted
+                    Bag().HuntStatus(quest.id) != (quest == lion ? HuntState.Offered : HuntState.Accepted)
                     || Bag().TryAcceptHunt(quest.id)
                 )
                     throw new Exception("State changed with board ordering");

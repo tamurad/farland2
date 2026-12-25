@@ -105,9 +105,9 @@ public static partial class BattleCheck
 
     // The SQL model consumes these real Unity outcomes, including failed escape
     // and a mixture of normal, magic, charged and invalid attacks.
-    static void ExportMine(FieldLayout mine)
+    static void ExportField(FieldLayout field)
     {
-        using var rows = new StreamWriter("Logs/mine-cases.tsv");
+        using var rows = new StreamWriter($"Logs/{field.routeId}-cases.tsv");
         var seeds = new List<int>(MineSeeds)
         {
             95,
@@ -115,16 +115,18 @@ public static partial class BattleCheck
             FieldLayout.SeedCount - FieldLayout.StagTickets,
             FieldLayout.SeedCount,
         };
-        for (int i = 0; i < mine.monsters.Length; i++)
+        for (int i = 0; i < field.monsters.Length; i++)
         {
-            int step = FieldLayout.SeedCount / mine.monsters.Length;
+            int step = FieldLayout.SeedCount / field.monsters.Length;
             seeds.Add(i * step + 1);
             seeds.Add((i + 1) * step - 6);
         }
         string[] sequences = { "S", "F", "FF", "SSN", "SSSS", "SSNS", "SSNSSN", "SSSSSSSS" };
         int n = 0;
         foreach (Job job in Enum.GetValues(typeof(Job)))
-        foreach (int xp in new[] { 0, 500, 800, 1100, 9900 })
+        foreach (int xp in field.routeId == "sanctuary"
+            ? new[] { 0, 2400, 3400, 4400, 9900 }
+            : new[] { 0, 500, 800, 1100, 9900 })
         foreach (
             var weapon in new[]
             {
@@ -148,7 +150,7 @@ public static partial class BattleCheck
                     : new Loadout(weapon, ItemId.ScaleVest, ItemId.WoodRing);
             foreach (int seed in seeds)
             {
-                var foe = mine.Encounter(seed);
+                var foe = field.Encounter(seed);
                 foreach (string moves in sequences)
                 {
                     var expected = Verdict(new Duel(player, gear, foe, seed), moves);
@@ -159,20 +161,20 @@ public static partial class BattleCheck
                 }
             }
         }
-        Debug.Log($"Exported {n} mine cases");
+        Debug.Log($"Exported {n} {field.routeId} cases");
     }
 
     // Use the same seeds for all loadouts. Compare a full-health attempt against
     // each regular species and the gatekeeper. Do not count the two rare rolls.
-    static void CheckMineLevels(FieldLayout mine, QuestCatalog.Hunt hunt)
+    static void CheckFieldLevels(FieldLayout field, QuestCatalog.Hunt hunt)
     {
         var apprentice = new JobProgress(Job.Apprentice, JobAbility.StrongBlow.Cost, 0);
         if (!apprentice.TryLearn(JobAbility.StrongBlow.Id, out var trained))
-            throw new Exception("Missing strong blow for mine difficulty test");
+            throw new Exception("Missing strong blow for difficulty test");
         var basic = new Loadout(ItemId.ShortSword);
-        var outfitted = new Loadout(mine.exampleWeapon, mine.exampleArmor);
+        var outfitted = new Loadout(field.exampleWeapon, field.exampleArmor);
         const int trials = 1000;
-        int count = mine.monsters.Length;
+        int count = field.monsters.Length;
         int draws = FieldLayout.SeedCount / FieldLayout.Tickets / count;
         var boss = hunt.Encounter();
 
@@ -201,7 +203,7 @@ public static partial class BattleCheck
                     var fight = new Duel(
                         hero,
                         equipment,
-                        quest ? boss : mine.Encounter(seed),
+                        quest ? boss : field.Encounter(seed),
                         seed
                     );
                     while (!fight.Finished && fight.Turn < 60)
@@ -216,7 +218,7 @@ public static partial class BattleCheck
             }
             int perFoe = trials * ((int)Element.Dark - (int)Element.Fire + 1);
             Debug.Log(
-                $"Mine level {level} {equipment.Weapon.Name} {equipment.Armor?.Name}: regular {regular}/{count * perFoe}, hunt {gate}/{perFoe}"
+                $"{field.routeId} level {level} {equipment.Weapon.Name} {equipment.Armor?.Name}: regular {regular}/{count * perFoe}, hunt {gate}/{perFoe}"
             );
             if (
                 (checkRegular && regular < count * perFoe * .9) || (checkHunt && gate < perFoe * .9)
@@ -226,10 +228,11 @@ public static partial class BattleCheck
                 );
         }
 
-        Sample(8, basic, false, false);
-        Sample(mine.recommendedMinLevel, basic, true, false);
+        if (field.routeId == "mine")
+            Sample(8, basic, false, false);
+        Sample(field.recommendedMinLevel, basic, true, false);
         Sample(hunt.starterLevel, basic, false, true);
-        Sample(mine.equippedLevel, outfitted, true, true);
+        Sample(field.equippedLevel, outfitted, true, true);
     }
 
     static IEnumerable CheckMine(AudioSource music, bool film)
@@ -241,8 +244,8 @@ public static partial class BattleCheck
             CheckMinePool(mine);
             if (film)
                 return;
-            CheckMineLevels(mine, map.quests.Find(mine.requiredQuest));
-            ExportMine(mine);
+            CheckFieldLevels(mine, map.quests.Find(mine.requiredQuest));
+            ExportField(mine);
         });
         var root = doc.rootVisualElement;
         var bag = screen.ReplayInventory;
@@ -285,7 +288,7 @@ public static partial class BattleCheck
                         shot =>
                         {
                             var route = root.Q<Button>("mine");
-                            foreach (var id in new[] { "grassland", "mine" })
+                            foreach (var id in new[] { "grassland", "mine", "sanctuary" })
                             {
                                 var card = root.Q<Button>(id);
                                 var name = card.Q<Label>("routeName");

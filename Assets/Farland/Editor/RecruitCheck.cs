@@ -34,7 +34,7 @@ public static partial class BattleCheck
                 || text.yMin < panel.yMin
                 || text.yMax > panel.yMax
             )
-                throw new Exception($"Truncated {label.name} in {shot}: {label.text}");
+                throw new Exception($"Truncated {label.name} in {shot}: {label.text} ({text} outside {panel}, elided={label.isElided})");
         }
         if (tip.ClassListContains("besideBook"))
         {
@@ -216,8 +216,8 @@ public static partial class BattleCheck
         foreach (var f in View("route", "grassland", "出会い"))
             yield return f;
         if (
-            root.Q("lessonMimic") == null
-            || root.Q("lessonStag") == null
+            root.Q("lessonMimic")?.worldBound.width is not >= 45
+            || root.Q("lessonStag")?.worldBound.width is not >= 45
             || root.Query<Label>("encounterPrize").ToList().Count != 2
         )
             throw new Exception("Missing special encounter preview");
@@ -792,6 +792,8 @@ public static partial class BattleCheck
                 throw new Exception("Hunt cleared before returning must persist");
             foreach (var f in Act("tavern"))
                 yield return f;
+            foreach (var f in Act("hunt-blackhorn"))
+                yield return f;
             foreach (
                 var f in WorldViews(
                     false,
@@ -809,6 +811,8 @@ public static partial class BattleCheck
                 throw new Exception("Cleared hunt can be repeated");
             foreach (var f in Act("back"))
                 yield return f;
+            foreach (var f in Act("back"))
+                yield return f;
         }
         Press("depart");
         foreach (
@@ -817,7 +821,7 @@ public static partial class BattleCheck
             yield return f;
         string goal = root.Q<Label>("lessonText").text;
         if (
-            root.Q("routeLock") != null
+            root.Q("mine").Q("routeLock") != null
             || !Title().Contains("坑道で腕を")
             || !goal.Contains($"{mine.jobPoints}ジョブPT")
             || !goal.Contains("キャラLv.50")

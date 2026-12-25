@@ -14,6 +14,9 @@ namespace Farland.Presentation
         {
             [Tooltip("公開後は変更・再利用しない依頼ID。")]
             public string id;
+
+            [Tooltip("受注する前に達成する依頼ID。空欄なら前提なし。")]
+            public string prerequisite;
             public string title;
 
             [TextArea(2, 4)]
@@ -69,6 +72,13 @@ namespace Farland.Presentation
                     || Opponent.Find(q.target) is not { Special: false }
                 )
                     return $"討伐依頼の出撃先・名称・内容・対象を確認してください。{q.id}";
+                var dependency = q;
+                for (int depth = 0; !string.IsNullOrEmpty(dependency.prerequisite); depth++)
+                {
+                    dependency = Find(dependency.prerequisite);
+                    if (dependency == null || depth >= hunts.Length)
+                        return $"前提となる依頼が見つからないか、循環しています。{q.id}";
+                }
                 if (q.starterLevel < 0 || q.starterLevel > PlayerStats.LevelCap)
                     return $"討伐依頼のレベル目安を確認してください。{q.id}";
                 if (q.gold < 0 || (q.rewardItem != ItemId.None && q.Item == null))

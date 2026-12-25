@@ -30,6 +30,17 @@ namespace Farland.Core
         IronWarden = 21,
         CrystalWyrm = 22,
         Blackhorn = 23,
+        DuskWraith = 24,
+        DawnSentry = 25,
+        PaleKnight = 26,
+        HollowRider = 27,
+        BellGriffin = 28,
+        EclipsePriest = 29,
+        CinderFiend = 30,
+        BronzeIdol = 31,
+        RimeQueen = 32,
+        SolarDragon = 33,
+        BellLion = 34,
     }
 
     public sealed class Opponent
@@ -60,10 +71,14 @@ namespace Farland.Core
                         or Species.LanternMoth
                         or Species.Wisp
                         or Species.ShadeCobra
-                        or Species.CrystalWyrm;
+                        or Species.CrystalWyrm
+                        or Species.DuskWraith
+                        or Species.EclipsePriest
+                        or Species.RimeQueen
+                        or Species.SolarDragon;
         public readonly int JobPoints;
         public readonly string QuestId;
-        public bool HuntOnly => Kind == Species.Blackhorn;
+        public bool HuntOnly => Kind is Species.Blackhorn or Species.BellLion;
         public bool Special =>
             string.IsNullOrEmpty(Site) && Kind is Species.Mimic or Species.StarStag;
 
@@ -405,6 +420,116 @@ namespace Farland.Core
                     new UnitStats(230, 30, 46, 17, 16, 16, 11, 18),
                     0,
                     45
+                ),
+                new(
+                    Species.DuskWraith,
+                    "残照の亡霊",
+                    "黄昏の灯",
+                    Element.Dark,
+                    15,
+                    new UnitStats(212, 50, 53, 17, 32, 39, 20, 33),
+                    3100,
+                    45
+                ),
+                new(
+                    Species.DawnSentry,
+                    "暁の衛兵",
+                    "陽盾突き",
+                    Element.Light,
+                    16,
+                    new UnitStats(285, 20, 56, 25, 21, 21, 15, 21),
+                    2600,
+                    47
+                ),
+                new(
+                    Species.PaleKnight,
+                    "蒼刃の聖騎士",
+                    "蒼月斬",
+                    Element.Light,
+                    17,
+                    new UnitStats(290, 30, 59, 24, 24, 28, 31, 22),
+                    3400,
+                    50
+                ),
+                new(
+                    Species.HollowRider,
+                    "首なしの槍騎兵",
+                    "冥騎突貫",
+                    Element.Wind,
+                    18,
+                    new UnitStats(336, 20, 60, 28, 20, 26, 21, 27),
+                    3500,
+                    52
+                ),
+                new(
+                    Species.BellGriffin,
+                    "鈴羽グリフォン",
+                    "旋風爪",
+                    Element.Wind,
+                    18,
+                    new UnitStats(276, 30, 63, 22, 35, 24, 15, 25),
+                    3500,
+                    53
+                ),
+                new(
+                    Species.EclipsePriest,
+                    "蝕の祭司",
+                    "日蝕の祈り",
+                    Element.Dark,
+                    19,
+                    new UnitStats(248, 70, 52, 21, 28, 48, 34, 37),
+                    2900,
+                    54
+                ),
+                new(
+                    Species.CinderFiend,
+                    "劫火の魔人",
+                    "紅蓮砕き",
+                    Element.Fire,
+                    20,
+                    new UnitStats(296, 30, 69, 22, 30, 34, 17, 28),
+                    3800,
+                    56
+                ),
+                new(
+                    Species.BronzeIdol,
+                    "青銅冠の巨像",
+                    "王の鉄槌",
+                    Element.Neutral,
+                    21,
+                    new UnitStats(390, 20, 58, 33, 16, 20, 28, 19),
+                    3600,
+                    58
+                ),
+                new(
+                    Species.RimeQueen,
+                    "霜華の女王",
+                    "白夜の吹雪",
+                    Element.Water,
+                    22,
+                    new UnitStats(280, 80, 54, 24, 31, 52, 38, 35),
+                    4000,
+                    59
+                ),
+                new(
+                    Species.SolarDragon,
+                    "暁光竜",
+                    "天光の息吹",
+                    Element.Fire,
+                    23,
+                    new UnitStats(350, 50, 66, 27, 29, 48, 34, 39),
+                    4300,
+                    60
+                ),
+                new(
+                    Species.BellLion,
+                    "鎮鐘の獅子",
+                    "破鐘の牙",
+                    Element.Fire,
+                    25,
+                    new UnitStats(410, 40, 74, 30, 29, 30, 27, 34),
+                    0,
+                    60
                 ),
             }
         );

@@ -210,10 +210,10 @@ public sealed partial class BattleScreen
             return $"1/{s.one_in:N0}";
         string Percent(float value) => value is > 0 and < .000001f ? "0.000001%未満" : $"{value:0.######}%";
         if (!s.grass)
-            return $"坑道 {Percent(s.mine_percent)}";
+            return $"坑道・神殿 {Percent(s.mine_percent)}";
         return s.grass_percent == s.mine_percent
             ? $"共通 {Percent(s.grass_percent)}"
-            : $"草原 {Percent(s.grass_percent)}　坑道 {Percent(s.mine_percent)}";
+            : $"草原 {Percent(s.grass_percent)}　坑道・神殿 {Percent(s.mine_percent)}";
     }
 
     void HelpPage()
@@ -262,7 +262,7 @@ public sealed partial class BattleScreen
                 s.one_in == 0
                     ? "道の途中"
                     : AdjustedEntries ? EntryRate(s)
-                    : $"{(s.grass ? "草原・坑道" : "坑道から")}　{EntryRate(s)}";
+                    : $"{(s.grass ? "全フィールド" : "坑道・神殿")}　{EntryRate(s)}";
             ActionButton(
                 journalPage,
                 "odds" + s.pos,

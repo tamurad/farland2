@@ -72,8 +72,8 @@
 #recruitGuide #lessonText { font-size:24px; color:#edf2ff; white-space:normal; -unity-text-align:middle-left; }
 #lessonTip.caution { background-color:rgba(44,22,33,.985); border-color:#ee9e69; }
 #recruitGuide .caution #lessonTitle { color:#ffbd85; }
-#encounterRow { flex-direction:row; align-items:center; margin-top:5px; border-top-width:1px; border-color:#48607a; padding-top:3px; }
-#lessonMimic, #lessonStag { width:46px; height:46px; margin-right:8px; }
+#lessonSpeech > #encounterRow { flex-direction:row; align-items:center; margin-top:5px; border-top-width:1px; border-color:#48607a; padding-top:3px; }
+#encounterRow > #lessonMimic, #encounterRow > #lessonStag { width:46px; height:46px; flex-shrink:0; margin-right:8px; }
 #recruitGuide #encounterName { font-size:24px; flex-grow:1; -unity-text-align:middle-left; }
 #recruitGuide #encounterPrize { font-size:24px; color:#ffde8a; }
 #recruitGuide.shortGuide #lessonTip { padding:6px 12px 9px 8px; }

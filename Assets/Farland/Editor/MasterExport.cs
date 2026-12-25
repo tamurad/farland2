@@ -247,12 +247,28 @@ public static class MasterExport
                 Text(h.brief),
                 Text(h.completed),
                 h.starterLevel,
+                h.routeId,
+                (int)h.target,
+                h.gold,
+                Text(h.prerequisite),
+            })
+        );
+        var fields = TownLayout.Load(TownLayout.Start).Fields.ToArray();
+        total += Write(
+            "field_pool",
+            fields.Select(f => new object[]
+            {
+                f.routeId,
+                f.title,
+                Text(f.requiredQuest),
+                f.jobPoints,
+                "{" + string.Join(",", f.monsters.Select(kind => (int)kind)) + "}",
             })
         );
         // Special monsters' odds per field, from the top ticket down (game.special_rate).
         total += Write(
             "special_rate",
-            new[] { "grassland", "mine" }.SelectMany(area =>
+            fields.Select(f => f.routeId).SelectMany(area =>
                 new[]
                 {
                     new object[] { area, (int)Species.StarStag, FieldLayout.StagTickets, 1 },

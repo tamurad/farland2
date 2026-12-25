@@ -1,4 +1,5 @@
 using System;
+using System.Linq;
 using Farland.Core;
 using UnityEngine;
 using UnityEngine.UIElements;
@@ -31,7 +32,7 @@ namespace Farland.Presentation
                     accepted++;
                 else if (
                     bag.HuntStatus(quest.id) == HuntState.Offered
-                    && bag.CanHunt(map.FindField(quest.routeId), quest.id)
+                    && bag.CanHunt(map.FindField(quest.routeId), quest)
                 )
                     open++;
             }
@@ -77,7 +78,7 @@ namespace Farland.Presentation
         }
 
         string HuntLabel(QuestCatalog.Hunt quest) =>
-            !bag.CanHunt(map.FindField(quest.routeId), quest.id)
+            !bag.CanHunt(map.FindField(quest.routeId), quest)
                 ? "未解放"
                 : bag.HuntStatus(quest.id) switch
                 {
@@ -86,9 +87,14 @@ namespace Farland.Presentation
                     _ => "募集中",
                 };
 
+        // New contracts appear on the board when their preceding hunt is complete.
+        // The locked route still lets the player read the next contract and find its prerequisite.
+        bool Posted(QuestCatalog.Hunt quest) =>
+            string.IsNullOrEmpty(quest.prerequisite) || bag.HuntStatus(quest.prerequisite) == HuntState.Cleared;
+
         void OpenBoard()
         {
-            var hunts = map.quests.hunts;
+            var hunts = Array.FindAll(map.quests.hunts, Posted);
             if (hunts.Length == 1)
             {
                 OpenTavern(hunts[0]);
@@ -121,6 +127,8 @@ namespace Farland.Presentation
             TavernPanel();
             var foe = quest.Encounter();
             var status = bag.HuntStatus(quest.id);
+            var prerequisite = map.quests.Find(bag.MissingHunt(site, quest));
+            string practice = map.HuntField && bag.Unlocked(map.HuntField) ? "坑道" : "草原";
             bool unlocks = site.requiredQuest == quest.id;
             bool done = status == HuntState.Cleared;
             bool taken = status == HuntState.Accepted;
@@ -171,7 +179,7 @@ namespace Farland.Presentation
                 Text(options, hint, "huntLevel");
             }
             var shop = Array.Find(map.facilities, f => f.service == TownLayout.Service.Equipment);
-            var plan = done
+            var plan = done || prerequisite != null
                 ? new TownInventory.HuntPlan(TownInventory.HuntStep.Ready)
                 : bag.PrepareHunt(map, quest);
             var upgrade = plan.Gear;
@@ -188,7 +196,7 @@ namespace Farland.Presentation
                 TownInventory.HuntStep.Rest => camp
                     ? "野宿でHPを回復してから挑もう。"
                     : "宿屋でHPとMPを回復してから挑もう。",
-                TownInventory.HuntStep.Training => "今の装備では苦戦しそうだ。草原で鍛えよう。",
+                TownInventory.HuntStep.Training => $"今の装備では苦戦しそうだ。{practice}で鍛えよう。",
                 _ => "討伐に挑む準備が整った。",
             };
             bool advised = plan.Step != TownInventory.HuntStep.Ready;
@@ -200,17 +208,17 @@ namespace Farland.Presentation
                         : "この依頼は達成済みです。",
                     "huntHint"
                 );
-            else if (!bag.CanHunt(site, quest.id))
+            else if (prerequisite != null)
                 Text(
                     options,
-                    $"先に「{map.quests.Find(site.requiredQuest).title}」を達成しよう。",
+                    $"先に「{prerequisite.title}」を達成しよう。",
                     "huntHint"
                 );
             else
                 Text(options, condition + "\n" + preparation, "huntHint")
                     .EnableInClassList("caution", advised);
             var actions = Box(options, "huntActions");
-            if (!done && bag.CanHunt(site, quest.id))
+            if (!done && prerequisite == null)
             {
                 if (plan.Step == TownInventory.HuntStep.Rest)
                     Choice(
@@ -225,7 +233,7 @@ namespace Farland.Presentation
                         }
                     );
                 else if (plan.Step == TownInventory.HuntStep.Training)
-                    Choice(actions, "prepareHunt", "草原で鍛える", Destinations);
+                    Choice(actions, "prepareHunt", $"{practice}で鍛える", Destinations);
                 else
                     Choice(
                         actions,
@@ -254,12 +262,12 @@ namespace Farland.Presentation
                     );
                 Choice(actions, "enterField", site.title + "へ", () => depart(site, null));
             }
-            else if (!bag.CanHunt(site, quest.id))
+            else if (prerequisite != null)
                 Choice(
                     actions,
                     "requiredHunt",
                     "前の依頼を見る",
-                    () => OpenTavern(map.quests.Find(site.requiredQuest))
+                    () => OpenTavern(prerequisite)
                 );
             else if (taken)
                 Choice(
@@ -279,7 +287,7 @@ namespace Farland.Presentation
                             OpenTavern(quest);
                     }
                 );
-            if (map.quests.hunts.Length > 1)
+            if (map.quests.hunts.Count(Posted) > 1)
                 Choice(options, "back", "依頼一覧に戻る", OpenBoard);
             else
                 Choice(options, "back", "広場に戻る", () => Home());

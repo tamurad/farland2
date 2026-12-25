@@ -34,7 +34,9 @@ namespace Farland.Presentation
                 prize;
             public int total,
                 defeated,
-                power;
+                power,
+                quantity;
+            public string Prize => $"{prize} ×{Math.Max(1, quantity)}";
             public bool claimed;
             public Entry[] entries;
             public bool Ready =>
@@ -144,8 +146,8 @@ public sealed partial class BattleScreen
         row.EnableInClassList("ready", s.Ready);
         RecruitGuide.King(row, inventory.Allegiance);
         var info = Box(row, "bookInfo");
-        Note(info, $"{s.prize} ×1", "bookPrizeName");
-        Note(info, $"スタミナ +{s.power}", "bookHint");
+        Note(info, s.Prize, "bookPrizeName");
+        Note(info, $"スタミナ +{s.power}{(s.quantity > 1 ? "／個" : "")}", "bookHint");
         if (s.Ready)
             ActionButton(
                 row,
@@ -200,8 +202,8 @@ public sealed partial class BattleScreen
             "awardSpeech"
         );
         var grant = Box(journalPage, "awardGrant");
-        Note(grant, $"{s.prize} ×1 を受け取りました", "awardName");
-        Note(grant, $"街のスタミナ欄から使うと {s.power} 回復します。", "bookHint");
+        Note(grant, $"{s.Prize} を受け取りました", "awardName");
+        Note(grant, $"街のスタミナ欄から使うと1個で {s.power} 回復します。", "bookHint");
         Footer("backToBook", "図鑑に戻る", Back).AddToClassList("quiet");
         Footer(
             "openRecovery",

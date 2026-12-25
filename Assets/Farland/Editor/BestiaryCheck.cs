@@ -68,7 +68,7 @@ public static partial class BattleCheck
         root = doc.rootVisualElement;
         var examples = JsonUtility.FromJson<Bestiary>(f.completed);
         Require(
-            examples.sections.Length == 6 && examples.sections.Sum(s => s.total) == 52,
+            examples.sections.Length == 7 && examples.sections.Sum(s => s.total) == 63,
             "roster"
         );
         var current = f.before;
@@ -400,7 +400,7 @@ public static partial class BattleCheck
         foreach (var step in CheckGameSettings())
             yield return step;
         Debug.Log(
-            "Bestiary passed: 52 entries, locked profiles, both field claims, shared rare species, cap, use, reload"
+            "Bestiary passed: 63 entries, locked profiles, both field claims, shared rare species, cap, use, reload"
         );
     }
 }

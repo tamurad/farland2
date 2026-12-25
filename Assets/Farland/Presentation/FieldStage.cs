@@ -283,7 +283,12 @@ namespace Farland.Presentation
             if (location.Feet > 0)
             {
                 float span = 13 * Tan(camera.fieldOfView * Deg2Rad * .5f);
-                float scale = Min(1.83f / location.Aspect, .84f / camera.aspect) / span;
+                // Frame the landmark above the duel without reflecting the top of the
+                // painting into the visible band on extra-tall phones.
+                float heightLimit = location.Atlas == Sky.mainTexture
+                    ? 1.83f * Clamp(camera.aspect / .56f, .70f, 1f)
+                    : 1.83f;
+                float scale = Min(heightLimit / location.Aspect, .84f / camera.aspect) / span;
                 stage = new Vector4(scale, scale * location.Aspect, location.Feet, 0);
             }
             Sky.SetVector("_Stage", stage);

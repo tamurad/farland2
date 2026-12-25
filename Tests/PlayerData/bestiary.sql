@@ -20,11 +20,11 @@ do $$begin
  assert not has_function_privilege('authenticated','game.record_defeat()','execute');
  assert not has_function_privilege('anon','public.claim_bestiary(uuid,bigint,text)','execute');
  assert not has_function_privilege('anon','public.bestiary()','execute');
- assert (select count(*)=52 from game.bestiary_species);
+ assert (select count(*)=63 from game.bestiary_species);
  assert not exists(select from game.opponent o left join game.bestiary_species b using(species)
      where (o.mechanic in ('dance','boxes','visit') or o.species=0)<>(b.species is null));
  assert not exists(select from game.bestiary_species b join game.bestiary_section s on b.section=s.id
-   where s.area is not null and b.species<>game.draw(s.area,(b.species-case s.area when 'mine' then 13 else 1 end)*212508500+1));
+   where s.area is not null and b.species<>game.draw(s.area,(b.species-case s.area when 'sanctuary' then 24 when 'mine' then 13 else 1 end)*212508500+1));
 end $$;
 set local role authenticated;
 do $$declare d jsonb; paid jsonb; book jsonb; op uuid; slot uuid;
@@ -32,7 +32,8 @@ begin
  book:=public.bestiary();
  assert (book#>'{sections,0}') @> '{"total":10,"defeated":0,"prize":"滋養草","power":20,"claimed":false}';
  assert (book#>'{sections,1}') @> '{"total":10,"defeated":0,"prize":"霊気の丹","power":50,"claimed":false}';
- assert (book#>'{sections,2}') @> '{"total":2,"defeated":0}';
+ assert (book#>'{sections,2}') @> '{"id":"sanctuary","total":10,"defeated":0,"prize":"霊気の丹","quantity":2,"power":50}';
+ assert (book#>'{sections,3}') @> '{"total":2,"defeated":0}';
  assert (book#>'{sections,0,entries,0}')='{"defeats":0,"species":1,"guise":1}'::jsonb;
  begin perform public.claim_bestiary(gen_random_uuid(),0,'rare'); raise exception 'non-field prize';
  exception when others then if sqlerrm<>'incomplete bestiary' then raise; end if; end;
@@ -64,7 +65,7 @@ begin
  perform public.settle(gen_random_uuid(),5,(d->>'run_id')::uuid,array_fill('S'::text,array[10]));
  book:=public.bestiary();
  assert book#>>'{sections,0,defeated}'='10' and book#>>'{sections,1,defeated}'='10';
- assert book#>>'{sections,2,defeated}'='0' and book#>>'{sections,3,defeated}'='0';
+ assert book#>>'{sections,3,defeated}'='0' and book#>>'{sections,4,defeated}'='0';
  assert public.load()#>>'{journey,battle_count}'='20';
  raise notice 'OK: two fields unlocked by ten distinct species each, without any rares or quest targets';
 end $$;
@@ -90,10 +91,10 @@ begin
    rev:=rev+2;
  end loop;
  book:=public.bestiary();
- assert book#>>'{sections,2,defeated}'='2' and book#>>'{sections,2,entries,1,defeats}'='2';
- assert book#>>'{sections,2,entries,0,place}'='蒼晶の坑道';
+ assert book#>>'{sections,3,defeated}'='2' and book#>>'{sections,3,entries,1,defeats}'='2';
+ assert book#>>'{sections,3,entries,0,place}'='蒼晶の坑道';
  assert book#>>'{sections,0,entries,8,defeats}'='1';
- assert book#>>'{sections,4,defeated}'='2' and book#>>'{sections,5,defeated}'='1';
+ assert book#>>'{sections,5,defeated}'='2' and book#>>'{sections,6,defeated}'='1';
  assert public.load()#>>'{journey,battle_count}'='27';
  insert into book_samples values('completed',book);
 end $$;

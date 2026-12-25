@@ -21,26 +21,12 @@ namespace Farland.Presentation
             guide.Destination(options, map);
         }
 
-        // The EXP and Gold ranges exclude the rare encounters. Job PT applies to all rolls.
         void FieldRoute(FieldLayout destination)
         {
-            int minGold = int.MaxValue,
-                maxGold = 0,
-                minExp = int.MaxValue,
-                maxExp = 0;
-            foreach (var kind in destination.monsters)
-            {
-                var foe = Opponent.Find(kind);
-                minGold = Mathf.Min(minGold, foe.Gold);
-                maxGold = Mathf.Max(maxGold, foe.Gold);
-                minExp = Mathf.Min(minExp, foe.Experience);
-                maxExp = Mathf.Max(maxExp, foe.Experience);
-            }
-            string Range(int min, int max) => min == max ? $"{min:N0}" : $"{min:N0}〜{max:N0}";
             string level =
                 destination.recommendedMaxLevel == 0
                     ? $"{destination.recommendedMinLevel}〜"
-                    : Range(destination.recommendedMinLevel, destination.recommendedMaxLevel);
+                    : $"{destination.recommendedMinLevel}〜{destination.recommendedMaxLevel}";
             string guide = destination.equippedLevel > 0 ? "初期装備" : "目安";
             bool available = bag.Unlocked(destination);
             string levels = $"{guide} Lv. {level}";
@@ -49,7 +35,7 @@ namespace Farland.Presentation
             var button = Route(
                 destination.routeId,
                 destination.title,
-                $"{Range(minExp, maxExp)} EXP　{Range(minGold, maxGold)} G　ジョブPT +{destination.jobPoints}",
+                destination.Rewards,
                 destination.scenery,
                 destination.previewHorizon,
                 () =>
@@ -66,11 +52,14 @@ namespace Farland.Presentation
             if (!available)
             {
                 button.AddToClassList("locked");
-                bool accepted = bag.HuntStatus(destination.requiredQuest) == HuntState.Accepted;
+                var hunt = map.quests.Find(destination.requiredQuest);
+                var previous = map.quests.Find(bag.MissingHunt(destination, hunt));
+                bool accepted = bag.HuntStatus(hunt.id) == HuntState.Accepted;
                 Text(
                     button,
                     accepted
-                        ? $"受注中　{Opponent.Find(map.quests.Find(destination.requiredQuest).target).Name}を討伐"
+                        ? $"受注中　{Opponent.Find(hunt.target).Name}を討伐"
+                        : previous != null ? $"先に{Opponent.Find(previous.target).Name}を討伐"
                         : "未解放　酒場で受注",
                     "routeLock"
                 );

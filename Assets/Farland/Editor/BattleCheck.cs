@@ -483,6 +483,7 @@ public static partial class BattleCheck
         "-checkTutorial",
         "-checkRare",
         "-checkMine",
+        "-checkSanctuary",
         "-checkHunts",
         "-checkJobs",
         "-checkCareer",
@@ -765,6 +766,12 @@ public static partial class BattleCheck
         if (Array.IndexOf(flags, "-checkHunts") >= 0)
         {
             foreach (var step in CheckHunts())
+                yield return step;
+            yield break;
+        }
+        if (Array.IndexOf(flags, "-checkSanctuary") >= 0)
+        {
+            foreach (var step in CheckSanctuary(bgm))
                 yield return step;
             yield break;
         }
