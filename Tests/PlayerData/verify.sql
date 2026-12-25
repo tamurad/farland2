@@ -53,7 +53,12 @@ rollback to classic;
 -- then use the current destinations for all exploration and parity checks.
 \ir retirement.sql
 \ir ../../supabase/migrations/20261225180000_encounter_destinations.sql
+\ir bestiary-upgrade.sql
+\ir ../../supabase/migrations/20261226000000_monster_bestiary.sql
+\ir ../../supabase/migrations/20261226010000_game_settings.sql
 \ir encounters.sql
+\ir bestiary.sql
+\ir game-settings.sql
 \if :{?fixtures}
 \ir encounter-fixtures.sql
 \endif

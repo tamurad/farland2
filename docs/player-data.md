@@ -182,9 +182,42 @@ supabase db reset      # DB を作り直す。プレイヤーデータを残す�
 supabase stop          # 停止
 ```
 
+### デバッグ用の倍率
+
+[ローカルStudio](http://127.0.0.1:55323) で Table Editor のスキーマを `game` に切り替え、**`game_settings` の `id = 1`** を編集する。すべて初期値は1。変更は同じDBの全プレイヤーの次の出撃から有効になる。アプリの再起動は不要。設定を変更できるのはDBの管理者で、アプリからは倍率を指定できない。
+
+| 列 | 範囲 | 効果 |
+| --- | --- | --- |
+| `battle_multiplier` | 整数 1～100 | 勝利時のEXP、戦闘Gold、ジョブPT、累計戦闘回数、森・夜空の天井に向けた進行 |
+| `special_encounter_multiplier` | 0～1000 | 特殊エリアと幻の遭遇の自然抽選。ミミック4%・星冠の霊鹿2%は通常フィールドの抽選枠のまま |
+| `chain_multiplier` | 0～1000 | 場所から次の場所への連鎖、湖・夜空チャンス、外れ時の廃都、十六夜への昇格 |
+
+戦闘倍率を10にすると、草原の通常のスライム1勝で100EXP・160G・10ジョブPT、戦闘回数は10増える。スタミナ消費と図鑑の討伐数は1のまま。10戦ごとの精算は実際の戦闘単位で、依頼の固定報酬やジュエル、宝箱、非戦闘の訪問には倍率を掛けない。
+
+入口と連鎖には小数点以下3桁まで指定できる。0にするとその抽選は当たらず、天井や選択済みの目的地は有効。合計が100%に達したら、候補の重みを保って配分する。出撃済みの敵・獲得量・進路は変わらない。倍率を変えると、帰還時に持ち越した未消化分は次の出撃時に新しい設定で抽選する。
+
+ローカルで倍率を試す例。下の値は初期設定には含まれない。
+
+```sql
+update game.game_settings
+set battle_multiplier = 5, special_encounter_multiplier = 10, chain_multiplier = 2
+where id = 1;
+
+select * from game.effective_encounter_rates
+order by kind, source, percent desc;
+```
+
+通常設定に戻す場合は次を実行する。獲得済みの報酬は残る。
+
+```sql
+update game.game_settings
+set battle_multiplier = 1, special_encounter_multiplier = 1, chain_multiplier = 1
+where id = 1 returning *;
+```
+
 ### 遭遇確率を確認する
 
-[ローカルStudio](http://127.0.0.1:55323) の Table Editor でスキーマを `game` に切り替える。場所は `place` の43行（`stars = 7` が幻）、確率の一覧はビュー `encounter_rates` の `percent`（百分率）。SQL Editor でも次のように引ける。
+[ローカルStudio](http://127.0.0.1:55323) の Table Editor でスキーマを `game` に切り替える。場所は `place` の43行（`stars = 7` が幻）、基本確率はビュー `encounter_rates` の `percent`（百分率）。倍率を反映したフィールド別の入口（ブーストなし）と連鎖は `effective_encounter_rates` の `percent` で確認できる。SQL Editor でも次のように引ける。
 
 ```sql
 select kind, source, target, numerator, denominator, percent
