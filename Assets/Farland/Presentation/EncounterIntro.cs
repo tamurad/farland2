@@ -52,10 +52,10 @@ namespace Farland.Presentation
             lead = card.site is "abyss" or "desert" ? 1.45f : 0;
             duration = card.stars switch
             {
-                7 => 3.85f,
-                6 => 3.55f,
-                5 => 3.25f,
-                _ => 2.95f,
+                7 => 4.85f,
+                6 => 4.55f,
+                5 => 4.25f,
+                _ => 3.95f,
             };
             accent = card.stars switch
             {

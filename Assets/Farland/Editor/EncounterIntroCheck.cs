@@ -126,11 +126,14 @@ public static partial class BattleCheck
             screen.ReplaySeed = 2;
             Press("depart");
             yield return null;
+            float warning = id is "abyss" or "desert" ? 1.45f : 0;
+            float title = 3.95f + .30f * Mathf.Max(0, c.stars - 4);
+            int endFrame = Time.frameCount + Mathf.CeilToInt((warning + title) / Time.captureDeltaTime);
             Press("grassland");
             yield return null;
             if (film)
                 recorder.Paused = false;
-            if (id is "abyss" or "desert")
+            if (warning > 0)
             {
                 foreach (var step in Wait(20))
                     yield return step;
@@ -187,7 +190,7 @@ public static partial class BattleCheck
                         yield return step;
                     Capture($"arrival-{id}-{w}x{h}");
                 }
-            foreach (var step in WaitForIntro())
+            foreach (var step in WaitForIntro(endFrame))
                 yield return step;
             if (c.Phantom && c.foe.mechanic != "visit")
             {

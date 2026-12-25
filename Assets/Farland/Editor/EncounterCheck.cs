@@ -179,7 +179,7 @@ public static partial class BattleCheck
         return f;
     }
 
-    static IEnumerable WaitForIntro()
+    static IEnumerable WaitForIntro(int expectedEndFrame = -1)
     {
         yield return null;
         var root = doc.rootVisualElement;
@@ -188,10 +188,13 @@ public static partial class BattleCheck
             throw new Exception("Missing special encounter reveal");
         for (int frame = 0; intro.style.display != DisplayStyle.None; frame++)
         {
-            if (frame > 170 || screen.Animating || root.Q("journalShade") != null)
+            // The two longest reveals include a 1.45 s warning before the 4.55 s title.
+            if (frame * Time.captureDeltaTime > 6.5f || screen.Animating || root.Q("journalShade") != null)
                 throw new Exception("An opening action interrupted the reveal or the reveal stalled");
             yield return null;
         }
+        if (expectedEndFrame >= 0 && Mathf.Abs(Time.frameCount - expectedEndFrame) > 1)
+            throw new Exception($"Encounter title ended {Time.frameCount - expectedEndFrame} frames late");
         for (int frame = 0; frame < 4; frame++)
             yield return null;
     }
