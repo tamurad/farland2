@@ -9,6 +9,7 @@ public sealed partial class BattleScreen
     Button autoToggle,
         continueButton;
     VisualElement countdownBar;
+    bool autoStopPending;
     bool autoEnabled,
         // The player's choice. It survives returning to town and resumes on the
         // next sortie unless a player action or a tutorial turns it off.
@@ -92,6 +93,10 @@ public sealed partial class BattleScreen
     // through the manual battle paths. Timers stop in town; only the choice remains.
     void SetAuto(bool enabled)
     {
+        if (inTown || (enabled && !autoEnabled))
+            CancelAutoStopSound();
+        else if (autoEnabled && !enabled)
+            autoStopPending = true;
         autoEnabled = enabled;
         autoToggle.text = enabled ? "オート中" : "オート";
         autoToggle.EnableInClassList("running", enabled);
@@ -104,6 +109,34 @@ public sealed partial class BattleScreen
             ShowCountdown();
         else
             continueButton.text = "戦闘を続ける";
+    }
+
+    void CancelAutoStopSound()
+    {
+        autoStopPending = false;
+        autoStopSound.Stop();
+        autoStopSound.clip = null;
+    }
+
+    // SetAuto can run more than once when a victory, a lesson and exhaustion
+    // coincide. Schedule one gong after the turn and its result cue have settled.
+    void TickAutoStopSound()
+    {
+        if (
+            !autoStopPending
+            || applicationPaused
+            || lostFocus
+            || sequence != null
+            || intro.Showing
+            || arena.Introducing
+        )
+            return;
+        autoStopPending = false;
+        static float Remaining(AudioSource source) =>
+            source.isPlaying && source.clip ? Mathf.Max(0, source.clip.length - source.time) : 0;
+        autoStopSound.clip = clips["battle_end"];
+        if (autoStopSound.clip)
+            autoStopSound.PlayDelayed(Mathf.Max(Remaining(resultSound), Remaining(revealSound)));
     }
 
     void ShowCountdown()

@@ -328,12 +328,13 @@ public static partial class BattleCheck
         IEnumerable RequireManualResult()
         {
             var round = Text("round");
+            CheckAutoStopAudio(true);
             if (Active() || Waiting() || B("continue").text != "戦闘を続ける")
-                throw new Exception("A result lesson left the countdown running");
+                throw new Exception("A stop left the countdown running");
             foreach (var f in Hold(100))
                 yield return f;
             if (Active() || Waiting() || arena.Active || Text("round") != round)
-                throw new Exception("A result lesson automatically started the next fight");
+                throw new Exception("The next fight started after an automatic stop");
         }
 
         foreach (var f in ReloadFromSnapshot(Save()))
@@ -392,9 +393,9 @@ public static partial class BattleCheck
             if (run == 2 && !arena.Introducing)
                 throw new Exception("Special arrival skipped");
             int ticks = 0;
-            while (!Waiting() && ++ticks < 1700)
+            while (Active() && !Waiting() && ++ticks < 1700)
             {
-                if (!Active() || (arena.Introducing && arena.Active))
+                if (arena.Introducing && arena.Active)
                     throw new Exception("Auto lost or interrupted arrival");
                 if (
                     arena.Active
@@ -411,10 +412,12 @@ public static partial class BattleCheck
                 }
                 yield return null;
             }
+            bool continueAutomatically = !foe.Special;
             if (
-                !Waiting()
+                Active() != continueAutomatically
+                || Waiting() != continueAutomatically
                 || arena.Active
-                || !B("continue").text.EndsWith("3秒")
+                || B("continue").text != (continueAutomatically ? "戦闘を続ける　3秒" : "戦闘を続ける")
                 || screen.CurrentHp != reference.Hero
                 || screen.CurrentMp != reference.Mana
                 || screen.ReplayInventory.Gold != funds + foe.Gold
@@ -431,6 +434,7 @@ public static partial class BattleCheck
                         + " "
                         + B("continue").text
                 );
+            CheckAutoStopAudio(!continueAutomatically);
             screen.ReplaySeed = seeds[run + 1];
             if (run == 2)
                 break;
@@ -471,15 +475,17 @@ public static partial class BattleCheck
         }
         if (!strong)
             throw new Exception("No automatic Strong Blow");
+        // The third opponent is a mimic. Leave the controls untouched through the gong.
+        if (screen.CurrentFoe.Kind != Species.Mimic)
+            throw new Exception("Missing special opponent in automatic run");
         foreach (var f in Hold(42))
             yield return f;
-        Press("auto");
         var settled = TownInventory.TestSnapshot;
         foreach (
             var f in WorldViews(
                 film,
                 "auto-stopped",
-                63,
+                104,
                 CheckHeader,
                 "speed",
                 "auto",
@@ -494,7 +500,7 @@ public static partial class BattleCheck
             || B("continue").text != "戦闘を続ける"
             || TownInventory.TestSnapshot != settled
         )
-            throw new Exception("Disabling auto did not cancel a pending continuation");
+            throw new Exception("A rare victory left a pending continuation");
         if (film)
         {
             foreach (var f in Act("next", 55))
@@ -512,6 +518,13 @@ public static partial class BattleCheck
             || !B("continue").enabledInHierarchy
         )
             throw new Exception("Disabled auto continued after 3 seconds");
+        foreach (var f in Act("auto", 30))
+            yield return f;
+        CheckAutoStopAudio(false);
+        foreach (var f in Act("auto"))
+            yield return f;
+        foreach (var f in RequireManualResult())
+            yield return f;
         foreach (var f in Act("auto", 30))
             yield return f;
         screen.ReplaySeed = 1181120838;
@@ -558,6 +571,59 @@ public static partial class BattleCheck
             foreach (var f in Act("next"))
                 yield return f;
         }
+        // Field rares and location encounters use separate markers. Neither needs
+        // a tutorial, a pending choice, nor an empty stamina bar to end auto.
+        foreach (bool location in new[] { false, true })
+        {
+            foreach (var f in ReloadFromSnapshot(Save(4800)))
+                yield return f;
+            if (location)
+                screen.ReplayCard = new EncounterCard
+                {
+                    site = "forest",
+                    stars = 2,
+                    title = "神秘の森",
+                    gold = 120_000,
+                    foe = new FieldEnemy
+                    {
+                        species = 1,
+                        guise = 1,
+                        name = "翠枝の主",
+                        hp = 1,
+                        speed = 8,
+                        level = 1,
+                        job_points = 1,
+                    },
+                };
+            foreach (var f in Start(location ? 2 : 435800))
+                yield return f;
+            if (location)
+            {
+                foreach (var f in WaitForIntro())
+                    yield return f;
+            }
+            else if (screen.CurrentFoe.Kind != Species.StarStag)
+                throw new Exception("Missing star stag");
+            Press("auto");
+            while (Active() && !Waiting())
+                yield return null;
+            if (
+                screen.Player.Training.Earned != 11
+                || !B("continue").enabledSelf
+                || root.Q("lessonTip") != null
+            )
+                throw new Exception("Special auto fight interrupted: " + Text("round"));
+            foreach (var f in RequireManualResult())
+                yield return f;
+            Capture(location ? "auto-stop-forest" : "auto-stop-stag");
+            screen.ReplaySeed = 2;
+            foreach (var f in Act("continue"))
+                yield return f;
+            if (Active() || Waiting() || screen.CurrentFoe.Kind != Species.Slime)
+                throw new Exception("Auto restarted after continuing a special result");
+            CheckAutoStopAudio(false);
+        }
+        Debug.Log("Auto and gong checks passed for mimic, star stag and forest");
         foreach (var f in ReloadFromSnapshot(Save(0, 89, 0)))
             yield return f;
         foreach (var f in Start(2040158077))

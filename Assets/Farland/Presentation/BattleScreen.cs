@@ -52,6 +52,7 @@ public sealed partial class BattleScreen : MonoBehaviour
     public Opponent CurrentFoe => duel?.Foe;
     public AudioSource ReplayResultAudio => resultSound;
     public AudioSource ReplayRevealAudio => revealSound;
+    public AudioSource ReplayAutoStopAudio => autoStopSound;
 
     [Tooltip("街の時間帯を再生中に確認します。ビルドでは常に端末の現地時刻を使います。")]
     public TownPeriod previewTownTime;
@@ -88,7 +89,8 @@ public sealed partial class BattleScreen : MonoBehaviour
     AudioSource sound,
         music,
         revealSound,
-        resultSound;
+        resultSound,
+        autoStopSound;
     readonly Dictionary<string, AudioClip> clips = new();
     IReadOnlyList<Strike> sequence;
 
@@ -121,6 +123,7 @@ public sealed partial class BattleScreen : MonoBehaviour
                 "Victory",
                 "encount",
                 "lvup",
+                "battle_end",
                 "Treasure",
                 "CoinShower",
                 "JewelShower",
@@ -186,6 +189,9 @@ public sealed partial class BattleScreen : MonoBehaviour
         revealSound.playOnAwake = false;
         resultSound = gameObject.AddComponent<AudioSource>();
         resultSound.playOnAwake = false;
+        autoStopSound = gameObject.AddComponent<AudioSource>();
+        autoStopSound.playOnAwake = false;
+        autoStopSound.volume = .82f;
         music = gameObject.AddComponent<AudioSource>();
         music.playOnAwake = false;
         music.loop = true;
@@ -440,6 +446,8 @@ public sealed partial class BattleScreen : MonoBehaviour
             Destroy(revealSound);
         if (resultSound)
             Destroy(resultSound);
+        if (autoStopSound)
+            Destroy(autoStopSound);
         if (music)
             Destroy(music);
         town?.Dispose();
@@ -453,6 +461,7 @@ public sealed partial class BattleScreen : MonoBehaviour
     void ResetBattle(Loadout equipment, Opponent target = null)
     {
         CloseSkills();
+        CancelAutoStopSound();
         int seed =
             NextSeed() ?? Random.Range(1, InField ? FieldLayout.SeedCount + 1 : int.MaxValue);
 #if UNITY_EDITOR
@@ -696,6 +705,10 @@ public sealed partial class BattleScreen : MonoBehaviour
         root.Q("endActions").style.display =
             commanding || waitingVisit ? DisplayStyle.None : DisplayStyle.Flex;
         continueButton.style.display = CanContinue ? DisplayStyle.Flex : DisplayStyle.None;
+        // Finish the fight on auto, but never count down past a special result.
+        // Peaceful visits keep their own exploration choices.
+        if (duel.Finished && !duel.Foe.Visit && (duel.Foe.Special || card?.Special == true))
+            StopAuto();
         RefreshBattleStamina(newTurn: true);
         Button("next").text = "街に戻る";
         Button("next").style.visibility = duel.RivalOpens
@@ -1029,6 +1042,7 @@ public sealed partial class BattleScreen : MonoBehaviour
         TickExploration(dt);
         TickOpening();
         TickAuto();
+        TickAutoStopSound();
         if (duel.Escaped)
             arena.EscapeProgress = Mathf.Min(1, arena.EscapeProgress + dt * 1.5f);
         if (arena.PromotionTime >= 0)

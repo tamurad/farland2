@@ -73,6 +73,20 @@ public static partial class BattleCheck
             && !source.loop && source.pitch == 1f && source.volume > 0 && !source.mute;
     }
 
+    static void CheckAutoStopAudio(bool expected)
+    {
+        var source = screen.ReplayAutoStopAudio;
+        if (!source || (!expected && source.clip))
+            throw new Exception("Unexpected auto stop cue");
+        if (
+            expected
+            && (!source.clip || source.clip != Resources.Load<AudioClip>("battle_end")
+                || source.clip.length < 2.6f || source.loop || source.pitch != 1f
+                || source.mute || source.volume <= 0)
+        )
+            throw new Exception("Missing auto stop gong");
+    }
+
     static void CheckFlee()
     {
         int escaped = 0,

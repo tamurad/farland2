@@ -146,6 +146,7 @@ public static partial class BattleCheck
                 && Text("round").EndsWith("スタミナ 0") && root.Q<Button>("next").enabledInHierarchy,
             "exhaustion: " + again.text + " / " + Text("round")
         );
+        CheckAutoStopAudio(true);
         WaitForPoint(135);
         yield return null;
         yield return null;
@@ -173,6 +174,7 @@ public static partial class BattleCheck
                 yield return null;
         }
         Expect(!again.enabledSelf, "manual exhaustion");
+        CheckAutoStopAudio(false);
         Press("next");
         for (int i = 0; i < 5; i++)
             yield return null;
