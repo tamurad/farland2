@@ -2,7 +2,6 @@ using System;
 using System.Collections.Generic;
 using System.Collections;
 using Farland.Core;
-using Farland.Presentation;
 using UnityEngine;
 using UnityEngine.UIElements;
 
@@ -53,19 +52,25 @@ public static partial class BattleCheck
 
     static void CheckRewardAudio(bool promoted)
     {
-        string name = promoted ? "LevelUp" : "Victory";
-        var source = Array.Find(
-            screen.GetComponents<AudioSource>(),
-            a => !a.loop && a.clip && a.clip.name == name
-        );
+        string name = promoted ? "lvup" : "Victory";
+        var source = screen.ReplayResultAudio;
         if (
-            !source
+            !source || !source.clip || source.loop || source.clip != Resources.Load<AudioClip>(name)
             || source.clip.channels != 2
-            || source.clip.length < (promoted ? 2.4f : 1.2f)
+            || source.clip.length < 1.2f
+            || source.pitch != 1f
             || source.volume <= 0
             || source.mute
         )
             throw new Exception("Missing battle result sound: " + name);
+    }
+
+    static bool HasEncounterSound()
+    {
+        var source = screen.ReplayRevealAudio;
+        return source && source.clip && source.clip == Resources.Load<AudioClip>("encount")
+            && source.clip.length > 2.3f && source.clip.channels == 2
+            && !source.loop && source.pitch == 1f && source.volume > 0 && !source.mute;
     }
 
     static void CheckFlee()
@@ -289,10 +294,9 @@ public static partial class BattleCheck
         if (
             panel.resolvedStyle.visibility != Visibility.Visible
             || panel.resolvedStyle.display != DisplayStyle.Flex
-            || arena.Reward.Gold != foe.Gold
-            || root.Q<Label>("rewardGold").text != VictoryLoot.GoldEstimate(foe.Gold)
-            || panel.Q("rewardJob") != null
-            || panel.Q("rewardExp") != null
+            || root.Q<Label>("rewardGold").text != $"+{foe.Gold} G"
+            || root.Q<Label>("rewardJob").text != $"ジョブPT +{foe.JobPoints}"
+            || root.Q<Label>("rewardExp").text != $"+{foe.Experience} EXP"
             || root.Q<Label>("info").text != "勝利！"
             || rect.yMax > head.y
             || rect.xMin > head.x

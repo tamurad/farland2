@@ -130,7 +130,8 @@
         <ui:Label name="rewardGold"/>
       </ui:VisualElement>
       <ui:Label name="rewardItem" />
-      <ui:Label name="rewardJewels"/>
+      <ui:Label name="rewardExp"/>
+      <ui:Label name="rewardJob"/>
     </ui:VisualElement>
     <ui:VisualElement name="effects">
       <ui:Label name="heroEffect" class="effect"/>

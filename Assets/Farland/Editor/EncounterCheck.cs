@@ -398,8 +398,8 @@ public static partial class BattleCheck
             yield return null;
         if (!arena.Reward.Treasure || arena.Reward.Jewels != sight.jewels
             || arena.Reward.Gold != sight.gold || !arena.Reward.Jackpot
-            || !root.Q<Label>("rewardGold").text.Contains("約")
-            || !root.Q<Label>("rewardJewels").text.Contains("約"))
+            || root.Q<Label>("rewardGold").text != $"+{sight.gold:N0} G"
+            || root.Q<Label>("rewardItem").text != $"ジュエル +{sight.jewels:N0}")
             throw new Exception("Missing dual prize on a phantom visit");
         Capture("exploration-gems");
         for (int j = 23; j < 55; j++)

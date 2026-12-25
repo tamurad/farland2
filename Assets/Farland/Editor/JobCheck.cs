@@ -532,7 +532,7 @@ public static partial class BattleCheck
             if (
                 screen.Player.Training.Earned != win
                 || screen.Player.Training.Level != ExpectedJobRank(win).level
-                || Value("battleJobPoints") != $"ジョブPT {screen.Player.Training.Available}"
+                || Value("rewardJob") != "ジョブPT +1"
             )
                 throw new Exception($"Training milestone failed on win {win}");
             if (win == 100 && !Value("info").Contains("ジョブLv. 1 → 2"))

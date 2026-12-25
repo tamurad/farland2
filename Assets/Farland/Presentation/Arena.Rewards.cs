@@ -13,9 +13,11 @@ public sealed partial class Arena
     public float RewardTime = -1,
         RewardMinY,
         LootTop;
+    Vector3 RewardOrigin => stage.Foe.Visit ? Vector3.zero : stage.RivalFeet;
+
     public Vector2 RivalHead =>
         stage.Project(
-            stage.RivalFeet
+            RewardOrigin
                 + Vector3.up
                     * (
                         stage.Monster == null
@@ -119,7 +121,7 @@ public sealed partial class Arena
         if (t <= 0 || t >= PrizeDuration || float.IsNaN(LootTop))
             return;
         Vector2 size = contentRect.size;
-        Vector2 floor = stage.Project(stage.RivalFeet, size);
+        Vector2 floor = stage.Project(RewardOrigin, size);
         float room = floor.y - LootTop;
         if (room < 24)
             return;
@@ -229,7 +231,7 @@ public sealed partial class Arena
     {
         var p = ctx.painter2D;
         var size = contentRect.size;
-        var origin = stage.RivalFeet;
+        var origin = RewardOrigin;
         float unit = stage.Project(origin, size).y - stage.Project(origin + Vector3.up, size).y;
         for (int i = 0; i < 7; i++)
         {

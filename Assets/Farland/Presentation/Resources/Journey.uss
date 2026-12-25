@@ -83,6 +83,11 @@
     padding:6px 23px 8px; border-color:#a1c9e4; border-width:1px; border-radius:8px;
     background-color:rgba(8,20,42,.9); color:#e8f6ff;
 }
+#roadPanel.outcome {
+    max-width:49%; padding:3px 10px 5px;
+    translate:24px 0;
+}
+#roadPanel.outcome #roadDetail { white-space:normal; -unity-text-align:middle-center; }
 #roadPanel.hot { border-color:#ffda88; color:#ffe19f; background-color:rgba(35,24,51,.95); }
 #roadTitle { font-size:30px; letter-spacing:2px; padding:0; margin:0; }
 #roadDetail { -unity-font-definition:resource("NotoSansJP-Regular"); font-size:24px; padding:0; margin:0; }

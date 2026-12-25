@@ -166,6 +166,7 @@ public sealed partial class BattleScreen
             ? DisplayStyle.None
             : DisplayStyle.Flex;
         roadPanel.style.display = skipRoad.style.display = DisplayStyle.None;
+        roadPanel.RemoveFromClassList("outcome");
         bool fieldCard = card != null && InField && duel.Foe.QuestId == null;
         expeditionPanel.style.display = fieldCard ? DisplayStyle.Flex : DisplayStyle.None;
         skyLayer.style.display = fieldCard ? DisplayStyle.Flex : DisplayStyle.None;
@@ -242,6 +243,7 @@ public sealed partial class BattleScreen
         if (duel.Finished)
         {
             hasResult = true;
+            roadPanel.AddToClassList("outcome");
             resultTime = 0;
             UpdateJourneyMeter(true);
             bool win = duel.Rival == 0;
@@ -295,8 +297,20 @@ public sealed partial class BattleScreen
         if (float.IsNaN(header))
             return;
         skyLayer.style.top = vitals.layout.yMax;
-        skyLayer.style.height = Mathf.Max(0, hud.Q("footer").layout.yMin - vitals.layout.yMax);
-        roadPanel.style.top = header + 6;
+        var footer = hud.Q("footer");
+        skyLayer.style.height = Mathf.Max(0, footer.layout.yMin - vitals.layout.yMax);
+        // The charge bar is vacant at the end of a fight. Keep the route message between
+        // Auto and Speed, clear of prize drops, promotions, and the two result commands.
+        if (hasResult)
+        {
+            roadPanel.style.top = StyleKeyword.Auto;
+            roadPanel.style.bottom = hud.layout.height - footer.layout.yMin - footer.Q("gaugeRow").layout.yMax;
+        }
+        else
+        {
+            roadPanel.style.bottom = StyleKeyword.Auto;
+            roadPanel.style.top = header + 6;
+        }
         if (journal != null)
             return;
         if (intro.Showing)
@@ -305,7 +319,7 @@ public sealed partial class BattleScreen
             if (!applicationPaused && !lostFocus)
             {
                 if (intro.Advance(RevealDelta))
-                    PlayReveal(card.stars >= 5 || card.entrance == "rainbow");
+                    PlayReveal();
                 if (intro.Fading)
                     hud.RemoveFromClassList("revealing");
                 if (intro.Finished)
@@ -313,7 +327,7 @@ public sealed partial class BattleScreen
             }
             return;
         }
-        skipRoad.style.top = header + 100;
+        skipRoad.style.top = header + (hasResult ? 6 : 100);
         roadTime += dt;
         bool show =
             card.Special
@@ -415,9 +429,12 @@ public sealed partial class BattleScreen
             Banner("道が途切れた…", "", false);
         else if (card.tier >= 2 && resultTime < 1.45f)
         {
+            int shown = Mathf.RoundToInt(
+                card.amount * Mathf.SmoothStep(0, 1, Mathf.Clamp01((resultTime - .25f) / .7f))
+            );
             Banner(
-                (card.rush == "gold" ? "Gold" : "ジュエル") + (card.tier == 3 ? " 超大量！" : " 大量！"),
-                card.rush == "gold" ? "黄金ラッシュ" : "深紅ラッシュ"
+                card.tier == 3 ? "超大量！" : "大量！",
+                card.rush == "gold" ? $"+{shown:N0} G" : $"ジュエル +{shown:N0}"
             );
         }
         else if (card.ruin || card.target == "forge")
@@ -437,11 +454,11 @@ public sealed partial class BattleScreen
         else if (card.site == "fairy")
             Banner("妖精の祝福", "次のラッシュが延びる");
         else if (card.site == "tower")
-            Banner(card.floor + "階 踏破", card.floor == 5 ? "最上階の試練を越えた" : "回廊の先は分かれ道");
+            Banner(card.floor + "階 踏破", $"ジョブPT +{duel.Foe.JobPoints}");
         else if (card.site == "falls")
             Banner(
                 card.maxed ? "上限に到達済み" : "鍛錬の力を得た",
-                card.maxed ? "鍛錬に代えてジュエルを獲得" : "今の職業の上限が上がった"
+                card.maxed ? $"ジュエル +{card.jewels}" : "今の職業の上限が上がった"
             );
         else if (card.Phantom)
             Banner("称号を獲得", card.honor);

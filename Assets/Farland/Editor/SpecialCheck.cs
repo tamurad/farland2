@@ -123,8 +123,7 @@ public static partial class BattleCheck
                 || Value("arrivalTitle").Length == 0
                 || !Value("info").Contains(mimic ? "25,000〜50,000" : "一気に成長")
                 || Value("info").Contains("EXP")
-                || !Array.Exists(screen.GetComponents<AudioSource>(), a =>
-                    a.clip && a.clip.name == (mimic ? "Kyupin" : "KyupinRare") && !a.mute)
+                || !HasEncounterSound()
             )
                 throw new Exception("Special arrival mismatch: " + Value("info"));
             Capture(key + "-enter");

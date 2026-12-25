@@ -200,12 +200,13 @@ namespace Farland.Presentation
             style.opacity = SmoothStep(0, 1, (duration - t) / .38f);
             warning.style.opacity =
                 lead > 0 ? SmoothStep(0, 1, clock / .35f) * Clamp01(-t / .33f) : 0;
-            rank.style.opacity = SmoothStep(0, 1, (t - .29f) / .25f);
-            title.style.opacity = SmoothStep(0, 1, (t - .41f) / .32f);
+            float afterFlash = t - JourneyArt.StrikeTime;
+            rank.style.opacity = SmoothStep(0, 1, (afterFlash - .04f) / .25f);
+            title.style.opacity = SmoothStep(0, 1, (afterFlash - .13f) / .32f);
             feature.style.opacity =
                 prize.style.opacity =
                 routes.style.opacity =
-                    SmoothStep(0, 1, (t - .56f) / .32f);
+                    SmoothStep(0, 1, (afterFlash - .24f) / .30f);
             MarkDirtyRepaint();
         }
 

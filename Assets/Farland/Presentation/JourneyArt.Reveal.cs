@@ -7,8 +7,8 @@ namespace Farland.Presentation
 {
     internal static partial class JourneyArt
     {
-        // The bright attack in both reveal sounds is 0.21 seconds into the sample.
-        const float StrikeTime = .21f;
+        // The original Farland encount.mp3 peaks at 0.44 s, after its rising whoosh.
+        public const float StrikeTime = .44f;
 
         static Vector2 Direction(float a) => new(Cos(a), Sin(a));
 
@@ -186,7 +186,7 @@ namespace Farland.Presentation
 
             float spacing = Min(w * .104f, Clamp(h * .061f, 46, 70));
             float startX = middle - (count - 1) * spacing * .5f;
-            float line = SmoothStep(0, 1, (time - .34f) / .44f);
+            float line = SmoothStep(0, 1, (time - StrikeTime - .09f) / .44f);
             float reach = Min(w * .415f, 425);
             for (int side = -1; side <= 1; side += 2)
             {
@@ -219,14 +219,14 @@ namespace Farland.Presentation
             Spark(p, new Vector2(middle, ruleY), 14, Fade(accent, line));
             for (int i = 0; i < count; i++)
             {
-                float delay = time - .26f - i * .062f;
+                float delay = time - StrikeTime - .045f - i * .058f;
                 float t = Clamp01(delay / .25f);
                 if (t <= 0)
                     continue;
                 float radius = spacing * .44f * (SmoothStep(0, 1, t) + .41f * Sin(t * PI));
                 var at = new Vector2(startX + i * spacing, starY);
                 Color color = count == 7 ? Spectrum(i * .125f + time * .04f) : Gold;
-                float gleam = Clamp01(1 - Abs(time - 1.23f - i * .071f) / .20f);
+                float gleam = Clamp01(1 - Abs(time - StrikeTime - .91f - i * .071f) / .20f);
                 Halo(ctx, at, Fade(color, (.40f + .53f * gleam) * t), radius * 2.2f);
                 FacetedStar(p, at, radius, color);
                 if (gleam > 0)

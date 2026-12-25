@@ -147,12 +147,17 @@
 #coin { height:36px; width:36px; margin-right:6px; }
 #rewards #rewardItem { color:#ffebaf; font-size:24px; }
 #rewardGold { color:#ffdf85; font-size:34px; text-shadow:0 1px 4px #ad5913; }
+#rewardExp { color:#a1f1ff; font-size:28px; letter-spacing:1px; }
 #hud.compactBattle #rewards { padding:2px 8px 5px; }
 #hud.compactBattle #rewardGold { font-size:30px; }
-#hud #rewards.fortune, #hud #rewards.gems { width:210px; padding-left:3px; padding-right:3px; }
+#hud.compactBattle #rewardExp { font-size:24px; }
+#rewards #rewardJob { color:#adffca; font-size:24px; letter-spacing:1px; }
+#hud.compactBattle #rewardJob { font-size:24px; }
+#hud #rewards.bounty #rewardGold { font-size:26px; }
+#hud #rewards.fortune { width:210px; padding-left:3px; padding-right:3px; }
+#hud #rewards.fortune #coin { display:none; }
 #hud #rewards.fortune #rewardGold { font-size:26px; }
-#hud #rewards.gems { border-color:#ff99be; background-color:rgba(39,15,42,.95); }
-#hud #rewards #rewardJewels { color:#ffb3d5; font-size:24px; }
+#hud #rewards.bounty #rewardExp { font-size:24px; letter-spacing:0; }
 #jobHeadline, #jobEvolution { flex-direction:row; justify-content:center; align-items:center; }
 #jobPromotion Label { margin:0; padding:0; }
 #jobPromotion #careerCrest { width:54px; height:54px; margin-right:8px; }

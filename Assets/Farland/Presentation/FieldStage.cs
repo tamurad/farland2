@@ -73,8 +73,9 @@ namespace Farland.Presentation
                 : 0;
             arrivalTime = -1;
             bool visible = !actor && !foe.Visit && mechanic != "mist";
+            heroShadow.gameObject.SetActive(!foe.Visit);
             sprite.gameObject.SetActive(visible);
-            monsterShadow.gameObject.SetActive(actor || visible);
+            monsterShadow.gameObject.SetActive(!foe.Visit && (actor || visible));
             if (mechanic == "stack" && stack == null)
             {
                 stack = new Transform[9];

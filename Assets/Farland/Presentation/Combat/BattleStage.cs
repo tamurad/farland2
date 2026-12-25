@@ -4,7 +4,7 @@ using static UnityEngine.Mathf;
 
 namespace Farland.Presentation
 {
-    // A perspective camera and 3D stonework with two hand-drawn actors on the deck.
+    // A perspective camera with two hand-drawn actors on the projected battlefield.
     internal sealed class BattleStage
     {
         readonly Camera camera;
@@ -79,12 +79,14 @@ namespace Farland.Presentation
             Foe = foe;
             Scenery = EncounterScenery.ForBattle(map, foe);
             bool humanoid = foe.Kind == Species.Pursuer || foe.Mechanic is "mirror" or "class" or "legacy";
+            // Peaceful visits are illustrated vignettes, with no floor for battle sprites.
+            blue.SetVisible(!foe.Visit);
             blue.Daylight(true);
             blue.Appearance(foe.Mechanic == "white" ? 1 : 0);
             red.Bind(Mirror ? player : opponent);
             red.Daylight(true);
             red.Appearance(Mirror ? 2 : 0);
-            red.SetVisible(humanoid);
+            red.SetVisible(humanoid && !foe.Visit);
             field.Enter(map, foe, seed, humanoid, card, Scenery);
             Monster = field.Art;
         }

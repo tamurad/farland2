@@ -108,7 +108,7 @@ public sealed partial class Arena
         float power = ArrivalPower,
             t = ArrivalTime;
         Color tint = Treasure ? Hex(0xffb538) : Hex(0x67deff);
-        if (t < .75f)
+        if (t < Farland.Presentation.JourneyArt.StrikeTime + .92f)
             Farland.Presentation.JourneyArt.Flash(
                 ctx, feet - Vector2.up * scale * (Treasure ? .94f : 1.6f),
                 scale * 2.5f, t, tint, Treasure ? 4 : 5

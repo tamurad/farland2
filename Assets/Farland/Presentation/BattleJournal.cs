@@ -264,7 +264,9 @@ public sealed partial class BattleScreen
                         else
                         {
                             Label("info").text = msg;
-                            if (automatic)
+                            if (!tower && res.prize is "gold" or "jewels")
+                                ShowLoot(new VictoryLoot(res.coins, res.jewels));
+                            if (automatic && autoWanted)
                                 SetAuto(true);
                             done?.Invoke();
                         }

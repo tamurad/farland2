@@ -50,6 +50,8 @@ public sealed partial class BattleScreen : MonoBehaviour
     public bool ReplayGolden { private get; set; }
     public TownInventory ReplayInventory => Application.isBatchMode ? inventory : null;
     public Opponent CurrentFoe => duel?.Foe;
+    public AudioSource ReplayResultAudio => resultSound;
+    public AudioSource ReplayRevealAudio => revealSound;
 
     [Tooltip("街の時間帯を再生中に確認します。ビルドでは常に端末の現地時刻を使います。")]
     public TownPeriod previewTownTime;
@@ -117,10 +119,9 @@ public sealed partial class BattleScreen : MonoBehaviour
                 "damage",
                 "critical",
                 "Victory",
-                "LevelUp",
+                "encount",
+                "lvup",
                 "Treasure",
-                "Kyupin",
-                "KyupinRare",
                 "CoinShower",
                 "JewelShower",
                 "Parry",
@@ -183,7 +184,6 @@ public sealed partial class BattleScreen : MonoBehaviour
         };
         revealSound = gameObject.AddComponent<AudioSource>();
         revealSound.playOnAwake = false;
-        revealSound.volume = .64f;
         resultSound = gameObject.AddComponent<AudioSource>();
         resultSound.playOnAwake = false;
         music = gameObject.AddComponent<AudioSource>();
@@ -499,10 +499,10 @@ public sealed partial class BattleScreen : MonoBehaviour
         if (foe.Special)
         {
             resultSound.Stop();
-            PlayReveal(foe.Kind == Species.StarStag);
+            PlayReveal();
         }
         else if (card?.gilded == true && !card.Special)
-            PlayReveal(false);
+            PlayReveal();
     }
 
     // The battle scene starts below the panel and the battle/turn line on top of it.
@@ -789,23 +789,39 @@ public sealed partial class BattleScreen : MonoBehaviour
 
     void ShowRewards()
     {
-        var loot = new VictoryLoot(duel.Foe, card);
-        var item = duel.Foe.QuestId != null ? town.Layout.quests.Find(duel.Foe.QuestId)?.Item : null;
-        string extra = card?.site == "forge" ? "神鍛の輝石" : item?.Name ?? "";
-        if (loot.Empty && extra.Length == 0)
-            return;
+        ShowLoot(new VictoryLoot(duel.Foe, card));
+    }
 
+    void ShowLoot(VictoryLoot loot)
+    {
         arena.Reward = loot;
-        rewards.EnableInClassList("fortune", loot.Treasure);
-        rewards.EnableInClassList("gems", loot.Jewels > 0);
-        rewards.Q("loot").style.display = loot.Gold > 0 ? DisplayStyle.Flex : DisplayStyle.None;
-        Label("rewardGold").text = loot.Gold > 0 ? VictoryLoot.GoldEstimate(loot.Gold) : "";
-        var jewels = Label("rewardJewels");
-        jewels.style.display = loot.Jewels > 0 ? DisplayStyle.Flex : DisplayStyle.None;
-        jewels.text = loot.Jewels > 0 ? VictoryLoot.JewelEstimate(loot.Jewels) : "";
+        rewards.EnableInClassList("bounty", duel.Foe.Special);
+        rewards.EnableInClassList("fortune", loot.Gold >= 100_000);
+        rewards.Q("loot").style.display =
+            loot.Gold > 0 ? DisplayStyle.Flex : DisplayStyle.None;
+        var item =
+            duel.Foe.QuestId != null ? town.Layout.quests.Find(duel.Foe.QuestId)?.Item : null;
         var label = Label("rewardItem");
+        string extra = item?.Name ?? "";
+        if (loot.Jewels > 0)
+            extra = $"ジュエル +{loot.Jewels:N0}";
+        if (card?.site == "forge")
+            extra = "神鍛の輝石 +1";
+        if (loot.Gold == 0 && extra.Length == 0 && duel.Foe.JobPoints == 0 && duel.Foe.Experience == 0)
+            return;
         label.style.display = extra.Length == 0 ? DisplayStyle.None : DisplayStyle.Flex;
         label.text = extra;
+        Label("rewardJob").style.display =
+            duel.Foe.JobPoints == 0 ? DisplayStyle.None : DisplayStyle.Flex;
+        Label("rewardExp").style.display =
+            duel.Foe.Experience == 0 ? DisplayStyle.None : DisplayStyle.Flex;
+        Label("rewardJob").text =
+            $"ジョブPT +{Player.Training.Earned - duel.Player.Training.Earned}";
+        Label("rewardGold").text =
+            loot.Gold >= 100000 ? $"+{loot.Gold:N0} G" : $"+{loot.Gold} G";
+        Label("rewardExp").text = duel.Player.IsMaxLevel
+            ? "EXP MAX"
+            : $"+{Player.Experience - duel.Player.Experience} EXP";
         rewards.style.visibility = Visibility.Hidden;
         rewards.style.display = DisplayStyle.Flex;
         arena.RewardTime = 0;
@@ -821,7 +837,8 @@ public sealed partial class BattleScreen : MonoBehaviour
         float maxX = hud.layout.width - size.x - 18;
         float left = Mathf.Clamp(head.x - size.x / 2, Mathf.Min(minX, maxX), maxX);
         float lift = Mathf.SmoothStep(0, 14, arena.RewardTime / .32f);
-        float top = Mathf.Max(SceneTop + 8, head.y - size.y - 10 - lift);
+        float top = Mathf.Max(SceneTop + (skipRoad.style.display == DisplayStyle.Flex ? 60 : 8),
+            head.y - size.y - 10 - lift);
         rewards.style.visibility = Visibility.Visible;
         rewards.style.left = Mathf.Round(left);
         rewards.style.top = Mathf.Round(top);
@@ -924,9 +941,9 @@ public sealed partial class BattleScreen : MonoBehaviour
     }
 
     // This source survives the end of a turn, even when a rare monster is attacked immediately.
-    void PlayReveal(bool rare)
+    void PlayReveal()
     {
-        revealSound.clip = clips[rare ? "KyupinRare" : "Kyupin"];
+        revealSound.clip = clips["encount"];
         if (revealSound.clip)
             revealSound.Play();
     }
@@ -937,14 +954,17 @@ public sealed partial class BattleScreen : MonoBehaviour
             sound.PlayOneShot(clips[key], 0.65f);
     }
 
-    // The finishing blow and the end of the turn converge here. Let the notes ring into the next screen.
+    // One result cue per victory, even when the same strike promotes both levels.
     void VictorySound()
     {
         if (victoryPlayed)
             return;
         victoryPlayed = true;
-        resultSound.clip = clips[CharacterPromoted || JobPromoted ? "LevelUp" : "Victory"];
-        resultSound.volume = .68f;
+        bool promoted = CharacterPromoted || JobPromoted;
+        if (promoted)
+            revealSound.Stop();
+        resultSound.clip = clips[promoted ? "lvup" : "Victory"];
+        resultSound.volume = promoted ? 1f : .68f;
         resultSound.Play();
     }
 
