@@ -578,23 +578,28 @@ public static partial class BattleCheck
             foreach (var f in ReloadFromSnapshot(Save(4800)))
                 yield return f;
             if (location)
-                screen.ReplayCard = new EncounterCard
-                {
-                    site = "forest",
-                    stars = 2,
-                    title = "神秘の森",
-                    gold = 120_000,
-                    foe = new FieldEnemy
+            {
+                var cases = ReadEncounterCases();
+                screen.ReplayCard = cases != null
+                    ? Array.Find(cases.cards, c => c.site == "forest")
+                    : new EncounterCard
                     {
-                        species = 1,
-                        guise = 1,
-                        name = "翠枝の主",
-                        hp = 1,
-                        speed = 8,
-                        level = 1,
-                        job_points = 1,
-                    },
-                };
+                        site = "forest",
+                        stars = 2,
+                        title = "神秘の森",
+                        gold = 120_000,
+                        foe = new FieldEnemy
+                        {
+                            species = 1,
+                            guise = 1,
+                            name = "翠枝の主",
+                            hp = 1,
+                            speed = 8,
+                            level = 1,
+                            job_points = 1,
+                        },
+                    };
+            }
             foreach (var f in Start(location ? 2 : 435800))
                 yield return f;
             if (location)

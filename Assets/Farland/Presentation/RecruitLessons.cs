@@ -870,7 +870,7 @@ namespace Farland.Presentation
                         RecruitLesson.Training,
                         hud.Q("continue"),
                         $"「{Skill}」まであと{JobProgress.WinsFor(Technique.Cost - bag.Stats.Training.Available, battle.Foe.JobPoints)}勝",
-                        $"1勝でジョブPT＋{battle.Foe.JobPoints}。{Technique.Cost} PTで「{Skill}」を習得できます。左の「オート」で勝利の{BattleScreen.AutoContinueDelay}秒後に次の戦いへ。戦闘後に案内が出るとオートは解除されます。",
+                        $"1勝でジョブPT＋{battle.Foe.JobPoints}。{Technique.Cost} PTで「{Skill}」を習得できます。「オート」なら通常戦は勝利の{BattleScreen.AutoContinueDelay}秒後に次の戦いへ。特殊戦の後や案内が出た時はオートが止まり、ゴングが鳴ります。",
                         Resume
                     );
                 else if (Practicing && victory && inField)

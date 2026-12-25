@@ -98,6 +98,9 @@ public static partial class BattleCheck
                 yield return null;
                 if (!screen.Animating)
                     throw new Exception("Missing turn " + move);
+                // Start auto during the final attack, without changing the recorded commands.
+                if (move == 5)
+                    Press("auto");
                 Press("next");
                 for (int j = 0; j < 2; j++)
                     yield return null;
@@ -119,6 +122,9 @@ public static partial class BattleCheck
                 throw new Exception(
                     $"Client state diverged after settlement: {ends} {loads} {owned.Relics.Length} {owned.CurrentHp} {owned.Gold} {owned.Stamina} {owned.Journey.Remaining}"
                 );
+            CheckAutoStopAudio(true);
+            if (root.Q("auto").ClassListContains("running") || root.Q("continue").ClassListContains("counting"))
+                throw new Exception("Auto continued past the night sky chest");
             Capture("exploration-chest");
             Press("openChest");
             for (int i = 0; i < 4; i++)
@@ -147,7 +153,7 @@ public static partial class BattleCheck
         );
     }
 
-    static EncounterCases LoadEncounterCases()
+    static EncounterCases ReadEncounterCases()
     {
         // Never trust a stale local fixture unless this invocation opts in.
         if (Array.IndexOf(Environment.GetCommandLineArgs(), "-withEncounterFixtures") < 0)
@@ -161,6 +167,14 @@ public static partial class BattleCheck
             || f.matrix?.Length != 2842
         )
             throw new Exception("Incomplete encounter fixture. Run verify.sql with -v fixtures=1.");
+        return f;
+    }
+
+    static EncounterCases LoadEncounterCases()
+    {
+        var f = ReadEncounterCases();
+        if (f == null)
+            return null;
         var gear = new Loadout();
         var rivals = Array.ConvertAll(f.cards, c => c.foe.Create(c));
         WithFullRules(() =>

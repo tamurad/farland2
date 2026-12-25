@@ -6,7 +6,7 @@
 
 ## 戦闘前のテロップ
 
-[神秘の森、修行者の塔、星降る夜空、深紅の魔境、前作の勇者の動画（音声付き、約55秒）](exploration/encounters.mp4)
+[神秘の森、修行者の塔、星降る夜空、深紅の魔境、前作の勇者の動画（音声付き、約53秒）](exploration/encounters.mp4)
 
 [<img src="exploration/forest.png" alt="神秘の森の予告" width="170">](exploration/forest.png) [<img src="exploration/tower-arrival.png" alt="塔の外観と報酬の予告" width="170">](exploration/tower-arrival.png) [<img src="exploration/flash.png" alt="星降る夜空の閃光" width="170">](exploration/flash.png) [<img src="exploration/phantom-intro.png" alt="幻の遭遇" width="170">](exploration/phantom-intro.png)
 
@@ -550,6 +550,8 @@
 6. 2回目以降の演出は飛ばせる。外れたときに逆転や確定演出を途中まで見せる作り方はしない。予兆の信頼度が下がるため。
 
 ### オート
+
+特殊な場所での戦闘、ミミック戦、星冠の霊鹿戦は決着した時点でオートを解除する。勝利音やレベルアップ音の後に[ゴング](../Assets/Farland/Presentation/Resources/battle_end.mp3)が1回鳴り、プレイヤーの操作を待つ。「戦闘を続ける」だけではオートは再開しない。通常戦では従来どおり3秒後に連戦する。戦闘を伴わない訪問や遭遇時の振る舞いは、探索録の[オートと公開設定](auto/policies.png)で確認できる。
 
 | 場面 | 選べる方針 |
 | --- | --- |

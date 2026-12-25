@@ -26,7 +26,7 @@
 
 [ジョブLvアップ・習得・再出撃の動画](docs/jobs.mp4) ・ [ジョブPTと全18アビリティ](docs/jobs.md) ・ [ミミックと星冠の霊鹿の動画](docs/rare.mp4) ・ [槌と杖の戦闘動画](docs/weapons.mp4)
 
-[特殊遭遇5か所の動画（音声付き、約55秒）](docs/exploration/encounters.mp4) ・ [修行者の塔の分かれ道](docs/exploration/fork.png) ・ [大量のGold](docs/exploration/treasure.png) ・ [ジュエル](docs/exploration/jewels.png)
+[特殊遭遇5か所の動画（音声付き、約53秒）](docs/exploration/encounters.mp4) ・ [修行者の塔の分かれ道](docs/exploration/fork.png) ・ [大量のGold](docs/exploration/treasure.png) ・ [ジュエル](docs/exploration/jewels.png)
 
 ## 遊び方
 
@@ -52,7 +52,7 @@ Unity 6000.4.9f1 でプロジェクトを開き、[Battle.unity](Assets/Farland/
 - **街の「探索録」** から[特殊な場所23か所と幻の遭遇20種](docs/encounters.md)の記録、出現率と予兆、レア装備の強化・奉納・交換、フリマ、オート設定を開けます。特殊な場所は草原・坑道での連戦中に現れます。酒場の討伐は対象外です。
 - 特殊な場所に到着すると、[場所の全景とレア度、報酬の目安](docs/exploration/forest.png)を表示してから[現地での戦闘](docs/exploration/forest-fight.png)に移ります。[修行者の塔](docs/exploration/tower-arrival.png)では[塔内の修練場](docs/exploration/tower.png)で戦います。勝った後は[左右の矢印](docs/exploration/fork.png)をタップすると[上り階段](docs/exploration/stairs.png)か[行き止まり](docs/exploration/dead-end.png)が分かります。
 - 戦闘上部にはプレイヤーと敵のHP・MP、剣の横に攻撃、盾の横に防御を表示します。[縦画面](docs/exploration/forest-fight.png)・[横画面](docs/exploration/wide.png)・[探索録](docs/exploration/journal.png)・[星図](docs/exploration/atlas.png)
-- 草原や坑道で勝つと左の「戦闘を続ける」で次の相手を抽選します。[オート](#オート戦闘)がオンなら3秒後に自動で進みます。同じ魔物が続けて出ることもあります。残りHP・MPは連戦と帰還のどちらでも引き継ぎます。レベルアップすると最大値が上がります。右の「街に戻る」で出撃元の街に戻り、連戦の合計を確認できます。途中で負けたり逃げたりしても、それまでの勝利報酬は残ります。
+- 草原や坑道で勝つと左の「戦闘を続ける」で次の相手を抽選します。通常戦では[オート](#オート戦闘)がオンなら3秒後に次の相手に進みます。特殊な場所で戦った後や、ミミック・星冠の霊鹿との決着時にはオートが止まります。同じ魔物が続けて出ることもあります。残りHP・MPは連戦と帰還のどちらでも引き継ぎます。レベルアップすると最大値が上がります。右の「街に戻る」で出撃元の街に戻り、連戦の合計を確認できます。途中で負けたり逃げたりしても、それまでの勝利報酬は残ります。
 - **[スタミナ不足](docs/stamina/exhausted.png)** のときは「戦闘を続ける」を押せません。ボタンに次の回復までの時間を表示し、オートを解除します。スタミナが1回復すると[手動で連戦できます](docs/stamina/restored.png)。回復を待たずに「街に戻る」こともできます。[横画面の表示](docs/stamina/wide.png)
 - 街のBGMは出撃先を選ぶまで流れ、草原や坑道では各地の曲に切り替わります。帰還すると街のBGMに戻ります。
 
@@ -83,17 +83,19 @@ Unity 6000.4.9f1 でプロジェクトを開き、[Battle.unity](Assets/Farland/
 
 ### オート戦闘
 
-スキルゲージ左の **「オート」** を押すと、緑色の「オート中」に切り替わります。草原と坑道では、勝利後に **「戦闘を続ける」の残り時間を3秒から数え、次の敵と戦います。** 倍速設定を変えても待ち時間は3秒です。
+スキルゲージ左の **「オート」** を押すと、緑色の「オート中」に切り替わります。草原と坑道の通常戦では、勝利後に **「戦闘を続ける」の残り時間を3秒から数え、次の敵と戦います。** 倍速設定を変えても待ち時間は3秒です。
 
 [<img src="docs/auto/on.png" alt="オート中" width="203">](docs/auto/on.png) [<img src="docs/auto/wait.png" alt="勝利後の3秒待機" width="203">](docs/auto/wait.png) [<img src="docs/auto/last.png" alt="倍速でも残り1秒まで表示" width="203">](docs/auto/last.png)
 
+- **特殊戦は決着した時点でオートを解除します。** [ミミック](docs/auto/stopped.png)、[星冠の霊鹿](docs/auto/stag.png)、[神秘の森](docs/auto/forest.png)などで戦った後は「戦闘を続ける」を押しても手動のままです。「オート」を押すと再開できます。
+- オートが止まると[前作のゴング](Assets/Farland/Presentation/Resources/battle_end.mp3)が1回鳴ります。勝利音やレベルアップ音があるときは、その音が終わってから鳴らします。[動画](docs/auto.mp4)の約46秒で聞けます。
 - 自動で攻撃し、チャージとMPが足りれば習得済みの[強打](docs/auto/skill.png)や職業の攻撃スキルを使います。魔術師は敵との属性相性を考慮し、僧侶はHPが半分以下のときヒールを使います。自動で逃げることはありません。
 - 待ち時間中に「戦闘を続ける」を押すと、すぐに次の戦闘へ進みます。「街に戻る」を押すと自動進行を止めて帰還します。オートの設定は街に戻っても残り、次の出撃では最初から「オート中」で戦います。残りHP・MPは手動での連戦と同じように引き継ぎます。
 - **「オート中」をもう一度押すと[解除](docs/auto/stopped.png)** します。進行中のターンは最後まで再生します。「攻撃」「逃げる」やスキルを手動で選んでも解除します。
 - **戦闘後にチュートリアルが表示されるとオートを解除します。** 初めて二連強打に派生したときは、戦闘の途中でも案内を読めるように解除します。確認やスキップの後も手動のままです。自動で続けたいときは「オート」を押してください。[派生から解除までの動画](docs/jobs/double-blow.mp4)
 - 敗北・逃走時と、討伐依頼の決着時にも自動進行は止まります。案内がなければ設定は残ります。アプリを離れた間やチュートリアルのスキップ選択中は待ち時間も止まります。アプリを再起動するかホーム画面に戻ると、オートは解除されます。
 
-[オートで草原を3戦する動画](docs/auto.mp4) ・ [横向きの表示](docs/auto/wide.png) ・ [手動の初期状態](docs/auto/off.png) ・ [倍速でのカウントダウン](docs/auto/double.png)
+[草原での自動連戦からミミック撃破・停止まで（約52秒）](docs/auto.mp4) ・ [横向きの表示](docs/auto/wide.png) ・ [手動の初期状態](docs/auto/off.png) ・ [倍速でのカウントダウン](docs/auto/double.png)
 
 ## 街と品ぞろえ
 
@@ -249,7 +251,7 @@ mkdir -p Logs
 
 | 再生テスト | 録画 | 内容 | 保存先 |
 | --- | --- | --- | --- |
-| `-checkAuto` | `-captureAuto` | 自動行動、草原と坑道の報酬、同じ敵への連戦、等速・倍速・速度変更中も3秒待機（30・60・120fps）、手動への切り替えと停止条件 | `auto-replay/` |
+| `-checkAuto` | `-captureAuto` | 自動行動、草原と坑道の報酬、同じ敵への連戦、等速・倍速・速度変更中も3秒待機（30・60・120fps）、特殊戦後の解除、停止ゴング、手動への切り替え | `auto-replay/` |
 | `-checkTutorial` | `-captureTutorial` | 三国の国王と案内役、50 Gでの初期装備購入、若葉竜からの逃走、草原10勝、武器種比較、隣の街の限定品、強打、レア遭遇、防具、酒場、討伐と坑道解放、スキップと再開 | `tutorial-replay/` |
 | `-checkHunts` | `-capturePreparation` | 400条件での討伐準備、武器と防具の購入・装備、回復と再戦、複数依頼、報酬の重複防止。録画は初期武器から討伐まで | `preparation-replay/` |
 | `-checkMine` | `-captureMine` | レベル別の勝率、通常10種の戦闘、特殊2種、ジョブPT +2、装備・宿泊・帰還、SQL照合用の出力 | `mine-replay/` |

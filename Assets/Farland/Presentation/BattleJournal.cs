@@ -473,7 +473,7 @@ public sealed partial class BattleScreen
             JourneyOptions.Pause ? "オートを止める" : "オートを続ける",
             () => JourneyOptions.Pause = !JourneyOptions.Pause
         );
-        Note(journalPage, "幻の遭遇では必ずオートが止まります。魔女の店は印だけが付きます。");
+        Note(journalPage, "幻の遭遇時と特殊戦の終了時はオートが止まります。魔女の店は印だけが付きます。");
         if (
             !string.IsNullOrEmpty(Trail.tint)
             || !string.IsNullOrEmpty(Trail.frame)
