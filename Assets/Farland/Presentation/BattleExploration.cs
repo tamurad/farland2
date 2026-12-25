@@ -94,7 +94,11 @@ public sealed partial class BattleScreen
             return;
         }
         if (hasResult)
+        {
             resultTime = 12;
+            if (arena.Reward.Burst)
+                arena.RewardTime = 12;
+        }
         else
             roadTime = 4;
     }
@@ -130,6 +134,8 @@ public sealed partial class BattleScreen
     void EndExploration()
     {
         EndIntro();
+        if (revealSound)
+            revealSound.Stop();
         Silence(false);
         if (largePrize && music)
             music.volume = volumeBeforeEvent;
@@ -149,6 +155,7 @@ public sealed partial class BattleScreen
     void BeginExploration()
     {
         EndIntro();
+        revealSound.Stop();
         Silence(duel.Foe.Mechanic == "white");
         if (largePrize && music)
             music.volume = volumeBeforeEvent;
@@ -255,7 +262,8 @@ public sealed partial class BattleScreen
                 largePrize = true;
                 volumeBeforeEvent = music.volume;
                 music.volume = 0;
-                resultSound.Stop();
+                if (!CharacterPromoted && !JobPromoted)
+                    resultSound.Stop();
 #if (UNITY_ANDROID || UNITY_IOS) && !UNITY_EDITOR
                 Handheld.Vibrate();
 #endif
@@ -274,6 +282,11 @@ public sealed partial class BattleScreen
             Label("info").text = Feature("flood", duel.Foe.Intensity);
     }
 
+    // The reveal and its sound run at the same speed, including during double-speed battles.
+    static float RevealDelta => Time.captureDeltaTime > 0
+        ? Time.captureDeltaTime
+        : Mathf.Min(Time.unscaledDeltaTime, .06f);
+
     void TickExploration(float dt)
     {
         if (card == null || !InField || duel.Foe.QuestId != null)
@@ -291,11 +304,8 @@ public sealed partial class BattleScreen
             skipRoad.style.top = hud.contentRect.height - 66;
             if (!applicationPaused && !lostFocus)
             {
-                float elapsed = Time.captureDeltaTime > 0
-                    ? Time.captureDeltaTime
-                    : Mathf.Min(Time.unscaledDeltaTime, .06f);
-                if (intro.Advance(elapsed))
-                    Cue(card.stars >= 5 || card.entrance == "rainbow" ? "Starlight" : "Treasure");
+                if (intro.Advance(RevealDelta))
+                    PlayReveal(card.stars >= 5 || card.entrance == "rainbow");
                 if (intro.Fading)
                     hud.RemoveFromClassList("revealing");
                 if (intro.Finished)
@@ -333,8 +343,7 @@ public sealed partial class BattleScreen
                     bool guideOut = roadTime >= roadLength + .85f || duel.Turn >= 2;
                     string detail = guideOut ? card.confirmed : "";
                     Banner(
-                        SkyName(card.sky)
-                            + "の空"
+                        SkyCaption(card.sky)
                             + (guideOut ? "　　 " + GuideName(card.guide) : ""),
                         detail,
                         card.sky is "rainbow" or "gold"
@@ -347,12 +356,11 @@ public sealed partial class BattleScreen
         }
         if (resultDone)
             return;
-        resultTime += dt;
+        resultTime += arena.Reward.Burst ? RevealDelta : dt;
         if (largePrize && resultTime > .32f)
         {
             music.volume = volumeBeforeEvent;
             largePrize = false;
-            Cue("Treasure");
         }
         if (resultTime < roadLength)
             ShowOutcome();
@@ -407,12 +415,9 @@ public sealed partial class BattleScreen
             Banner("道が途切れた…", "", false);
         else if (card.tier >= 2 && resultTime < 1.45f)
         {
-            int shown = Mathf.RoundToInt(
-                card.amount * Mathf.SmoothStep(0, 1, Mathf.Clamp01((resultTime - .25f) / .7f))
-            );
             Banner(
-                card.tier == 3 ? "超大量！" : "大量！",
-                card.rush == "gold" ? $"+{shown:N0} G" : $"ジュエル +{shown:N0}"
+                (card.rush == "gold" ? "Gold" : "ジュエル") + (card.tier == 3 ? " 超大量！" : " 大量！"),
+                card.rush == "gold" ? "黄金ラッシュ" : "深紅ラッシュ"
             );
         }
         else if (card.ruin || card.target == "forge")
@@ -432,11 +437,11 @@ public sealed partial class BattleScreen
         else if (card.site == "fairy")
             Banner("妖精の祝福", "次のラッシュが延びる");
         else if (card.site == "tower")
-            Banner(card.floor + "階 踏破", $"ジョブPT +{duel.Foe.JobPoints}");
+            Banner(card.floor + "階 踏破", card.floor == 5 ? "最上階の試練を越えた" : "回廊の先は分かれ道");
         else if (card.site == "falls")
             Banner(
                 card.maxed ? "上限に到達済み" : "鍛錬の力を得た",
-                card.maxed ? $"ジュエル +{card.jewels}" : "今の職業の上限が上がった"
+                card.maxed ? "鍛錬に代えてジュエルを獲得" : "今の職業の上限が上がった"
             );
         else if (card.Phantom)
             Banner("称号を獲得", card.honor);

@@ -292,8 +292,7 @@ public static partial class BattleCheck
                 || expected.Hero != screen.CurrentHp
                 || expected.Mana != screen.CurrentMp
                 || root.Q("continue").resolvedStyle.display != DisplayStyle.Flex
-                || Value("rewardGold") != $"+{foe.Gold} G"
-                || Value("rewardExp") != $"+{foe.Experience} EXP"
+                || screen.ReplayInventory.Gold != gold
             )
                 throw new Exception("Missing or duplicate encounter reward: " + foe.Kind);
             if (screen.Player.Level > expected.Player.Level)

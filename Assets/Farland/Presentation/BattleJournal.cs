@@ -231,8 +231,13 @@ public sealed partial class BattleScreen
         bool tower = s.prompt == "tower";
         bool automatic =
             !inTown && autoEnabled && (tower ? JourneyOptions.Tower : JourneyOptions.Boxes);
+        TowerFork fork = null;
+        Label directions = null;
+        Action complete = null;
         void Choose(string id)
         {
+            if (journalBusy || complete != null)
+                return;
             Explore(
                 s.prompt,
                 id,
@@ -240,27 +245,41 @@ public sealed partial class BattleScreen
                 {
                     string msg = res.prize switch
                     {
-                        "climb" => $"正解！　次は塔の{s.floor + 1}階です。",
-                        "miss" => "行き止まり。ここまでのジョブPTは持ち帰れます。",
+                        "climb" => $"階段を発見！　次は修行者の塔 {s.floor + 1}階へ。",
+                        "miss" => "行き止まり。ここまでの成果を持ち帰った。",
                         "leave" => "塔を後にした。",
                         "gold" => $"{res.coins:N0} G を手に入れた。",
                         "jewels" => $"ジュエルを {res.jewels} 個手に入れた。",
                         "key" => $"女神像の鍵　次の行き先は{res.journey.next_name}。",
                         _ => "箱は空だった。",
                     };
-                    CloseJournal();
-                    if (inTown)
+                    void FinishChoice()
                     {
-                        done?.Invoke();
-                        Notice(msg);
+                        CloseJournal();
+                        if (inTown)
+                        {
+                            done?.Invoke();
+                            Notice(msg);
+                        }
+                        else
+                        {
+                            Label("info").text = msg;
+                            if (automatic)
+                                SetAuto(true);
+                            done?.Invoke();
+                        }
+                    }
+                    if (tower && res.prize is "climb" or "miss")
+                    {
+                        complete = FinishChoice;
+                        journalActions.style.display = DisplayStyle.None;
+                        fork.Resolve(id, res.prize == "climb");
+                        directions.text = (id == "left" ? "左" : "右") + "へ進んだ。"
+                            + (res.prize == "climb" ? $"次は{s.floor + 1}階！" : "道はここまで。");
+                        Cue(res.prize == "climb" ? "Equip" : "miss");
                     }
                     else
-                    {
-                        Label("info").text = msg;
-                        if (automatic)
-                            SetAuto(true);
-                        done?.Invoke();
-                    }
+                        FinishChoice();
                 }
             );
         }
@@ -269,30 +288,39 @@ public sealed partial class BattleScreen
         OpenPage(tower ? $"修行者の塔   /   {s.floor}階" : "女神像の間", null);
         if (tower)
         {
-            Note(journalPage, "二手に分かれた回廊", "journalHeading");
-            Note(
-                journalPage,
-                $"正しい道は一つ。次の階に勝つと {s.tower_points[s.floor]} ジョブPTを獲得します。\n道を外れても、ここまでに得たPTは残ります。"
-            );
-            if (!string.IsNullOrEmpty(s.hint))
-                Note(
-                    journalPage,
-                    (s.hint == "left" ? "左" : "右") + "の扉から光が漏れている。",
-                    "journalAccent"
-                );
-            var pair = Box(journalPage, "journalPair");
-            foreach (string door in new[] { "left", "right" })
+            directions = Note(journalPage, string.IsNullOrEmpty(s.hint)
+                ? "分かれ道　進む道の矢印をタップ"
+                : "階段から光が差している。光る矢印をタップ", "forkInstruction");
+            fork = new TowerFork(s.floor, s.hint, Choose);
+            journalPage.Add(fork);
+            Footer("leaveTower", "ここで帰る", () => Choose("leave")).AddToClassList("quiet");
+
+            IEnumerator Animate(int version)
             {
-                var b = ActionButton(
-                    pair,
-                    "door" + door,
-                    door == "left" ? "左の扉" : "右の扉",
-                    () => Choose(door),
-                    "journalDoor"
-                );
-                b.EnableInClassList("lit", s.hint == door);
+                float elapsed = 0;
+                while (version == pageNumber)
+                {
+                    if (!lostFocus && !applicationPaused)
+                    {
+                        float dt = RevealDelta;
+                        fork.Tick(dt);
+                        elapsed += dt;
+                        if (automatic && elapsed >= .82f && complete == null && !journalBusy && autoEnabled)
+                        {
+                            // Give the player time to see the fork. A failed request stays manual.
+                            Choose(!string.IsNullOrEmpty(s.hint) ? s.hint
+                                : UnityEngine.Random.value < .5f ? "left" : "right");
+                        }
+                        if (fork.Finished)
+                        {
+                            complete();
+                            yield break;
+                        }
+                    }
+                    yield return null;
+                }
             }
-            Footer("leaveTower", "ここで帰る", () => Choose("leave"));
+            StartCoroutine(Animate(pageNumber));
         }
         else
         {
@@ -319,16 +347,8 @@ public sealed partial class BattleScreen
                 }
             }
         }
-        if (automatic)
-            Choose(
-                tower
-                    ? (
-                        string.IsNullOrEmpty(s.hint)
-                            ? (UnityEngine.Random.value < .5f ? "left" : "right")
-                            : s.hint
-                    )
-                    : UnityEngine.Random.Range(1, 5).ToString()
-            );
+        if (automatic && !tower)
+            Choose(UnityEngine.Random.Range(1, 5).ToString());
     }
 
     void ShowJournal()

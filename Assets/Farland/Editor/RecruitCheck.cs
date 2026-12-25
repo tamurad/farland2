@@ -275,8 +275,8 @@ public static partial class BattleCheck
                 string reward = root.Q<Label>("lessonText").text;
                 if (
                     !reward.Contains("2%")
-                    || !reward.Contains("1,000 EXP")
-                    || !reward.Contains("140 G")
+                    || !reward.Contains("たくさんの経験値")
+                    || reward.Contains("EXP")
                 )
                     throw new Exception("Wrong star stag encounter rewards");
                 foreach (var f in Act("dismissLesson", 10))

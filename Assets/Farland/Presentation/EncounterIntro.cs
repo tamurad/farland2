@@ -103,6 +103,8 @@ namespace Farland.Presentation
                 "abyss" => "裂けた大地から、深紅の炎が立ち昇る。",
                 "desert" => "月明かりの下、砂の都が姿を現した。",
                 "tower" when c.floor == 5 => "最上階の試練",
+                "tower" => "上の階へ続く道は、二つのうち一つ。",
+                "falls" => "轟く滝を越え、飛竜の試練に挑む。",
                 _ => Feature(c.foe.mechanic, c.foe.intensity),
             };
         }
@@ -113,7 +115,7 @@ namespace Farland.Presentation
                 return $"限定称号「{c.honor}」";
             string prize = c.site switch
             {
-                "tower" => $"ジョブPT +{c.foe.job_points}",
+                "tower" => c.floor == 5 ? "修行者の塔を踏破" : "次の階への分かれ道",
                 "fairy" => "妖精の祝福で次のラッシュが延長",
                 "spring" => "湖チャンスラッシュ",
                 "moon" => "夜空チャンスラッシュ",
@@ -121,12 +123,13 @@ namespace Farland.Presentation
                 "sky" => "金の宝箱　レア装備",
                 "izayoi" => "虹の宝箱　SR以上の装備",
                 "forge" => "神鍛の輝石",
-                "falls" when c.maxed => $"ジュエル +{c.jewels:N0}",
-                "falls" => $"鍛錬 ＋ ジョブPT +{c.foe.job_points}",
-                "dragon" => $"{c.gold:N0} G ＋ 黄金ラッシュ",
-                "arena" or "abyss" => $"ジュエル +{c.site_jewels:N0} ＋ 深紅ラッシュ",
-                _ when c.bonus > 0 => $"{c.gold:N0} G",
-                _ when c.site_jewels > 0 => $"ジュエル +{c.site_jewels:N0}",
+                "falls" when c.maxed => "鍛錬に代えてジュエル",
+                "falls" => "鍛錬で能力の上限が上昇",
+                "dragon" => "大量のGold ＋ 黄金ラッシュ",
+                "arena" or "abyss" => "大量のジュエル ＋ 深紅ラッシュ",
+                "desert" => "莫大なGold",
+                _ when c.bonus > 0 => "大量のGold",
+                _ when c.site_jewels > 0 => c.site_jewels >= 8 ? "大量のジュエル" : "ジュエル",
                 _ => "",
             };
             return c.foe.mechanic is "boxes" or "dance" || prize == "" ? prize : "勝利で　" + prize;
@@ -197,12 +200,12 @@ namespace Farland.Presentation
             style.opacity = SmoothStep(0, 1, (duration - t) / .38f);
             warning.style.opacity =
                 lead > 0 ? SmoothStep(0, 1, clock / .35f) * Clamp01(-t / .33f) : 0;
-            rank.style.opacity = SmoothStep(0, 1, (t - .08f) / .25f);
-            title.style.opacity = SmoothStep(0, 1, (t - .25f) / .32f);
+            rank.style.opacity = SmoothStep(0, 1, (t - .29f) / .25f);
+            title.style.opacity = SmoothStep(0, 1, (t - .41f) / .32f);
             feature.style.opacity =
                 prize.style.opacity =
                 routes.style.opacity =
-                    SmoothStep(0, 1, (t - .48f) / .32f);
+                    SmoothStep(0, 1, (t - .56f) / .32f);
             MarkDirtyRepaint();
         }
 

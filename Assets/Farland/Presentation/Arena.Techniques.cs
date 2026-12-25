@@ -1,6 +1,7 @@
 using Farland.Core;
 using UnityEngine;
 using UnityEngine.UIElements;
+using static Farland.Presentation.PanelArt;
 using static UnityEngine.Mathf;
 
 public sealed partial class Arena

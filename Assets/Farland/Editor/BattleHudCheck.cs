@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Collections;
 using Farland.Core;
+using Farland.Presentation;
 using UnityEngine;
 using UnityEngine.UIElements;
 
@@ -288,9 +289,10 @@ public static partial class BattleCheck
         if (
             panel.resolvedStyle.visibility != Visibility.Visible
             || panel.resolvedStyle.display != DisplayStyle.Flex
-            || root.Q<Label>("rewardGold").text != $"+{foe.Gold} G"
-            || root.Q<Label>("rewardJob").text != $"ジョブPT +{foe.JobPoints}"
-            || root.Q<Label>("rewardExp").text != $"+{foe.Experience} EXP"
+            || arena.Reward.Gold != foe.Gold
+            || root.Q<Label>("rewardGold").text != VictoryLoot.GoldEstimate(foe.Gold)
+            || panel.Q("rewardJob") != null
+            || panel.Q("rewardExp") != null
             || root.Q<Label>("info").text != "勝利！"
             || rect.yMax > head.y
             || rect.xMin > head.x

@@ -290,39 +290,61 @@ public static partial class BattleCheck
         }
         Press("journalBack");
         yield return null;
-        foreach (var prompt in new[] { "tower", "box" })
+        foreach (var (prompt, hint, choice, prize, expected) in new[]
         {
+            ("tower", "left", "left", "climb", "2階"),
+            ("tower", "", "left", "miss", "行き止まり"),
+            ("tower", "", "right", "climb", "2階"),
+            ("tower", "right", "leave", "leave", "塔を後に"),
+            ("box", "", "1", "gold", "手に入れた"),
+        })
+        {
+            bool tower = prompt == "tower";
             journey.prompt = prompt;
-            journey.floor = prompt == "tower" ? 1 : 0;
-            journey.hint = "left";
+            journey.floor = tower ? 1 : 0;
+            journey.hint = hint;
             Press("journal");
             yield return null;
             Press("resumePrompt");
             for (int j = 0; j < 4; j++)
                 yield return null;
-            Capture("exploration-" + prompt);
+            void CheckPath(string side)
+            {
+                string left = root.Q<Label>("leftExit").text;
+                string right = root.Q<Label>("rightExit").text;
+                if (left != (side == "" ? "" : side == "left" ? "2階への階段" : "行き止まり")
+                    || right != (side == "" ? "" : side == "right" ? "2階への階段" : "行き止まり"))
+                    throw new Exception("Unexpected tower exits " + left + " / " + right);
+            }
+            if (tower)
+                CheckPath(hint);
+            Capture("exploration-" + (tower ? "fork-" + (hint == "" ? "hidden" : hint) : "box"));
             int calls = 0;
             screen.ReplayRequest = (rpc, body) =>
             {
-                if (rpc != "explore" || !body.Contains("\"action\":\"" + prompt + "\""))
+                if (rpc != "explore" || !body.Contains("\"action\":\"" + prompt + "\"")
+                    || !body.Contains("\"choice\":\"" + choice + "\""))
                     throw new Exception("Wrong choice RPC " + body);
                 calls++;
                 journey.prompt = "";
-                return JsonUtility.ToJson(
-                    new ExplorationResult
-                    {
-                        journey = journey,
-                        prize = prompt == "tower" ? "climb" : "gold",
-                    }
-                );
+                return JsonUtility.ToJson(new ExplorationResult { journey = journey, prize = prize });
             };
-            Press(prompt == "tower" ? "doorleft" : "box1");
+            Press(!tower ? "box1" : choice == "leave" ? "leaveTower" : "door" + choice);
             for (int j = 0; j < 4; j++)
                 yield return null;
+            if (tower && choice != "leave")
+            {
+                CheckPath(prize == "climb" ? choice : choice == "left" ? "right" : "left");
+                for (int j = 0; j < 17; j++)
+                    yield return null;
+                Capture($"exploration-fork-{choice}-{prize}");
+                for (int j = 0; j < 70 && root.Q("towerFork") != null; j++)
+                    yield return null;
+            }
             if (calls != 1 || screen.ReplayInventory.Journey.Awaiting)
                 throw new Exception("Choice was not committed exactly once");
             string outcome = root.Q<Label>("journalNotice").text;
-            if (!outcome.Contains(prompt == "tower" ? "2階" : "手に入れた"))
+            if (!outcome.Contains(expected))
                 throw new Exception("Lost choice outcome after returning to journal: " + prompt);
             Press("journalBack");
             yield return null;
@@ -372,7 +394,15 @@ public static partial class BattleCheck
             throw new Exception("Combat controls during a peaceful visit");
         Capture("exploration-phantom");
         Press("observe");
-        for (int j = 0; j < 55; j++)
+        for (int j = 0; j < 23; j++)
+            yield return null;
+        if (!arena.Reward.Treasure || arena.Reward.Jewels != sight.jewels
+            || arena.Reward.Gold != sight.gold || !arena.Reward.Jackpot
+            || !root.Q<Label>("rewardGold").text.Contains("約")
+            || !root.Q<Label>("rewardJewels").text.Contains("約"))
+            throw new Exception("Missing dual prize on a phantom visit");
+        Capture("exploration-gems");
+        for (int j = 23; j < 55; j++)
             yield return null;
         Capture("exploration-observed");
         Press("next");

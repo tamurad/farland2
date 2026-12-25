@@ -294,7 +294,7 @@ public sealed partial class BattleScreen
         {
             Note(
                 journalPage,
-                SkyName(group.Key.color) + "の空　" + GuideName(group.Key.icon),
+                SkyCaption(group.Key.color) + "　" + GuideName(group.Key.icon),
                 "journalAccent"
             );
             Note(

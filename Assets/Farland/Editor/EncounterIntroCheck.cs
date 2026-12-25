@@ -29,8 +29,9 @@ public static partial class BattleCheck
             var landscape = EncounterScenery.ForBattle(town.field, c.foe.Create(c));
             Unique(landscape, c.site);
             var title = EncounterScenery.Load(c.site);
-            if (!title.Atlas || c.site == "tower" && title.Atlas == landscape.Atlas)
-                throw new Exception("Title art or tower interior missing: " + c.site);
+            if (!title.Atlas || !c.foe.Create(c).Visit
+                && (title.Atlas == landscape.Atlas || landscape.Feet <= .5f))
+                throw new Exception("Missing arrival or combat floor: " + c.site);
             if (c.site == "veteran" && !c.story.Contains("聖剣"))
                 throw new Exception("Unexpected veteran scene: " + c.story);
         }
@@ -113,7 +114,19 @@ public static partial class BattleCheck
                 foreach (var step in Wait(24))
                     yield return step;
             }
-            foreach (var step in Wait(32))
+            foreach (var step in Wait(7))
+                yield return step;
+            if (id is "tower" or "sky" or "veteran")
+                Capture("flash-" + id);
+            string cue = c.stars >= 5 || c.entrance == "rainbow" ? "KyupinRare" : "Kyupin";
+            if (!Array.Exists(screen.GetComponents<AudioSource>(), a =>
+                a.clip && a.clip.name == cue && !a.mute && a.volume > 0))
+                throw new Exception("Missing reveal sound: " + id);
+            foreach (var step in Wait(7))
+                yield return step;
+            if (id is "tower" or "sky" or "veteran")
+                Capture("burst-" + id);
+            foreach (var step in Wait(18))
                 yield return step;
             var intro = root.Q("encounterIntro");
             if (

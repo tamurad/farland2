@@ -85,6 +85,7 @@ public sealed partial class BattleScreen : MonoBehaviour
     Label popup;
     AudioSource sound,
         music,
+        revealSound,
         resultSound;
     readonly Dictionary<string, AudioClip> clips = new();
     IReadOnlyList<Strike> sequence;
@@ -118,7 +119,10 @@ public sealed partial class BattleScreen : MonoBehaviour
                 "Victory",
                 "LevelUp",
                 "Treasure",
-                "Starlight",
+                "Kyupin",
+                "KyupinRare",
+                "CoinShower",
+                "JewelShower",
                 "Parry",
                 "Rest",
                 "Purchase",
@@ -177,6 +181,9 @@ public sealed partial class BattleScreen : MonoBehaviour
             if (duel.Finished)
                 ReturnToTown();
         };
+        revealSound = gameObject.AddComponent<AudioSource>();
+        revealSound.playOnAwake = false;
+        revealSound.volume = .64f;
         resultSound = gameObject.AddComponent<AudioSource>();
         resultSound.playOnAwake = false;
         music = gameObject.AddComponent<AudioSource>();
@@ -429,6 +436,8 @@ public sealed partial class BattleScreen : MonoBehaviour
     void OnDisable()
     {
         Silence(false);
+        if (revealSound)
+            Destroy(revealSound);
         if (resultSound)
             Destroy(resultSound);
         if (music)
@@ -472,6 +481,7 @@ public sealed partial class BattleScreen : MonoBehaviour
         );
         fleeFailed = victoryPlayed = ambushed = false;
         arena.EscapeProgress = 0;
+        arena.Reward = default;
         arena.RewardTime = arena.PromotionTime = -1;
         rewards.style.display = DisplayStyle.None;
         levelUp.style.display = DisplayStyle.None;
@@ -489,10 +499,10 @@ public sealed partial class BattleScreen : MonoBehaviour
         if (foe.Special)
         {
             resultSound.Stop();
-            Cue(foe.Kind == Species.Mimic ? "Treasure" : "Starlight");
+            PlayReveal(foe.Kind == Species.StarStag);
         }
         else if (card?.gilded == true && !card.Special)
-            Cue("Treasure");
+            PlayReveal(false);
     }
 
     // The battle scene starts below the panel and the battle/turn line on top of it.
@@ -749,13 +759,9 @@ public sealed partial class BattleScreen : MonoBehaviour
         if (ambushed && duel.Turn == 1)
             return parried ? "敵の先攻をパリィで防いだ！" : "敵に先攻を取られた！";
         if (InField && duel.Turn == 1 && duel.Foe.Special)
-        {
-            string bounty =
-                duel.Foe.Kind == Species.Mimic
-                    ? $"{Opponent.MimicMinGold:N0}〜{Opponent.MimicMaxGold:N0}"
-                    : $"{duel.Foe.Gold:N0}";
-            return $"討伐報酬　{bounty} G　{duel.Foe.Experience:N0} EXP";
-        }
+            return duel.Foe.Kind == Species.Mimic
+                ? $"報酬の目安　{Opponent.MimicMinGold:N0}〜{Opponent.MimicMaxGold:N0} G"
+                : "星冠の霊鹿を倒すと、一気に成長できる！";
         if (InField && duel.Turn == 1)
             return $"Lv. {duel.Foe.Level}　{duel.Foe.Name}が現れた！";
         if (duel.Danger)
@@ -783,32 +789,23 @@ public sealed partial class BattleScreen : MonoBehaviour
 
     void ShowRewards()
     {
-        arena.RewardGold = duel.Foe.Gold;
-        rewards.EnableInClassList("bounty", duel.Foe.Special);
-        rewards.EnableInClassList("fortune", duel.Foe.Gold >= 100_000);
-        rewards.Q("loot").style.display =
-            arena.RewardGold > 0 ? DisplayStyle.Flex : DisplayStyle.None;
-        var item =
-            duel.Foe.QuestId != null ? town.Layout.quests.Find(duel.Foe.QuestId)?.Item : null;
+        var loot = new VictoryLoot(duel.Foe, card);
+        var item = duel.Foe.QuestId != null ? town.Layout.quests.Find(duel.Foe.QuestId)?.Item : null;
+        string extra = card?.site == "forge" ? "神鍛の輝石" : item?.Name ?? "";
+        if (loot.Empty && extra.Length == 0)
+            return;
+
+        arena.Reward = loot;
+        rewards.EnableInClassList("fortune", loot.Treasure);
+        rewards.EnableInClassList("gems", loot.Jewels > 0);
+        rewards.Q("loot").style.display = loot.Gold > 0 ? DisplayStyle.Flex : DisplayStyle.None;
+        Label("rewardGold").text = loot.Gold > 0 ? VictoryLoot.GoldEstimate(loot.Gold) : "";
+        var jewels = Label("rewardJewels");
+        jewels.style.display = loot.Jewels > 0 ? DisplayStyle.Flex : DisplayStyle.None;
+        jewels.text = loot.Jewels > 0 ? VictoryLoot.JewelEstimate(loot.Jewels) : "";
         var label = Label("rewardItem");
-        string extra = item?.Name ?? "";
-        if (card?.jewels > 0)
-            extra = $"ジュエル +{card.jewels:N0}";
-        if (card?.site == "forge")
-            extra = "神鍛の輝石 +1";
         label.style.display = extra.Length == 0 ? DisplayStyle.None : DisplayStyle.Flex;
         label.text = extra;
-        Label("rewardJob").style.display =
-            duel.Foe.JobPoints == 0 ? DisplayStyle.None : DisplayStyle.Flex;
-        Label("rewardExp").style.display =
-            duel.Foe.Experience == 0 ? DisplayStyle.None : DisplayStyle.Flex;
-        Label("rewardJob").text =
-            $"ジョブPT +{Player.Training.Earned - duel.Player.Training.Earned}";
-        Label("rewardGold").text =
-            arena.RewardGold >= 100000 ? $"+{arena.RewardGold:N0} G" : $"+{arena.RewardGold} G";
-        Label("rewardExp").text = duel.Player.IsMaxLevel
-            ? "EXP MAX"
-            : $"+{Player.Experience - duel.Player.Experience} EXP";
         rewards.style.visibility = Visibility.Hidden;
         rewards.style.display = DisplayStyle.Flex;
         arena.RewardTime = 0;
@@ -828,6 +825,7 @@ public sealed partial class BattleScreen : MonoBehaviour
         rewards.style.visibility = Visibility.Visible;
         rewards.style.left = Mathf.Round(left);
         rewards.style.top = Mathf.Round(top);
+        arena.LootTop = hud.layout.y + top + size.y + 8;
     }
 
     void Play(Move move)
@@ -925,6 +923,14 @@ public sealed partial class BattleScreen : MonoBehaviour
         popup.style.display = DisplayStyle.None;
     }
 
+    // This source survives the end of a turn, even when a rare monster is attacked immediately.
+    void PlayReveal(bool rare)
+    {
+        revealSound.clip = clips[rare ? "KyupinRare" : "Kyupin"];
+        if (revealSound.clip)
+            revealSound.Play();
+    }
+
     void Cue(string key)
     {
         if (clips[key])
@@ -993,7 +999,7 @@ public sealed partial class BattleScreen : MonoBehaviour
         float dt = Mathf.Min(0.05f, Time.deltaTime) * playbackSpeed;
         arena.Clock += dt;
         if (arena.Introducing)
-            arena.AdvanceArrival(dt, SceneTop);
+            arena.AdvanceArrival(RevealDelta, SceneTop);
         if (sequence != null)
             Advance(dt);
         TickExploration(dt);
@@ -1008,7 +1014,17 @@ public sealed partial class BattleScreen : MonoBehaviour
         }
         if (arena.RewardTime >= 0)
         {
-            arena.RewardTime += dt;
+            var loot = arena.Reward;
+            float trigger = loot.Delay + Arena.PrizeOpen;
+            bool beforeBurst = loot.Burst && arena.RewardTime < trigger;
+            arena.RewardTime += loot.Burst ? RevealDelta : dt;
+            if (beforeBurst && arena.RewardTime >= trigger)
+            {
+                if (loot.Treasure)
+                    sound.PlayOneShot(clips["CoinShower"], .34f);
+                if (loot.Jewels > 0)
+                    sound.PlayOneShot(clips["JewelShower"], loot.Treasure ? .19f : .27f);
+            }
             arena.RewardMinY = hud.layout.y + SceneTop + rewards.layout.height + 32;
         }
         arena.Present();

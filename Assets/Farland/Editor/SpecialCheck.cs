@@ -121,8 +121,10 @@ public static partial class BattleCheck
                 || !arena.Introducing
                 || !Value("rivalName").StartsWith(foe.Name)
                 || Value("arrivalTitle").Length == 0
-                || !Value("info").Contains(mimic ? "50,000" : "140")
-                || !Resources.Load<AudioClip>(mimic ? "Treasure" : "Starlight")
+                || !Value("info").Contains(mimic ? "25,000〜50,000" : "一気に成長")
+                || Value("info").Contains("EXP")
+                || !Array.Exists(screen.GetComponents<AudioSource>(), a =>
+                    a.clip && a.clip.name == (mimic ? "Kyupin" : "KyupinRare") && !a.mute)
             )
                 throw new Exception("Special arrival mismatch: " + Value("info"));
             Capture(key + "-enter");
@@ -206,6 +208,8 @@ public static partial class BattleCheck
                 );
             for (int i = 0; i < 12; i++)
                 yield return null;
+            if (arena.Reward.Treasure != mimic || arena.Reward.Jewels != 0)
+                throw new Exception("Incorrect treasure effect on " + key);
             Capture(key + "-win");
             gold += foe.Gold;
             CheckRewards(foe);

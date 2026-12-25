@@ -17,7 +17,7 @@ namespace Farland.Presentation
             )
             && (bag.CurrentHp < bag.Stats.MaxHp || bag.Gold > 0);
         static string MimicPrize =>
-            $"{Opponent.MimicMinGold:N0}〜{Opponent.MimicMaxGold:N0} Gと{Opponent.Find(Species.Mimic).Experience} EXP";
+            $"{Opponent.MimicMinGold:N0}〜{Opponent.MimicMaxGold:N0} G";
         bool AtCareerLevel => bag.Stats.Level >= JobChange.MinimumLevel;
         bool Eligible => AtCareerLevel && bag.JobsUnlocked;
 
@@ -908,7 +908,7 @@ namespace Farland.Presentation
                     RecruitLesson.StarStag,
                     slash,
                     "星冠の霊鹿を発見！",
-                    $"まあ、出現率2%のレアモンスターです！\n倒せば一気に{battle.Foe.Experience:N0} EXPと{battle.Foe.Gold:N0} Gですよ。",
+                    "まあ、出現率2%のレアモンスターです！\n倒せばたくさんの経験値で、一気に成長できますよ。",
                     Resume,
                     mood: Mood.Welcome
                 );

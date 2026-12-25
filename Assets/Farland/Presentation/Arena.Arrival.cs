@@ -1,6 +1,7 @@
 using Farland.Core;
 using UnityEngine;
 using UnityEngine.UIElements;
+using static Farland.Presentation.PanelArt;
 using static UnityEngine.Mathf;
 
 public sealed partial class Arena
@@ -107,6 +108,11 @@ public sealed partial class Arena
         float power = ArrivalPower,
             t = ArrivalTime;
         Color tint = Treasure ? Hex(0xffb538) : Hex(0x67deff);
+        if (t < .75f)
+            Farland.Presentation.JourneyArt.Flash(
+                ctx, feet - Vector2.up * scale * (Treasure ? .94f : 1.6f),
+                scale * 2.5f, t, tint, Treasure ? 4 : 5
+            );
         float age = Max(0, t - (Treasure ? ChestOpen : .16f));
         float spread = SmoothStep(0, 1, age / .49f);
         Halo(ctx, feet, Fade(tint, .74f * power), scale * (.6f + .65f * spread), .24f);

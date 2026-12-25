@@ -730,28 +730,6 @@ namespace Farland.Presentation
                         Line(p, At(i - 1), At(i), Fade(Gold, .72f), 1.5f);
                 }
             }
-            if (c.tier > 0 && finish < 2.5f)
-            {
-                int count =
-                    huge ? 103
-                    : c.tier == 2 ? 41
-                    : 8;
-                for (int i = 0; i < count; i++)
-                {
-                    float x = Repeat(.541f * i + .1f, .99f) * w;
-                    float y = Repeat(finish * (.47f + i % 5 * .08f) + i * .08f, 1) * h;
-                    float size = 6 + 5 * Abs(Sin(time * 4 + i));
-                    if (c.tier == 1)
-                        y = h * (.67f - .31f * Abs(Sin(finish * 3 + i * .34f)));
-                    if (c.rush == "gold")
-                    {
-                        Dot(p, new(x, y), size, Gold);
-                        Spark(p, new(x - 3, y - 3), size * .66f, Color.white);
-                    }
-                    else
-                        Spark(p, new(x, y), size * 1.7f, Rose);
-                }
-            }
         }
     }
 }

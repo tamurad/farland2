@@ -7,6 +7,101 @@ namespace Farland.Presentation
 {
     internal static partial class JourneyArt
     {
+        // The bright attack in both reveal sounds is 0.21 seconds into the sample.
+        const float StrikeTime = .21f;
+
+        static Vector2 Direction(float a) => new(Cos(a), Sin(a));
+
+        public static void Flash(
+            MeshGenerationContext ctx,
+            Vector2 at,
+            float span,
+            float time,
+            Color tint,
+            int stars
+        )
+        {
+            float t = time - StrikeTime;
+            if (span <= 0 || time < 0 || t >= .92f)
+                return;
+            var p = ctx.painter2D;
+            bool rare = stars >= 5;
+            var core = Color.Lerp(tint, Color.white, .68f);
+            float charge = Clamp01(time / StrikeTime);
+            float burst =
+                SmoothStep(0, 1, (t + .045f) / .07f)
+                * (1 - SmoothStep(0, 1, t / (rare ? .48f : .35f)));
+            float glow = t < 0 ? charge : 1 - SmoothStep(0, 1, t / .59f);
+            float scale = span * (rare ? 1 : .82f);
+            Halo(ctx, at, Fade(tint, glow * .84f), scale * (.15f + .39f * burst));
+            Halo(ctx, at, Fade(core, glow), scale * (.08f + .15f * burst));
+            Halo(ctx, at, Fade(Color.white, glow), scale * (.03f + .08f * burst));
+            if (burst > 0)
+            {
+                Halo(ctx, at, Fade(tint, burst), scale * .96f, .045f);
+                Halo(ctx, at, Fade(Color.white, burst), scale * .86f, .009f);
+                Halo(ctx, at, Fade(core, burst), scale * .012f, 30);
+            }
+            if (t < 0)
+            {
+                // Pull stray lights inward before the flash opens out.
+                for (int i = 0; i < 16; i++)
+                {
+                    float phase = 1 - charge;
+                    var dir = Direction(i * 2.4f + phase * .46f);
+                    var tip = at + dir * (scale * phase * (.26f + .085f * (i % 5)));
+                    var c = Fade(i % 2 == 0 ? tint : Gold, Sin(charge * PI));
+                    Line(p, tip, tip + dir * scale * .056f, c, 1.5f);
+                    Spark(p, tip, 7, c);
+                }
+                Spark(p, at, scale * charge * .084f, Color.white);
+                return;
+            }
+            float expansion = 1 - Pow(1 - Clamp01(t / .92f), 3);
+            float fade = 1 - SmoothStep(0, 1, t / (rare ? .92f : .69f));
+            if (fade <= 0)
+                return;
+            // A fine engraved orbit opens into spark trails. Leave the landscape visible.
+            float orbit = scale * (.064f + .46f * expansion);
+            for (int ring = 0; ring < (rare ? 2 : 1); ring++)
+            {
+                float radius = orbit * (ring == 0 ? 1 : .89f);
+                for (int i = 0; i < 8; i++)
+                {
+                    float a = i * PI * .25f + (ring == 0 ? 1 : -1) * t * .55f;
+                    var color =
+                        stars == 7 ? Spectrum(i * .125f + t * .2f)
+                        : ring == 0 ? Gold
+                        : tint;
+                    p.strokeColor = Fade(color, fade * .87f);
+                    p.lineWidth = ring == 0 ? 2f : 1.35f;
+                    p.BeginPath();
+                    p.Arc(at, radius, a * Rad2Deg + 4, a * Rad2Deg + 41);
+                    p.Stroke();
+                    Spark(p, at + Direction(a) * radius, ring == 0 ? 11 : 6, Fade(core, fade));
+                }
+            }
+            for (int i = 0; i < 16 + stars * 4; i++)
+            {
+                var dir = Direction(i * 2.4f);
+                float distance = scale * (.08f + expansion * (.23f + .095f * (i % 6)));
+                var point = at + dir * distance;
+                var c =
+                    stars == 7 ? Spectrum(i * .376f + t * .2f)
+                    : i % 2 == 0 ? Gold
+                    : tint;
+                Line(
+                    p,
+                    point - dir * (distance * .52f * fade),
+                    point,
+                    Fade(c, fade * .57f),
+                    1.3f + i % 3
+                );
+                Spark(p, point, fade * (i % 3 == 0 ? 14 : 6), Fade(Color.white, fade));
+            }
+            Spark(p, at, scale * .235f * burst, Fade(Color.white, burst));
+        }
+
         public static void Reveal(
             MeshGenerationContext ctx,
             EncounterScenery art,
@@ -29,7 +124,7 @@ namespace Farland.Presentation
                 return;
 
             // Frame the landmark above the title. Keep the painting at its original aspect.
-            float light = SmoothStep(0, 1, time / .42f);
+            float light = SmoothStep(0, 1, (time - StrikeTime + .035f) / .26f);
             float height = Min(h, Max(w, h * .76f));
             var view = art.Crop(w / height);
             var white = Fade(Color.white, light);
@@ -42,6 +137,39 @@ namespace Farland.Presentation
                 Quad(ctx, new Rect(0, height, w, h - height), ink, ink);
 
             var p = ctx.painter2D;
+            float span = Min(w, starY * 1.69f);
+            Flash(ctx, new Vector2(middle, starY * .54f), span, time, accent, count);
+            if (time < StrikeTime)
+                return;
+
+            if (count >= 5)
+            {
+                // Filigree stays at the edges of the card, beyond the title and route text.
+                float trim = light * .86f;
+                for (int side = -1; side <= 1; side += 2)
+                {
+                    float x = side > 0 ? w - 20 : 20;
+                    Vector2 At(float dx, float dy) => new(x - side * dx, 20 + dy);
+                    var edge = Fade(Gold, trim);
+                    Line(p, At(0, 0), At(0, h * .52f), edge, 1.6f);
+                    Line(p, At(0, 0), At(middle - 20, 0), edge, 1.6f);
+                    Line(p, At(8, 64), At(8, 8), edge);
+                    Line(p, At(64, 8), At(8, 8), edge);
+                    Line(p, At(0, 46), At(46, 0), edge, 1.5f);
+                    Spark(p, At(23, 23), 13, Fade(accent, trim));
+                    Spark(p, At(0, 0), 11, edge);
+                    Spark(p, At(0, h * .52f), 8, edge);
+                    float sweep = Repeat(time * .34f, .999f);
+                    Halo(
+                        ctx,
+                        At((middle - 20) * sweep, 0),
+                        Fade(accent, trim * Sin(PI * sweep)),
+                        67,
+                        .12f
+                    );
+                }
+                Spark(p, new Vector2(middle, 20), 12, Fade(Gold, trim));
+            }
             // Drifting motes in the illuminated area, with a brighter burst on rare arrivals.
             for (int i = 0; i < 18 + count * 4; i++)
             {
@@ -58,7 +186,7 @@ namespace Farland.Presentation
 
             float spacing = Min(w * .104f, Clamp(h * .061f, 46, 70));
             float startX = middle - (count - 1) * spacing * .5f;
-            float line = SmoothStep(0, 1, (time - .18f) / .44f);
+            float line = SmoothStep(0, 1, (time - .34f) / .44f);
             float reach = Min(w * .415f, 425);
             for (int side = -1; side <= 1; side += 2)
             {
@@ -91,14 +219,18 @@ namespace Farland.Presentation
             Spark(p, new Vector2(middle, ruleY), 14, Fade(accent, line));
             for (int i = 0; i < count; i++)
             {
-                float delay = time - .12f - i * .064f;
+                float delay = time - .26f - i * .062f;
                 float t = Clamp01(delay / .25f);
                 if (t <= 0)
                     continue;
                 float radius = spacing * .44f * (SmoothStep(0, 1, t) + .41f * Sin(t * PI));
                 var at = new Vector2(startX + i * spacing, starY);
                 Color color = count == 7 ? Spectrum(i * .125f + time * .04f) : Gold;
+                float gleam = Clamp01(1 - Abs(time - 1.23f - i * .071f) / .20f);
+                Halo(ctx, at, Fade(color, (.40f + .53f * gleam) * t), radius * 2.2f);
                 FacetedStar(p, at, radius, color);
+                if (gleam > 0)
+                    Spark(p, at + new Vector2(-.5f, -.57f) * radius, radius * gleam, Color.white);
                 float shine = Clamp01(1 - Abs(delay - .32f) / .25f);
                 if (shine > 0)
                     Spark(p, at + new Vector2(.45f, -.42f) * radius, radius * shine, Color.white);

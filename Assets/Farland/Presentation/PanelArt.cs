@@ -5,6 +5,36 @@ namespace Farland.Presentation
 {
     internal static class PanelArt
     {
+        public static void Halo(
+            MeshGenerationContext ctx,
+            Vector2 centre,
+            Color colour,
+            float radius,
+            float aspect = 1
+        )
+        {
+            const ushort count = 24;
+            var mesh = ctx.Allocate(count + 1, count * 3);
+            void Point(Vector2 position, Color c) =>
+                mesh.SetNextVertex(
+                    new Vertex
+                    {
+                        position = new Vector3(position.x, position.y, Vertex.nearZ),
+                        tint = c,
+                    }
+                );
+            Point(centre, colour);
+            Color edge = new Color(colour.r, colour.g, colour.b, 0);
+            for (ushort i = 0; i < count; i++)
+            {
+                float a = 2 * Mathf.PI * i / count;
+                Point(centre + new Vector2(Mathf.Cos(a), Mathf.Sin(a) * aspect) * radius, edge);
+                mesh.SetNextIndex(0);
+                mesh.SetNextIndex((ushort)(i + 1));
+                mesh.SetNextIndex((ushort)((i + 1) % count + 1));
+            }
+        }
+
         // UV rectangles use top-left pixel coordinates normalized to the source texture.
         public static void Quad(
             MeshGenerationContext ctx,

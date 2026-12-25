@@ -311,8 +311,8 @@ public sealed partial class Arena : VisualElement
             PortraitStrike(ctx, w, h);
         if (PromotionTime >= 0 && PromotionTime < 2)
             Promotion(ctx);
-        if (RewardGold > 0 && RewardTime >= 0 && RewardTime < 1.65f)
-            BounceCoins(ctx);
+        if (RewardTime >= 0 && RewardTime < PrizeDuration + .32f)
+            DrawRewards(ctx);
     }
 
     void Promotion(MeshGenerationContext ctx)
@@ -429,36 +429,6 @@ public sealed partial class Arena : VisualElement
                 point + new Vector2(r, -r),
                 point + new Vector2(r, r)
             );
-        }
-    }
-
-    static void Halo(
-        MeshGenerationContext ctx,
-        Vector2 centre,
-        Color colour,
-        float radius,
-        float aspect = 1
-    )
-    {
-        const ushort count = 24;
-        var mesh = ctx.Allocate(count + 1, count * 3);
-        void Point(Vector2 position, Color c) =>
-            mesh.SetNextVertex(
-                new Vertex
-                {
-                    position = new Vector3(position.x, position.y, Vertex.nearZ),
-                    tint = c,
-                }
-            );
-        Point(centre, colour);
-        Color edge = Fade(colour, 0);
-        for (ushort i = 0; i < count; i++)
-        {
-            float a = 2 * PI * i / count;
-            Point(centre + new Vector2(Cos(a), Sin(a) * aspect) * radius, edge);
-            mesh.SetNextIndex(0);
-            mesh.SetNextIndex((ushort)(i + 1));
-            mesh.SetNextIndex((ushort)((i + 1) % count + 1));
         }
     }
 

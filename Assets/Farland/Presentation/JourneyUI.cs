@@ -75,6 +75,16 @@ namespace Farland.Presentation
                 _ => "なし",
             };
 
+        public static string SkyCaption(string id) =>
+            id switch
+            {
+                "blue" => "青空",
+                "white" => "白い空",
+                "gold" => "金色の空",
+                "rainbow" => "虹色の空",
+                _ => "空の気配",
+            };
+
         public static string Feature(string id, int effect = 0) =>
             id switch
             {
