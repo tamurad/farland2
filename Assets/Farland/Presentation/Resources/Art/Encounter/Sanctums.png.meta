@@ -1,5 +1,5 @@
 fileFormatVersion: 2
-guid: 00bd8a24ee8214e04b7ca5ad55dcb332
+guid: 063d847bb7ca4f01a6c98190ed8ef5c0
 TextureImporter:
   internalIDToNameTable: []
   externalObjects: {}
@@ -35,11 +35,11 @@ TextureImporter:
   textureSettings:
     serializedVersion: 2
     filterMode: 2
-    aniso: 5
-    mipBias: 0
-    wrapU: 0
-    wrapV: 0
-    wrapW: 0
+    aniso: 1
+    mipBias: -0.28
+    wrapU: 1
+    wrapV: 1
+    wrapW: 1
   nPOTScale: 0
   lightmap: 0
   compressionQuality: 50

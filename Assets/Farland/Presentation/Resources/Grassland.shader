@@ -24,7 +24,7 @@ Shader "Farland/Grassland"
             float4 _Window;
             float4 _Light;
             float _Underground;
-            float _HallScale;
+            float4 _Stage; // Horizontal/vertical UV per metre, contact line
             struct Out { float4 pos:SV_POSITION; float2 uv:TEXCOORD0; float3 ray:TEXCOORD1; };
             Out vert(appdata_base v)
             {
@@ -34,20 +34,20 @@ Shader "Farland/Grassland"
                 o.ray=mul(unity_ObjectToWorld,v.vertex).xyz-_WorldSpaceCameraPos;
                 return o;
             }
-            // The gold ring is centred at 72% of the painting's height, the far wall
-            // begins at 54%. Anchor the floor to y=0, the same plane as both shadows.
-            float2 hallUV(float3 ray)
+            // A pair of planes meet 1.5m behind the fighters. Raycast against the same
+            // world-space floor as their projected shadows, even during a lunge or shake.
+            float2 stageUV(float3 ray)
             {
                 float3 eye = _WorldSpaceCameraPos;
                 float wall = (1.5 - eye.z) / max(.001,ray.z);
                 float floorHit = eye.y / max(.001,-ray.y);
                 float3 hitWorld = eye + ray * min(wall,floorHit);
                 float depth = 1 + .12 * hitWorld.z;
-                float v = .72 - (.14 * hitWorld.z + 1.5 * hitWorld.y * _HallScale) / depth;
-                // The near paving continues below the gold ring on tall phones.
+                float v = _Stage.z - (.14 * hitWorld.z + hitWorld.y * _Stage.y) / depth;
+                // Extend only the nearest strip of ground on very tall phones.
                 if (v > .898)
                     v = .898 + .10 * (1 - abs(frac((v - .898) * 5) * 2 - 1));
-                return float2(.5 + hitWorld.x * _HallScale / depth, abs(v));
+                return float2(.5 + hitWorld.x * _Stage.x / depth, abs(v));
             }
 
             half4 frag(Out i):SV_Target
@@ -57,7 +57,7 @@ Shader "Farland/Grassland"
                 // Its horizon tracks the same camera anchor that keeps shadows underfoot.
                 if (_PlaceRect.z>0)
                 {
-                    float2 q = _HallScale > 0 ? hallUV(i.ray) : p;
+                    float2 q = _Stage.z > 0 ? stageUV(i.ray) : p;
                     float2 tile = _PlaceRect.xy + saturate(q)*_PlaceRect.zw;
                     half3 view = tex2Dlod(_PlaceArt,float4(tile,0,.24+.55*_Light.y)).rgb;
                     float edge = length((q-.5)*float2(1.1,.9));

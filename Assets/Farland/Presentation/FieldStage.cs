@@ -20,7 +20,8 @@ namespace Farland.Presentation
             appearance,
             arrivalTime;
         string mechanic;
-        bool actor, hasLandscape, insideTower;
+        bool actor;
+        EncounterScenery location;
         Transform[] stack;
         public MonsterArt Art { get; private set; }
         public readonly Material Sky;
@@ -104,8 +105,7 @@ namespace Farland.Presentation
             );
             Sky.mainTexture = field.scenery;
             Sky.SetTexture("_PlaceArt", scenery.Atlas);
-            hasLandscape = scenery.Atlas;
-            insideTower = foe.Site == "tower" && hasLandscape;
+            location = scenery;
             var region = scenery.Region;
             Sky.SetVector(
                 "_PlaceRect",
@@ -267,7 +267,7 @@ namespace Farland.Presentation
             var centre = camera.WorldToViewportPoint(Vector3.zero);
             float windowX = Clamp(horizon - width * .5f + (.5f - centre.x) * .16f, 0, 1 - width);
             float windowY = Clamp(.635f - height * (1 - centre.y), 0, 1 - height);
-            if (hasLandscape)
+            if (location.Atlas && location.Feet == 0)
             {
                 // Crop the square painting to the camera without stretching it. Its focal point
                 // sits between the two fighters, just above their heads.
@@ -277,9 +277,15 @@ namespace Farland.Presentation
                 windowY = .39f - height * (.84f - centre.y);
             }
             Sky.SetVector("_Window", new Vector4(windowX, windowY, width, height));
-            // Horizontal UV per metre in the training hall, held constant during a dolly.
-            float span = 13 * Tan(camera.fieldOfView * Deg2Rad * .5f);
-            Sky.SetFloat("_HallScale", insideTower ? Min(1.22f, .84f / camera.aspect) / span : 0);
+            // Project the painted floor onto y=0 at the same scale as the swinging camera.
+            Vector4 stage = Vector4.zero;
+            if (location.Feet > 0)
+            {
+                float span = 13 * Tan(camera.fieldOfView * Deg2Rad * .5f);
+                float scale = Min(1.83f / location.Aspect, .84f / camera.aspect) / span;
+                stage = new Vector4(scale, scale * location.Aspect, location.Feet, 0);
+            }
+            Sky.SetVector("_Stage", stage);
             Sky.SetVector(
                 "_Light",
                 new Vector4(

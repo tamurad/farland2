@@ -32,21 +32,9 @@ Row 3: 7 Taking a blow and recoiling backward. 8 Evasive backward hop. 9 Defeate
 No cropping, no writing. Polished professional painted cel animation frames.
 ```
 
-### [Haarlen.png](../Assets/Farland/Presentation/Resources/Art/Haarlen.png)
+### [特殊遭遇の背景](encounter-art.md)
 
-参照画像はなし。
-
-```text
-Use case: stylized-concept. High-end Japanese fantasy tactical RPG environment, exquisite hand-painted anime background art plate for a 2.5D game. Square, full bleed with no borders. The view from high up looking across a magnificent European mountain kingdom at the very end of golden hour. Rich luminous scene with very atmospheric aerial perspective. A fantastic intricate slender, many-spired white stone citadel with pointed dark slate blue roofs and warm lit windows rising on a steep rocky cliff in the LEFT third, its highest spire about 30% from the top, tiny flags. An arched viaduct winds around the base toward a storybook town with clustered roofs and warm window lights far below, pine-covered slopes and distant lavender and dusty peach blue mountain silhouettes recede along both sides of a valley. The sun is a small bright disk low in a sweeping luminous gap between clouds just right of center at 53 percent down the picture, casting molten golden light over the valley river and the edges of the clouds, warm rim light and rays, a few distant birds. Enveloping glowing coral rose and apricot clouds on the horizon softening upwards to deep midnight indigo and warm purple at the high sky; rich cool shaded mountains on right side. Lower third filled with distant misty violet blue valley and treetops and tiny rooftops far beneath. Majestic, nostalgic, painterly brushwork, cohesive visual hierarchy, highly detailed but soft depth. NO foreground, no ground plane to stand on, no foreground railing, no close objects or figures, no UI, no letters or text, no frame, no labels or logos. It is scenery only.
-```
-
-### [Ashlar.png](../Assets/Farland/Presentation/Resources/Art/Ashlar.png)
-
-参照画像はなし。
-
-```text
-Use case: stylized-concept. Create a square SEAMLESS TILEABLE diffuse texture for the surface of a fantasy JRPG stone bridge in Unity. Perfect straight-down orthographic top down material albedo, no perspective whatsoever. A richly hand painted pattern of large individual medieval cut stone pavers: about 10 horizontal staggered rows of slightly irregular wide rectangular ashlar flagstones, a mix of 5 to 7 stones per row in different lengths, long horizontal grout lines. Beautifully painted like a Japanese anime background artist. Slightly weathered chiseled edges and chipped corners, fine small cracks and a little dark moss between a few stones. Beveled bright upper lips with narrow warm highlights, subtle occlusion along grouting, the stone faces have quiet broad brushstrokes and mineral variation. Inky deep muted bluish violet-grey and warm dusty lavender midtones with hints of amber ochre. Moderately dark, subtle contrast between stones, thin slightly darker blue seams. Neutral even exposure across the entire image, absolutely no cast shadows, no vignette, no gradient, no sunny patches, no scene elements, no trim, no grass, no symbols, no words, no borders. Fill the canvas to all edges with the repeating paving texture, tile horizontally and vertically.
-```
+場所の全景と、足元まで描く戦闘用の背景を分けて用意します。
 
 ### [Portraits.png](../Assets/Farland/Presentation/Resources/Art/Portraits.png)
 

@@ -173,7 +173,7 @@ public sealed partial class BattleScreen
             resultSound.Stop();
             volumeBeforeIntro = music.volume;
             music.volume *= .28f;
-            intro.Begin(card, card.site == "tower" ? EncounterScenery.Load(card.site) : arena.Scenery);
+            intro.Begin(card, EncounterScenery.Load(card.site));
             hud.AddToClassList("revealing");
             skipRoad.AddToClassList("introSkip");
             skipRoad.text = "タップでスキップ";
