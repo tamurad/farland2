@@ -9,6 +9,12 @@ namespace Farland.Presentation
         public readonly Texture2D Atlas;
         public readonly Rect Region;
 
+        EncounterScenery(string image)
+        {
+            Atlas = Resources.Load<Texture2D>("Art/Encounter/" + image);
+            Region = new Rect(0, 0, 1, 1);
+        }
+
         EncounterScenery(string sheet, int cell)
         {
             Atlas = Resources.Load<Texture2D>("Art/Encounter/" + sheet);
@@ -38,6 +44,8 @@ namespace Farland.Presentation
         public static EncounterScenery ForBattle(FieldLayout field, Opponent foe)
         {
             // A site's own environment takes precedence even when its guardian looks like a mimic.
+            if (foe.Site == "tower")
+                return new EncounterScenery("TrainingHall");
             if (!foe.Special)
                 return Load(foe.Site);
             int cell = (field.underground ? 2 : 0) + (foe.Kind == Species.StarStag ? 1 : 0);

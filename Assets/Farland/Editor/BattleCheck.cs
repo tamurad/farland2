@@ -696,6 +696,14 @@ public static partial class BattleCheck
         );
         if (!bgm || !bgm.loop || bgm.clip.length < 60 || !bgm.isPlaying)
             throw new Exception("Town BGM failed");
+        bool arrivalsFilm = Array.IndexOf(flags, "-captureEncounters") >= 0;
+        if (arrivalsFilm || Array.IndexOf(flags, "-checkEncounterArt") >= 0)
+        {
+            frameLimit = 11000;
+            foreach (var step in CheckArrivals(arrivalsFilm))
+                yield return step;
+            yield break;
+        }
         if (Array.IndexOf(flags, "-checkEncounters") >= 0)
         {
             foreach (var step in CheckEncounters())

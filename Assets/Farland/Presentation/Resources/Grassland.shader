@@ -24,14 +24,32 @@ Shader "Farland/Grassland"
             float4 _Window;
             float4 _Light;
             float _Underground;
-            struct Out { float4 pos:SV_POSITION; float2 uv:TEXCOORD0; };
+            float _HallScale;
+            struct Out { float4 pos:SV_POSITION; float2 uv:TEXCOORD0; float3 ray:TEXCOORD1; };
             Out vert(appdata_base v)
             {
                 Out o;
                 o.pos=UnityObjectToClipPos(v.vertex);
                 o.uv=v.texcoord.xy;
+                o.ray=mul(unity_ObjectToWorld,v.vertex).xyz-_WorldSpaceCameraPos;
                 return o;
             }
+            // The gold ring is centred at 72% of the painting's height, the far wall
+            // begins at 54%. Anchor the floor to y=0, the same plane as both shadows.
+            float2 hallUV(float3 ray)
+            {
+                float3 eye = _WorldSpaceCameraPos;
+                float wall = (1.5 - eye.z) / max(.001,ray.z);
+                float floorHit = eye.y / max(.001,-ray.y);
+                float3 hitWorld = eye + ray * min(wall,floorHit);
+                float depth = 1 + .12 * hitWorld.z;
+                float v = .72 - (.14 * hitWorld.z + 1.5 * hitWorld.y * _HallScale) / depth;
+                // The near paving continues below the gold ring on tall phones.
+                if (v > .898)
+                    v = .898 + .10 * (1 - abs(frac((v - .898) * 5) * 2 - 1));
+                return float2(.5 + hitWorld.x * _HallScale / depth, abs(v));
+            }
+
             half4 frag(Out i):SV_Target
             {
                 float2 p=float2(i.uv.x,1-i.uv.y)*_Window.zw+_Window.xy;
@@ -39,7 +57,7 @@ Shader "Farland/Grassland"
                 // Its horizon tracks the same camera anchor that keeps shadows underfoot.
                 if (_PlaceRect.z>0)
                 {
-                    float2 q = p;
+                    float2 q = _HallScale > 0 ? hallUV(i.ray) : p;
                     float2 tile = _PlaceRect.xy + saturate(q)*_PlaceRect.zw;
                     half3 view = tex2Dlod(_PlaceArt,float4(tile,0,.24+.55*_Light.y)).rgb;
                     float edge = length((q-.5)*float2(1.1,.9));

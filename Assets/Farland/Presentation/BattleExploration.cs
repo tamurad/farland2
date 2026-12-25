@@ -119,7 +119,12 @@ public sealed partial class BattleScreen
         if (silent == paleSilence)
             return;
         paleSilence = silent;
-        music.mute = sound.mute = resultSound.mute = silent;
+        if (music)
+            music.mute = silent;
+        if (sound)
+            sound.mute = silent;
+        if (resultSound)
+            resultSound.mute = silent;
     }
 
     void EndExploration()
@@ -168,7 +173,7 @@ public sealed partial class BattleScreen
             resultSound.Stop();
             volumeBeforeIntro = music.volume;
             music.volume *= .28f;
-            intro.Begin(card, arena.Scenery);
+            intro.Begin(card, card.site == "tower" ? EncounterScenery.Load(card.site) : arena.Scenery);
             hud.AddToClassList("revealing");
             skipRoad.AddToClassList("introSkip");
             skipRoad.text = "タップでスキップ";

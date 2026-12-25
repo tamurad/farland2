@@ -428,6 +428,7 @@ public sealed partial class BattleScreen : MonoBehaviour
 
     void OnDisable()
     {
+        Silence(false);
         if (resultSound)
             Destroy(resultSound);
         if (music)

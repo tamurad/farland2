@@ -20,7 +20,7 @@ namespace Farland.Presentation
             appearance,
             arrivalTime;
         string mechanic;
-        bool actor, hasLandscape;
+        bool actor, hasLandscape, insideTower;
         Transform[] stack;
         public MonsterArt Art { get; private set; }
         public readonly Material Sky;
@@ -105,6 +105,7 @@ namespace Farland.Presentation
             Sky.mainTexture = field.scenery;
             Sky.SetTexture("_PlaceArt", scenery.Atlas);
             hasLandscape = scenery.Atlas;
+            insideTower = foe.Site == "tower" && hasLandscape;
             var region = scenery.Region;
             Sky.SetVector(
                 "_PlaceRect",
@@ -243,7 +244,7 @@ namespace Farland.Presentation
             }
             else
             {
-                sprite.localPosition = monster - new Vector3(size.x * .5f, .015f, 0);
+                sprite.localPosition = monster - new Vector3(size.x * .5f, Art.GroundInset(pose), 0);
                 sprite.localScale = new Vector3(size.x, size.y, 1);
             }
             Ground(monsterShadow, monsterShade, monster, Art.Width * 1.48f);
@@ -276,6 +277,9 @@ namespace Farland.Presentation
                 windowY = .39f - height * (.84f - centre.y);
             }
             Sky.SetVector("_Window", new Vector4(windowX, windowY, width, height));
+            // Horizontal UV per metre in the training hall, held constant during a dolly.
+            float span = 13 * Tan(camera.fieldOfView * Deg2Rad * .5f);
+            Sky.SetFloat("_HallScale", insideTower ? Min(1.22f, .84f / camera.aspect) / span : 0);
             Sky.SetVector(
                 "_Light",
                 new Vector4(

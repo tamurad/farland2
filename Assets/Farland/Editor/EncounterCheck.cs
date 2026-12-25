@@ -201,6 +201,8 @@ public static partial class BattleCheck
         // The generated cases and the recorded RPC responses include the opening roll.
         Duel.PlainReplay = false;
         var f = LoadEncounterCases();
+        if (f != null)
+            CheckLocationArt(f);
         var root = doc.rootVisualElement;
         var journey =
             f?.save?.journey

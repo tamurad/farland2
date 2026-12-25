@@ -79,8 +79,18 @@ namespace Farland.Presentation
             return Mathf.Repeat(time, 2.8f) > 2.16f ? 1 : 0;
         }
 
+        const int Padding = 7;
+
+        // The transparent margin in each cel belongs below the ground, not under its feet.
+        public float GroundInset(int pose)
+        {
+            float sourceHeight = Atlas.width == Atlas.height ? 1254 : 887;
+            float inset = Padding + (Foe.Kind == Species.MinerGoblin ? 7 : 0);
+            return inset * Size(pose).y / (sourceHeight * Frame(pose).height);
+        }
+
         static Rect Cell(int x, int y, int right, int bottom) =>
-            Rect.MinMaxRect(x - 7, y - 7, right + 7, bottom + 7);
+            Rect.MinMaxRect(x - Padding, y - Padding, right + Padding, bottom + Padding);
 
         public static MonsterArt Load(Species kind) =>
             kind switch
