@@ -31,7 +31,9 @@ namespace Farland.Presentation
             );
         }
 
-        void OpenStatus()
+        public System.Action OpenBestiary;
+
+        internal void OpenStatus()
         {
             Show(false);
             AddToClassList("viewStatus");
@@ -184,6 +186,13 @@ namespace Farland.Presentation
                 $"{combat.HeavyDebuffRate}%",
                 "statusVulnerability"
             );
+
+            if (bag.Journey != null)
+            {
+                var book = Choice(body, "statusBestiary", "", () => OpenBestiary?.Invoke());
+                Text(book, $"戦闘回数　{bag.Journey.battle_count:N0} 回", "battleCount");
+                Text(book, bag.BestiaryReady ? "図鑑報酬あり　›" : "モンスター図鑑　›", "bookLink");
+            }
 
             var actions = Box(options, "statusActions");
             Choice(actions, "back", "広場に戻る", () => Home());

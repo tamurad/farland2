@@ -117,3 +117,68 @@
     background-color:rgba(0,0,0,0); border-width:0; color:#cfcede; background-image:none;
     left:0; right:0; height:52px; padding:0; margin:0; -unity-text-align:middle-center;
 }
+
+/* Monster register. Tabs remain visible while a long section scrolls. */
+#journalShade .prizeReady { color:#ffe4a5; background-color:#493728; border-color:#e7b262; }
+#journalShade .bookTabs { flex-direction:row; flex-shrink:0; margin:3px 2px 4px; }
+#journalShade .bookTab { letter-spacing:1px; flex-grow:1; flex-basis:0; height:62px; min-height:62px; margin:2px 3px; padding:0; border-color:#435a78; color:#c4d4eb; }
+#journalShade .bookTab.chosen { background-color:#453825; border-color:#edc778; color:#ffe8ad; border-bottom-width:4px; }
+#journalShade .prizeMark { position:absolute; top:5px; right:5px; width:13px; height:13px; border-radius:8px; background-color:#ffcf63; border-color:#ffefb4; border-width:2px; }
+#journalShade .bookHeading { flex-direction:row; align-items:center; justify-content:space-between; margin-top:5px; }
+#journalShade .bookField { -unity-font-definition:resource("ShipporiMincho-Bold"); font-size:29px; color:#ffdfa3; margin:2px 3px 6px; }
+#journalShade .bookCount { color:#aff5e8; font-size:26px; margin:0 4px 3px 0; }
+#journalShade .bookTrack { height:5px; background-color:#32435a; margin:1px 4px 12px; }
+#journalShade .bookProgress { height:100%; background-color:#76d6c8; }
+#journalShade .complete .bookProgress { background-color:#ffd378; }
+#journalShade .bookPrize { flex-direction:row; align-items:center; padding:8px 14px 8px 10px; background-color:#1f2f47; border-radius:6px; margin:0 3px 9px; border-color:#4e5b69; border-width:1px; }
+#journalShade .bookPrize.ready { background-color:#362d2a; border-color:#ca9e54; }
+#journalShade #king { flex-shrink:0; align-items:center; }
+#journalShade .bookPrize #king { margin-right:14px; }
+#journalShade .bookPrize #kingIcon { width:80px; height:80px; }
+#journalShade #kingTitle { color:#ffe4a8; font-size:24px; }
+#journalShade .bookPrizeName { font-size:29px; color:#ffdf98; -unity-font-definition:resource("ShipporiMincho-Bold"); }
+#journalShade .bookGoal { color:#e4decd; -unity-text-align:middle-right; }
+#journalShade .bookReceived { color:#a1e4cc; }
+#journalShade .bookClaim { flex-grow:0; width:42%; letter-spacing:1px; padding:4px 6px; color:#32200d; background-color:#f0ce87; border-color:#ffe1a4; height:78px; text-shadow:0 0 0 rgba(0,0,0,0); }
+#journalShade .bookClaim:hover { background-color:#ffe6a9; }
+#journalShade .bookClaim:active { background-color:#cea963; }
+#journalShade .bookHint { color:#b4c8df; margin:3px 3px 9px; }
+#journalShade .bookPrize .bookHint { margin:3px 0 0; }
+#journalShade .bookGrid { flex-direction:row; flex-wrap:wrap; align-items:stretch; padding-bottom:6px; }
+#journalShade .bookCard { flex-direction:row; align-items:center; width:48.6%; margin:4px .7%; min-height:101px; height:auto; padding:6px; border-color:#4a6280; background-color:#192e4a; }
+#journalShade .bookCard:hover { border-color:#ecc97d; background-color:#264467; }
+#journalShade .bookCard:active { background-color:#4f5260; }
+#journalShade .bookPortrait { width:82px; height:82px; border-radius:41px; flex-shrink:0; background-color:#11213a; border-width:1px; border-color:#526680; align-items:center; justify-content:center; margin-right:9px; }
+#journalShade .bookIcon { width:74px; height:74px; }
+#journalShade .bookInfo { flex-grow:1; flex-basis:0; justify-content:center; align-items:stretch; }
+#journalShade .bookName { color:#fff0d5; -unity-text-align:middle-left; font-size:24px; }
+#journalShade .bookKills { color:#98dcd3; -unity-text-align:middle-left; margin-top:4px; }
+#journalShade .bookCard:disabled { background-color:#101e33; border-color:#2e405a; opacity:1; }
+#journalShade .bookCard:disabled .bookPortrait { background-color:#445676; border-color:#536784; }
+#journalShade .bookCard:disabled Label { color:#8da2bd; opacity:1; }
+#journalShade .awardMessage { margin:13px 4px 0; align-items:center; }
+#journalShade .awardMessage #kingIcon { width:192px; height:192px; margin-bottom:8px; }
+#journalShade .awardMessage #kingTitle { display:none; }
+#journalShade .awardSpeech { font-size:25px; color:#e8ebf1; -unity-text-align:middle-center; margin:18px 0; }
+#journalShade .awardGrant { margin:5px 4px; padding:16px 0; background-color:#1a344d; border-width:1px 0; border-color:#d5ab63; align-items:center; }
+#journalShade .awardName { color:#ffdf98; font-size:29px; -unity-text-align:middle-center; margin-bottom:7px; }
+#journalShade .bookScene { flex-direction:row; align-items:center; justify-content:space-between; height:245px; overflow:hidden; border-radius:8px; margin:5px 0 0; }
+#journalShade .bookCreature { width:40%; height:80%; margin:0 3% 2%; }
+#journalShade .bookCaption { flex-grow:1; flex-basis:0; background-color:rgba(6,17,35,.87); padding:14px 12px 14px 18px; border-left-width:2px; border-left-color:#dcbb74; }
+#journalShade .monsterName { -unity-font-definition:resource("ShipporiMincho-Bold"); font-size:31px; color:#ffe1a7; margin-bottom:6px; }
+#journalShade .monsterLevel { color:#fff3d6; }
+#journalShade .monsterSite { color:#d0def1; margin:3px 0; }
+#journalShade .monsterTotal { color:#9eedd9; }
+#journalShade .monsterLore { padding:12px 8px 18px; font-size:24px; color:#e3ebf8; }
+#journalShade .monsterStats { flex-direction:row; flex-wrap:wrap; }
+#journalShade .monsterStat, #journalShade .monsterSkill { flex-direction:row; align-items:center; justify-content:space-between; margin:3px .7%; background-color:#1c304a; padding:8px 13px; }
+#journalShade .monsterStat { width:48.6%; }
+#journalShade .statTitle { color:#aec5e3; }
+#journalShade .statResult { color:#fff3d4; font-size:26px; }
+#journalShade .monsterSkill .statResult { color:#ffde93; }
+#journalShade .monsterPayout { flex-direction:row; flex-wrap:wrap; justify-content:space-around; padding:11px 0; border-top-width:1px; border-top-color:#4a617b; margin:12px 4px 0; }
+#journalShade .monsterPayout Label { margin:2px 5px; }
+#journalShade .payoutGold { color:#f7d380; }
+#journalShade .payoutXp { color:#a4eddd; }
+#journalShade .payoutJob { color:#dbcbff; }
+#journalShade .payoutJewels { color:#ffb4c8; }

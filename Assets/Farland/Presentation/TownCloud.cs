@@ -74,6 +74,8 @@ namespace Farland.Presentation
                 next,
                 period,
                 herbs,
+                pills,
+                pill_power,
                 herb_power,
                 herb_price,
                 herb_step,
@@ -82,7 +84,8 @@ namespace Farland.Presentation
         }
 
         public long revision;
-        public bool registered;
+        public bool registered,
+            bestiary_ready;
         public string player_name;
         public int allegiance,
             personal_element,
@@ -123,12 +126,14 @@ namespace Farland.Presentation
     {
         // Extras are refreshed only from the authoritative snapshot. These are
         // deliberately outside Unity's serializable inventory / test snapshot.
+        public bool BestiaryReady { get; internal set; }
         public JourneyState Journey { get; internal set; }
         public Relic[] Relics { get; internal set; } = Array.Empty<Relic>();
         internal float OffersAt { get; private set; }
 
         internal void SyncExtras(CloudState s)
         {
+            BestiaryReady = s.bestiary_ready;
             Journey = s.journey;
             Relics = s.relics ?? Array.Empty<Relic>();
             OffersAt = Time.realtimeSinceStartup;

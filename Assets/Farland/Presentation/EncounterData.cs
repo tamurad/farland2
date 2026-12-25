@@ -26,6 +26,7 @@ namespace Farland.Presentation
             level,
             intensity;
         public string name,
+            field,
             skill,
             mechanic;
 
@@ -155,7 +156,8 @@ namespace Farland.Presentation
     [Serializable]
     public sealed class JourneyState
     {
-        public long jewels;
+        public long jewels,
+            battle_count;
         public int stones,
             keys,
             gauge,
@@ -315,6 +317,8 @@ namespace Farland.Presentation
             first,
             rush,
             mechanic;
+        public float grass_percent,
+            mine_percent;
         public int visits,
             pos,
             stars,
@@ -388,8 +392,20 @@ namespace Farland.Presentation
     }
 
     [Serializable]
+    public sealed class GameSettings
+    {
+        public int battle_multiplier;
+        public float special_encounter_multiplier,
+            chain_multiplier;
+
+        public bool Adjusted =>
+            battle_multiplier != 1 || special_encounter_multiplier != 1 || chain_multiplier != 1;
+    }
+
+    [Serializable]
     public sealed class Atlas
     {
+        public GameSettings settings;
         public Site[] places;
         public SiteRoute[] routes,
             paths;

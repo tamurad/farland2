@@ -49,6 +49,7 @@ Unity 6000.4.9f1 でプロジェクトを開き、[Battle.unity](Assets/Farland/
 - **酒場の討伐依頼** で「坑口を塞ぐ黒角獣」を受注し、討伐すると[蒼晶の坑道](docs/mine.md)が全街で解放されます。依頼報酬は3,000 Gのみで、戦闘分の45 EXPとジョブPT +1も入ります。所持金が20,000 Gに達すると[武器の買い替え](docs/hunts/weapon-advice.png)や防具の新調を案内し、戦力に応じて[宿泊](docs/tutorial/hunt-rest.png)や草原での育成を勧めます。先に挑むこともできます。
 - **蒼晶の坑道** は通常戦で435〜890 G、30〜45 EXP、特殊な魔物も含めて1勝ごとに **ジョブPT +2** です。初期装備では坑道はLv.20、黒角獣はLv.25が目安です。白花の剣と歩兵の胸甲を装備し、強打を使うならどちらもLv.10が目安です。
 - 通常の敵抽選では、草原と坑道の各10種がそれぞれ9.4%、[ミミック](docs/field/mimic-intro.png)が4%、[星冠の霊鹿](docs/field/stag-intro.png)が2%です。ミミックは25,000〜50,000G・100EXP、霊鹿は各地の通常敵の平均Goldの5倍（草原140G、坑道3,368G）・1,000EXPです。
+- **[モンスター図鑑](docs/bestiary.md)** は街の「探索録」とステータス画面から開けます。各フィールド固有の10種を倒して図鑑で報酬を受け取ると、所属国の王から草原では滋養草（スタミナ＋20）、坑道では霊気の丹（＋50）がもらえます。ミミックと星冠の霊鹿は共通の希少種です。
 - **街の「探索録」** から[特殊な場所23か所と幻の遭遇20種](docs/encounters.md)の記録、出現率と予兆、レア装備の強化・奉納・交換、フリマ、オート設定を開けます。特殊な場所は草原・坑道での連戦中に現れます。酒場の討伐は対象外です。
 - 特殊な場所に到着すると、[場所の全景とレア度、報酬の目安](docs/exploration/forest.png)を表示してから[現地での戦闘](docs/exploration/forest-fight.png)に移ります。[修行者の塔](docs/exploration/tower-arrival.png)では[塔内の修練場](docs/exploration/tower.png)で戦います。勝利後は[分かれ道の絵](docs/exploration/fork.png)の左半分か右半分をタップすると、[上り階段](docs/exploration/stairs.png)か[行き止まり](docs/exploration/dead-end.png)が分かります。
 - 戦闘上部にはプレイヤーと敵のHP・MP、剣の横に攻撃、盾の横に防御を表示します。[縦画面](docs/exploration/forest-fight.png)・[横画面](docs/exploration/wide.png)・[探索録](docs/exploration/journal.png)・[星図](docs/exploration/atlas.png)
@@ -198,6 +199,7 @@ Unity の **Farland → ハーレナから新しい街を作成** で [Haarlen.a
 | [WeaponGuide.cs](Assets/Farland/Presentation/WeaponGuide.cs) | 武器5種の選び方と補正の比較 |
 | [FieldLayout.cs](Assets/Farland/Presentation/FieldLayout.cs) | 出撃先ごとの背景・BGM、通常敵の照合、レベル目安、装備例、必要な依頼とジョブPT |
 | [BattleCloud.cs](Assets/Farland/Presentation/BattleCloud.cs) ・ [BattleExploration.cs](Assets/Farland/Presentation/BattleExploration.cs) | サーバーが決定した敵・予兆・報酬の表示、出撃と精算、分岐の選択 |
+| [BattleBestiary.cs](Assets/Farland/Presentation/BattleBestiary.cs) ・ [TownStamina.cs](Assets/Farland/Presentation/TownStamina.cs) | モンスター図鑑、国王からの報酬、スタミナ回復 |
 | [BattleJournal.cs](Assets/Farland/Presentation/BattleJournal.cs) ・ [BattleAtlas.cs](Assets/Farland/Presentation/BattleAtlas.cs) ・ [BattleRelics.cs](Assets/Farland/Presentation/BattleRelics.cs) | 探索録、星図、幻の回想、レア装備、フリマ |
 | [Opponent.cs](Assets/Farland/Core/Opponent.cs) | 草原と坑道の通常20種、特殊2種、黒角獣の能力、技名、報酬 |
 | [FieldStage.cs](Assets/Farland/Presentation/FieldStage.cs) と [MonsterArt.cs](Assets/Farland/Presentation/Combat/MonsterArt.cs) | 草原と坑道の描画、魔物の姿勢・移動・攻撃演出 |
@@ -225,6 +227,8 @@ Unity の **Farland → ハーレナから新しい街を作成** で [Haarlen.a
 戦闘ロジックの変更時は `-checkRules -exportSample` で全119品・全職業・草原12種を含む代表例を出力できます。使い捨ての空のテストDBで `psql -X -v sample=1 -v training=1 -f Tests/PlayerData/verify.sql` を実行すると、UnityとDBの計44,220例を照合します。通常プレイ用のDBにはテストを流さないでください。全組み合わせの検証は引き続き `-exportDuels` と `-v duels=1 -v fields=1` で行えます。
 
 探索画面は `-checkEncounters` で確認できます。テスト用の空のPostgreSQLで `psql -X -v fixtures=1 -f Tests/PlayerData/verify.sql` を実行すると、架空のプレイヤーで取得した応答を `Logs/encounters.json` に出力します。Unityに `-checkEncounters -withEncounterFixtures` を指定すると、43か所の応答と2,842件の戦闘計算を照合し、夜空への出撃、6回の攻撃、精算、宝箱の開封、帰還を再生します。実プレイヤーのデータや認証トークンは使用しません。
+
+同じ `-v fixtures=1` で `Logs/bestiary.json` と `Logs/settings.json` も作成されます。`-checkBestiary -withEncounterFixtures` で図鑑、両フィールドの報酬受け取り、アイテム回復、[戦闘・遭遇・連鎖のデバッグ倍率](docs/player-data.md#デバッグ用の倍率)の表示と戦闘精算を検証できます。
 
 戦闘前のテロップ、戦闘用の背景、出現から戦闘開始までの時間は `-checkEncounterArt -withEncounterFixtures -screenshots` で43か所すべてを検査します。`-captureEncounters -withEncounterFixtures` では森、塔、夜空、魔境、前作の勇者の順に録画します。`-checkStamina` では最後の1戦、連戦の停止と回復、帰還までを検査します。
 

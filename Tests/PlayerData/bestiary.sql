@@ -83,7 +83,7 @@ begin
    perform public.settle(gen_random_uuid(),rev+1,(d->>'run_id')::uuid,array['S','S']);
    rev:=rev+2;
  end loop;
- foreach place_ in array array['forest','fairy','veteran'] loop
+ foreach place_ in array array['forest','fairy','veteran','desert'] loop
    update game.journey set pending=null,path=jsonb_populate_record(game.empty_trail(),jsonb_build_object('destination',place_));
    d:=public.depart(gen_random_uuid(),rev);
    perform public.settle(gen_random_uuid(),rev+1,(d->>'run_id')::uuid,array[case when place_='fairy' then 'V' else 'S' end]);
@@ -93,8 +93,8 @@ begin
  assert book#>>'{sections,2,defeated}'='2' and book#>>'{sections,2,entries,1,defeats}'='2';
  assert book#>>'{sections,2,entries,0,place}'='蒼晶の坑道';
  assert book#>>'{sections,0,entries,8,defeats}'='1';
- assert book#>>'{sections,4,defeated}'='1' and book#>>'{sections,5,defeated}'='1';
- assert public.load()#>>'{journey,battle_count}'='26';
+ assert book#>>'{sections,4,defeated}'='2' and book#>>'{sections,5,defeated}'='1';
+ assert public.load()#>>'{journey,battle_count}'='27';
  insert into book_samples values('completed',book);
 end $$;
 update game.account set stamina=125,stamina_at=now();
@@ -102,31 +102,32 @@ insert into book_samples values ('ready',public.load());
 set local role authenticated;
 do $$declare herb jsonb; pill jsonb; op uuid:=gen_random_uuid();
 begin
- begin perform public.claim_bestiary(gen_random_uuid(),15,'grassland'); raise exception 'stale claim';
+ begin perform public.claim_bestiary(gen_random_uuid(),17,'grassland'); raise exception 'stale claim';
  exception when others then if sqlerrm<>'stale revision' then raise; end if; end;
- herb:=public.claim_bestiary(op,16,'grassland');
- assert herb=public.claim_bestiary(op,16,'grassland');
+ herb:=public.claim_bestiary(op,18,'grassland');
+ assert herb=public.claim_bestiary(op,18,'grassland');
  assert herb->'stamina' @> '{"current":125,"herbs":1,"pills":0,"herb_price":1000000}';
  assert herb->>'bestiary_ready'='true' and public.bestiary()#>>'{sections,0,claimed}'='true';
- begin perform public.claim_bestiary(op,16,'mine'); raise exception 'reused id';
+ begin perform public.claim_bestiary(op,18,'mine'); raise exception 'reused id';
  exception when others then if sqlerrm<>'operation conflict' then raise; end if; end;
- begin perform public.claim_bestiary(gen_random_uuid(),17,'grassland'); raise exception 'duplicate herb';
+ begin perform public.claim_bestiary(gen_random_uuid(),19,'grassland'); raise exception 'duplicate herb';
  exception when others then if sqlerrm<>'already claimed' then raise; end if; end;
+ insert into book_samples values('afterHerb',public.load());
  op:=gen_random_uuid();
- pill:=public.claim_bestiary(op,17,'mine');
- assert pill=public.claim_bestiary(op,17,'mine');
+ pill:=public.claim_bestiary(op,19,'mine');
+ assert pill=public.claim_bestiary(op,19,'mine');
  assert pill->'stamina' @> '{"current":125,"herbs":1,"pills":1,"pill_power":50}';
  assert pill->>'bestiary_ready'='false' and public.load()->>'bestiary_ready'='false';
- begin perform public.claim_bestiary(gen_random_uuid(),18,'mine'); raise exception 'duplicate pill';
+ begin perform public.claim_bestiary(gen_random_uuid(),20,'mine'); raise exception 'duplicate pill';
  exception when others then if sqlerrm<>'already claimed' then raise; end if; end;
- begin perform public.use_pill(gen_random_uuid(),18); raise exception 'pill wasted at cap';
+ begin perform public.use_pill(gen_random_uuid(),20); raise exception 'pill wasted at cap';
  exception when others then if sqlerrm<>'stamina full' then raise; end if; end;
  insert into book_samples values('herb',herb),('pill',pill),('claimed',public.bestiary()),('full',public.load());
 end $$;
 reset role;
 update game.account set stamina=55,item_recovery=1269;
 do $$begin
- begin perform public.use_pill(gen_random_uuid(),18); raise exception 'daily limit bypassed';
+ begin perform public.use_pill(gen_random_uuid(),20); raise exception 'daily limit bypassed';
  exception when others then if sqlerrm<>'daily limit' then raise; end if; end;
  assert public.load()#>>'{stamina,pills}'='1';
 end $$;
@@ -135,11 +136,12 @@ insert into book_samples values('rest',public.load());
 set local role authenticated;
 do $$declare r jsonb; op uuid:=gen_random_uuid();
 begin
- r:=public.use_pill(op,18);
- assert r=public.use_pill(op,18) and r->'stamina' @> '{"current":105,"pills":0,"herbs":1,"item_left":20}';
- begin perform public.use_pill(gen_random_uuid(),19); raise exception 'no item consumed';
+ r:=public.use_pill(op,20);
+ assert r=public.use_pill(op,20) and r->'stamina' @> '{"current":105,"pills":0,"herbs":1,"item_left":20}';
+ insert into book_samples values('used',r),('afterUse',public.load());
+ begin perform public.use_pill(gen_random_uuid(),21); raise exception 'no item consumed';
  exception when others then if sqlerrm<>'no pill' then raise; end if; end;
- r:=public.use_herb(gen_random_uuid(),19);
+ r:=public.use_herb(gen_random_uuid(),21);
  assert r->'stamina' @> '{"current":125,"pills":0,"herbs":0,"item_left":0}';
  raise notice 'OK: idempotent field rewards, recovery cap, same daily budget and no duplicate consumption';
 end $$;
@@ -156,8 +158,8 @@ reset role;
 set local request.jwt.claim.sub='00000000-0000-0000-0000-00000000bb01';
 do $$declare op uuid:=gen_random_uuid();
 begin
- insert into game.restart_grant values(game.uid(),20,op,now()+interval '1 hour');
- perform public.register(op,20,'別の旅',1,1,0,true);
+ insert into game.restart_grant values(game.uid(),22,op,now()+interval '1 hour');
+ perform public.register(op,22,'別の旅',1,1,0,true);
  assert not exists(select from game.bestiary_defeat where user_id=game.uid());
  assert not exists(select from game.bestiary_claim where user_id=game.uid());
  assert public.load()#>>'{journey,battle_count}'='0';
@@ -167,7 +169,7 @@ end $$;
 \pset format unaligned
 \pset tuples_only on
 \o Logs/bestiary.json
-select jsonb_object_agg(key,data) from book_samples;
+select jsonb_object_agg(key,data::text) from book_samples;
 \o
 \pset tuples_only off
 \pset format aligned

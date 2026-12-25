@@ -330,7 +330,13 @@ public sealed partial class BattleScreen : MonoBehaviour
         inventory.Arrive(map.name, changing && !rebuild);
         town = next;
         root.Add(town);
-        town.OpenJournal = () => ShowJournal();
+        town.OpenJournal = ShowJournal;
+        town.OpenBestiary = () =>
+            ReadBestiary(() =>
+            {
+                CloseJournal();
+                town.OpenStatus();
+            });
         if (guide.parent == null)
             root.Add(guide);
         else

@@ -242,8 +242,10 @@ order by kind, source, percent desc;
 | `game.country` | 3国の名前と称号、国庫 |
 | `game.town` ／ `game.road` ／ `game.facility` | 8街の名前・副題・案内文（背景・特徴・住民・名物・特産品）・発展度・支配国、街道、施設（名前・種類・移動先・並び順） |
 | `game.gear` ／ `game.catalog` | 装備119品の名前・説明文・部位・威力・重さ・属性・武器種と性能、各店の品ぞろえと価格 |
-| `game.opponent` | 敵24種の名前・技名・Lv・能力・属性・Gold・EXP・ジョブPT |
-| `game.stamina_rule` | スタミナの回復間隔・上限・品物での1日の回復量、滋養草の回復量・値段・値上げ幅 |
+| `game.opponent` | 通常・希少・依頼・特殊エリアの敵と訪問先の名前・技名・Lv・能力・属性・Gold・EXP・ジョブPT |
+| `game.bestiary_section` ／ `game.bestiary_species` | 図鑑の分類・達成報酬・対象種・説明文 |
+| `game.game_settings` | 戦闘・特殊エリア・連鎖のデバッグ倍率。標準はすべて1 |
+| `game.stamina_rule` | スタミナの回復間隔・上限・品物での1日の回復量、滋養草・霊気の丹の回復量、滋養草の値段・値上げ幅 |
 | `game.drill_rule` | 鍛錬の費用の式（基本・段階ごとの増加・2乗の係数・1段階の幅） |
 | `game.job_drill` | 職業ごとに、鍛錬1回で上がる上限 |
 | `game.special_rate` | 出撃先ごとの特殊な敵（ミミック・星冠の霊鹿）の確率。100枚のうちの枚数で持つ |
@@ -260,13 +262,21 @@ Unity -batchmode -projectPath . -executeMethod MasterExport.Run -logFile Logs/ma
 
 スキーマを変えるときは `supabase/migrations` に日時付きの新しいファイルを追加し、[verify.sql](../Tests/PlayerData/verify.sql) の `\ir` に同じ順で加える。Unity の接続は `CloudSession.cs`（前作の `SupabaseService.cs` に当たる）と `CloudConfig.json`（同じく `SupabaseConfig.asset`）。
 
+### モンスター図鑑
+
+- [画面と達成条件](bestiary.md)。`public.bestiary()` は本人の記録を返す。未討伐の行に含めるのは種ID・画像ID・0件の討伐数だけ。`public.load()` では受取可能な報酬の有無（`bestiary_ready`）だけを返し、詳細は開いたときに読み込む。
+- `settle` で勝利が確定して `game.reward` が作られると、`game.record_defeat()` が出撃記録の相手を特定して `game.bestiary_defeat` に件数と直近の情報を保存する。画像を共有する敵も種IDで区別する。端末から討伐を申告する操作はない。
+- `public.claim_bestiary(op_id, rev, field)` は `grassland` または `mine` を受け取る。サーバーが対象種の達成を確認し、`game.bestiary_claim` に本人とフィールドの組を登録してアイテムを加算する。受取記録、所持数、更新番号の変更は同じ取引で確定する。
+- 導入時に現在の冒険の精算履歴を集計する。旧形式で勝敗の列がない場合は、勝利報酬のある行を対象とする。同じ操作の再送、未使用の出撃枠、逃走・敗北、戦闘がない訪問は討伐数を増やさない。再出発時には図鑑と受取履歴も新しくなる。
+- `game.journey.battle_count` は倍率を含む勝利数。図鑑には実際の討伐数を表示する。`game.run.settings` は出撃時の設定で、途中の変更は次の出撃まで適用しない。
+
 ### スタミナ
 
 - `depart` が最大10戦分のスタミナを確保し、`settle` が戦わなかった分を戻す。残りが10未満なら、その数だけの戦闘を渡す。0なら `no stamina` で断る。`abandon` では戻さない。
 - 戦闘中の表示は `load()` の残量に、予約済みでまだ使っていない戦闘回数を足す。例えば残り2で出撃すると、予約後のDB残量が0でも1勝目は連戦できる。2勝目で[スタミナ不足](stamina/exhausted.png)になると、連戦とオートを止めて回復までの時間を表示する。回復後は手動で続けられる。
 - 自然回復は `account.stamina_at` からの経過時間をサーバーの `now()` で計算する。端末は時刻・残量・金額を送らない。端末の時計を変えても、残量も表示も変わらない。
-- `buy_herb` と `use_herb` は操作 ID と更新番号だけを受け取る。その日の購入数と品物での回復量は、日本時間の5:00に0へ戻る。
-- `load()` の `stamina` は、残量・上限・次の回復までの秒数・滋養草の所持数と値段を返す。端末はこれを表示用に数え進める([TownStamina.cs](../Assets/Farland/Presentation/TownStamina.cs))。
+- `buy_herb`、`use_herb`、`use_pill` は操作 ID と更新番号だけを受け取る。滋養草は20、霊気の丹は50回復する。現在のスタミナ上限や共通の回復枠を超える場合は消費しない。その日の購入数と品物での回復量は、日本時間の5:00に0へ戻る。
+- `load()` の `stamina` は、残量・上限・次の回復までの秒数・滋養草と霊気の丹の所持数・滋養草の値段を返す。端末はこれを表示用に数え進める([TownStamina.cs](../Assets/Farland/Presentation/TownStamina.cs))。
 - 検証は [stamina.sql](../Tests/PlayerData/stamina.sql) と、再生テストの `-checkStamina`。
 
 ### 二連強打の再現

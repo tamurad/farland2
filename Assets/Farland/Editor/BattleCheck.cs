@@ -490,6 +490,7 @@ public static partial class BattleCheck
         "-checkOpening",
         "-checkDrill",
         "-checkStamina",
+        "-checkBestiary",
         "-checkEncounters",
         "-checkPlayers",
         "-checkWeapons",
@@ -600,6 +601,12 @@ public static partial class BattleCheck
         if (Array.IndexOf(flags, "-checkDrill") >= 0)
         {
             foreach (var step in CheckDrill())
+                yield return step;
+            yield break;
+        }
+        if (Array.IndexOf(flags, "-checkBestiary") >= 0)
+        {
+            foreach (var step in CheckBestiary())
                 yield return step;
             yield break;
         }

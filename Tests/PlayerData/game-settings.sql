@@ -76,8 +76,10 @@ set local test.roll='.8';
 create temp table boost_sample(data jsonb);
 do $$declare d jsonb; b jsonb; opened jsonb; paid jsonb; op uuid:=gen_random_uuid();
  acts text; f game.run; c jsonb; a game.account; s game.trail:=game.empty_trail();
+live_atlas jsonb;
 begin
  update game.game_settings set battle_multiplier=10,special_encounter_multiplier=10,chain_multiplier=4;
+ live_atlas:=public.atlas();
  b:=public.load();
  d:=public.depart(op,0);
  assert d#>'{battles,0,foe}' @> '{"species":1,"gold":160,"xp":100,"job_points":10}';
@@ -97,8 +99,8 @@ begin
  assert public.load()#>>'{stamina,current}'='99';
  assert public.load()->'journey' @> '{"battle_count":10,"pity":10,"dry":10}';
  assert public.bestiary()#>>'{sections,0,entries,0,defeats}'='1';
- insert into boost_sample select jsonb_build_object('before',b,'opened',opened,'issued',d,
-   'paid',paid,'after',public.load(),'acts',acts);
+ insert into boost_sample select jsonb_build_object('before',b::text,'opened',opened::text,'issued',d::text,
+   'paid',paid::text,'after',public.load()::text,'acts',acts,'atlas',live_atlas::text);
  d:=public.depart(gen_random_uuid(),2);
  assert d#>'{battles,0,foe}' @> '{"species":1,"gold":16,"xp":10,"job_points":1}';
  perform public.settle(gen_random_uuid(),3,(d->>'run_id')::uuid,array[acts]);

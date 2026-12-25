@@ -106,7 +106,13 @@ namespace Farland.Presentation
                 _ => "",
             };
 
-        public static void Creature(VisualElement parent, int guise, string style = "creatureArt")
+        public static void Creature(
+            VisualElement parent,
+            int guise,
+            string style = "creatureArt",
+            bool silhouette = false,
+            bool animate = false
+        )
         {
             if (guise < 1 || guise > (int)Species.Blackhorn)
                 return;
@@ -114,17 +120,20 @@ namespace Farland.Presentation
             if (art?.Atlas == null)
                 return;
             var box = Box(parent, style);
+            var tint = silhouette ? new Color(.02f, .035f, .07f) : Color.white;
+            if (animate)
+                box.schedule.Execute(box.MarkDirtyRepaint).Every(85);
             box.generateVisualContent += ctx =>
             {
-                Rect uv = art.Frame(0);
+                Rect uv = art.Frame(animate ? art.Idle(Time.unscaledTime) : 0);
                 float ratio = uv.width * art.Atlas.width / (uv.height * art.Atlas.height);
                 var r = box.contentRect;
                 float w = Mathf.Min(r.width, r.height * ratio);
                 PanelArt.Quad(
                     ctx,
                     new Rect(r.center.x - w / 2, r.center.y - w / ratio / 2, w, w / ratio),
-                    Color.white,
-                    Color.white,
+                    tint,
+                    tint,
                     art.Atlas,
                     uv
                 );

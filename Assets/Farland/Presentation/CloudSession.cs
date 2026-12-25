@@ -184,7 +184,7 @@ namespace Farland.Presentation
         // Read-only pages never advance a revision or submit a player snapshot.
         public IEnumerator Read(string name, Action<string> done)
         {
-            if (name is not ("atlas" or "collection" or "market"))
+            if (name is not ("atlas" or "collection" or "market" or "bestiary"))
                 throw new ArgumentException("Unknown directory", nameof(name));
             while (Busy)
                 yield return null;
@@ -409,7 +409,8 @@ namespace Farland.Presentation
             if (replay != null)
             {
                 yield return null;
-                done(replay(path, json), null);
+                string response = replay(path, json);
+                done(response, response == null ? "Interrupted test request" : null);
                 yield break;
             }
 #endif

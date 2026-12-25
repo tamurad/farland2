@@ -130,7 +130,7 @@ public sealed partial class BattleScreen
         int num = 0;
         foreach (var group in sites.GroupBy(s => s.one_in))
         {
-            Note(journalPage, $"★7　{Tier(group.Key)}　　各 1 / {group.Key:N0}", "journalAccent");
+            Note(journalPage, $"★7　{Tier(group.Key)}　　各 {EntryRate(group.First())}", "journalAccent");
             foreach (var site in group)
             {
                 var button = ActionButton(
@@ -199,14 +199,40 @@ public sealed partial class BattleScreen
         }
     }
 
+    // The server normalizes capped draws per field. Do not multiply a
+    // displayed denominator here: the grassland has fewer eligible sites.
+    bool AdjustedEntries =>
+        atlas.settings?.battle_multiplier > 0 && atlas.settings.special_encounter_multiplier != 1;
+
+    string EntryRate(Site s)
+    {
+        if (!AdjustedEntries)
+            return $"1/{s.one_in:N0}";
+        string Percent(float value) => value is > 0 and < .000001f ? "0.000001%未満" : $"{value:0.######}%";
+        if (!s.grass)
+            return $"坑道 {Percent(s.mine_percent)}";
+        return s.grass_percent == s.mine_percent
+            ? $"共通 {Percent(s.grass_percent)}"
+            : $"草原 {Percent(s.grass_percent)}　坑道 {Percent(s.mine_percent)}";
+    }
+
     void HelpPage()
     {
         OpenPage("出現率と予兆", ShowJournal);
         var r = atlas.rules;
+        if (atlas.settings is { battle_multiplier: > 0, Adjusted: true } settings)
+            Note(
+                journalPage,
+                $"戦闘 ×{settings.battle_multiplier}　特殊エリア ×{settings.special_encounter_multiplier:0.###}　連鎖 ×{settings.chain_multiplier:0.###}",
+                "journalAccent",
+                "activeMultipliers"
+            );
         Note(journalPage, "入口の気配", "journalHeading");
         Note(
             journalPage,
-            "空の色は入口に着く期待度を表します。色の出る回数は地域とブーストで変わります。幻の遭遇は予兆なしで突然始まります。"
+            AdjustedEntries
+                ? "以下の空の期待度は通常倍率での目安です。変更後の入口確率は「場所と移動の抽選」で確認できます。"
+                : "空の色は入口に着く期待度を表します。色の出る回数は地域とブーストで変わります。幻の遭遇は予兆なしで突然始まります。"
         );
         foreach (var sky in atlas.skies)
             Note(
@@ -228,14 +254,15 @@ public sealed partial class BattleScreen
         Note(journalPage, "場所と移動の抽選", "journalHeading");
         Note(
             journalPage,
-            "基本の入口確率です。場所をタップすると、行き先と空・導き手の組み合わせごとの期待度を確認できます。"
+            "ブースト前の入口確率です。場所をタップすると、行き先と空・導き手の組み合わせごとの期待度を確認できます。"
         );
         foreach (var s in atlas.places.Where(x => x.stars < 7))
         {
             string rate =
                 s.one_in == 0
                     ? "道の途中"
-                    : $"{(s.grass ? "草原から" : "坑道から")}　1/{s.one_in:N0}";
+                    : AdjustedEntries ? EntryRate(s)
+                    : $"{(s.grass ? "草原・坑道" : "坑道から")}　{EntryRate(s)}";
             ActionButton(
                 journalPage,
                 "odds" + s.pos,
@@ -246,7 +273,7 @@ public sealed partial class BattleScreen
         }
         Note(journalPage, "★7　幻の遭遇", "journalHeading");
         foreach (var group in atlas.places.Where(x => x.stars == 7).GroupBy(x => x.one_in))
-            Note(journalPage, $"{Tier(group.Key)}　{group.Count()} 種　各 1/{group.Key:N0}");
+            Note(journalPage, $"{Tier(group.Key)}　{group.Count()} 種　各 {EntryRate(group.First())}");
         Note(journalPage, "変化とラッシュ", "journalHeading");
         Note(
             journalPage,
@@ -270,7 +297,7 @@ public sealed partial class BattleScreen
         if (site.one_in > 0)
             Note(
                 journalPage,
-                $"入口　1/{site.one_in:N0}　{(site.boostable ? "ブースト対象" : "倍率なし")}",
+                $"入口　{EntryRate(site)}　{(site.boostable ? "ブースト対象" : "ブースト対象外")}",
                 "journalAccent"
             );
         foreach (var r in atlas.routes.Where(r => r.source == site.id))
@@ -282,10 +309,10 @@ public sealed partial class BattleScreen
                 "upgrade" => "到達時",
                 _ => site.id == "tower" ? "最上階" : "勝利後",
             };
-            Note(
-                journalPage,
-                $"{type}　→　{SiteName(r.target)}　{r.numerator * 100f / r.denominator:0.###}%"
-            );
+            float rate = atlas.settings?.battle_multiplier > 0
+                ? r.percent
+                : r.numerator * 100f / r.denominator;
+            Note(journalPage, $"{type}　→　{SiteName(r.target)}　{rate:0.#####}%");
         }
         var options = atlas.odds.Where(o => o.source == site.id).GroupBy(x => (x.color, x.icon));
         if (options.Any())

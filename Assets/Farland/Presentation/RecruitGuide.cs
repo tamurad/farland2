@@ -201,8 +201,8 @@ namespace Farland.Presentation
             face.generateVisualContent += ctx => TownArt.Portrait(ctx, advisor, crop);
         }
 
-        // Same left-to-right order as the crests. Only the appointment uses the king.
-        static void King(VisualElement parent, Country country)
+        // The appointment and bestiary awards share the player's own monarch.
+        internal static void King(VisualElement parent, Country country)
         {
             var kings = Resources.Load<Texture2D>("Art/Kings");
             if (!kings || !country.IsNation())

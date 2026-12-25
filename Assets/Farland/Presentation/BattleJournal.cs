@@ -124,6 +124,7 @@ public sealed partial class BattleScreen
         atlas = null;
         collection = null;
         market = null;
+        bestiaryBack = null;
         if (inTown && town != null)
             town.RefreshJourney();
     }
@@ -165,10 +166,11 @@ public sealed partial class BattleScreen
         Notice("読み込んでいます…");
         string json = null;
 #if UNITY_EDITOR
-        if (Application.isBatchMode)
+        if (Application.isBatchMode && Cloud == null)
             json =
                 rpc == "atlas" ? ReplayAtlas
                 : rpc == "market" ? ReplayMarket
+                : rpc == "bestiary" ? ReplayRequest?.Invoke(rpc, "")
                 : ReplayCollection;
 #endif
         if (Cloud != null)
@@ -189,7 +191,7 @@ public sealed partial class BattleScreen
         Busy(true);
         string reply = null;
 #if UNITY_EDITOR
-        if (Application.isBatchMode)
+        if (Application.isBatchMode && Cloud == null)
             reply = ReplayRequest?.Invoke(rpc, fields);
 #endif
         if (Cloud != null)
@@ -200,7 +202,11 @@ public sealed partial class BattleScreen
             StopAuto();
             if (journal == null)
                 OpenPage("探索記録", CloseJournal);
-            Notice("手続きが完了しませんでした。残高、所持品、利用条件をご確認ください。");
+            Notice(
+                rpc == "claim_bestiary"
+                    ? "受け取りを確認できませんでした。図鑑を開き直してください。"
+                    : "手続きが完了しませんでした。残高、所持品、利用条件をご確認ください。"
+            );
             yield break;
         }
         if (rpc == "explore")
@@ -362,6 +368,14 @@ public sealed partial class BattleScreen
             Note(journalPage, "探索記録を取得するには、クラウドに接続してください。");
             return;
         }
+        var bestiary = ActionButton(
+            journalPage,
+            "openBestiary",
+            inventory.BestiaryReady ? "モンスター図鑑　　国王の報酬あり　›" : "モンスター図鑑　›",
+            () => ReadBestiary(ShowJournal),
+            "journalEntry"
+        );
+        bestiary.EnableInClassList("prizeReady", inventory.BestiaryReady);
         var summary = Box(journalPage, "journeySummary");
         Note(summary, $"星降る夜空まで　あと {s.Remaining:N0} 戦", "journalHeading", "skyPity");
         Note(

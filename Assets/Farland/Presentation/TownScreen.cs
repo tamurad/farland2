@@ -375,15 +375,6 @@ namespace Farland.Presentation
 
         void RefreshSummary()
         {
-            var s = bag.Journey;
-            journalButton.text =
-                s?.Awaiting == true ? "選択待ち"
-                : s?.offers?.Length > 0 ? "魔女の店"
-                : "探索録";
-            journalButton.EnableInClassList(
-                "pending",
-                s?.Awaiting == true || s?.offers?.Length > 0
-            );
             var stats = bag.Stats;
             void Set(string id, string value) => menu.Q<Label>(id).text = value;
             Set("level", $"Lv. {stats.Level}");
