@@ -706,6 +706,9 @@ public static partial class BattleCheck
         }
         if (Array.IndexOf(flags, "-checkEncounters") >= 0)
         {
+            // Screenshot runs also play the full titles for visits and phantom battles.
+            if (writeImages)
+                frameLimit = 6000;
             foreach (var step in CheckEncounters())
                 yield return step;
             yield break;

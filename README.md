@@ -20,13 +20,13 @@
 
 [<img src="docs/towns/Nemris.png" alt="ネムリス" width="172">](docs/towns/Nemris.png) [<img src="docs/towns/Lusena.png" alt="ルセナ" width="172">](docs/towns/Lusena.png) [<img src="docs/towns/Solvane.png" alt="ソルヴァン" width="172">](docs/towns/Solvane.png) [<img src="docs/towns/Safra.png" alt="サフラ" width="172">](docs/towns/Safra.png)
 
-[草原での8戦、宿泊、再出撃の3戦（音声付き、約1分39秒）](docs/field.mp4) ・ [出撃先の選択](docs/departure.png) ・ [スライム戦](docs/field/Slime.png) ・ [草原の魔物12種と報酬](docs/grassland.md)
+[草原での8戦、宿泊、再出撃の3戦（音声付き、約1分42秒）](docs/field.mp4) ・ [出撃先の選択](docs/departure.png) ・ [スライム戦](docs/field/Slime.png) ・ [草原の魔物12種と報酬](docs/grassland.md)
 
 [蒼晶の坑道での10戦と宿泊（約1分37秒）](docs/mine.mp4) ・ [装備別の攻略目安と坑道の敵](docs/mine.md) ・ [酒場の討伐依頼](docs/hunts/offer.png) ・ [討伐報酬](docs/hunts/win.png)
 
 [ジョブLvアップ・習得・再出撃の動画](docs/jobs.mp4) ・ [ジョブPTと全18アビリティ](docs/jobs.md) ・ [ミミックと星冠の霊鹿の動画](docs/rare.mp4) ・ [槌と杖の戦闘動画](docs/weapons.mp4)
 
-[石橋の戦闘動画（音声付き、約21秒）](docs/battle.mp4) ・ [待機](docs/idle.png) ・ [攻撃](docs/hit.png) ・ [強打のカットイン](docs/cutin.png)
+[特殊遭遇5か所の動画（音声付き、約55秒）](docs/exploration/encounters.mp4) ・ [修行者の塔の分かれ道](docs/exploration/fork.png) ・ [大量のGold](docs/exploration/treasure.png) ・ [ジュエル](docs/exploration/jewels.png)
 
 ## 遊び方
 
@@ -41,7 +41,7 @@ Unity 6000.4.9f1 でプロジェクトを開き、[Battle.unity](Assets/Farland/
 - **左上の街名・本の印・紹介文** のどこをタップしても、街の詳細が開きます。街の絵と規模、背景・特徴・住民・名物・特産品を確認できます。下までスクロールすると限定装備の例があり、武具店を見てから読んでいた位置に戻れます。
 - **右上の「ワールドマップ」** で街をタップし、金色の街道で隣接する街に無料で移動します。遠い街を選ぶと経由地が表示されます。各街で住民、背景とBGMが切り替わります。
 - 宿代と装備代金は、街を治める国の国庫に全額入ります。街の詳細と[地図の国庫欄](docs/world/treasuries.png)で確認できます。野宿や売却では国庫は変わりません。
-- 広場の下部に名前、レベル、職業、HP・MP・EXPが表示されます。**左下のキャラ画像をタップ**すると、所属国、本人の属性、能力値、装備、石橋の「紅の追手」に対する戦闘予測を確認できます。[アイコン変更](docs/world/icons.png)で顔と戦闘中の姿をまとめて選び直せます。「持ち物・装備」で付け替えた後は「ステータスに戻る」で変更後の数値を確認できます。
+- 広場の下部に名前、レベル、職業、HP・MP・EXPが表示されます。**左下のキャラ画像をタップ**すると、所属国、本人の属性、能力値、装備、草原の「若葉竜」に対する戦闘予測を確認できます。[アイコン変更](docs/world/icons.png)で顔と戦闘中の姿をまとめて選び直せます。「持ち物・装備」で付け替えた後は「ステータスに戻る」で変更後の数値を確認できます。
 - 左の店先か「武具店」をタップしたら、[一覧](docs/starter-shop.png)から商品を選びます。「購入する」で持ち物に追加します。装備は自分で変更するまでそのままです。「持ち物で見る」か広場の「持ち物」から品を選び、「装備する」で切り替えます。最初は50 Gとショートソードを持っています。
 - **持ち物 → 品を選択 → 売却 → 売却する** で、購入時に支払った額の半分が戻ります。1G未満は切り捨てます。装備中の品を売るときは変更後の装備と所持金が表示されます。最後の武器1本は残ります。[売却画面](docs/sale-confirm.png) ・ [購入から売却までの動画](docs/sales.mp4)
 - 花売り、鍛冶屋、腰掛けた旅人は、その場で呼吸やまばたきをし、ときどき手を振ったり遠くを眺めたりします。住民か頭上の吹き出しを直接タップして会話します。縦長の画面では広場の空いた場所を左右にドラッグして両側の通りを見られます。
@@ -49,10 +49,12 @@ Unity 6000.4.9f1 でプロジェクトを開き、[Battle.unity](Assets/Farland/
 - **酒場の討伐依頼** で「坑口を塞ぐ黒角獣」を受注し、討伐すると[蒼晶の坑道](docs/mine.md)が全街で解放されます。依頼報酬は3,000 Gのみで、戦闘分の45 EXPとジョブPT +1も入ります。所持金が20,000 Gに達すると[武器の買い替え](docs/hunts/weapon-advice.png)や防具の新調を案内し、戦力に応じて[宿泊](docs/tutorial/hunt-rest.png)や草原での育成を勧めます。先に挑むこともできます。
 - **蒼晶の坑道** は通常戦で435〜890 G、30〜45 EXP、特殊な魔物も含めて1勝ごとに **ジョブPT +2** です。初期装備では坑道はLv.20、黒角獣はLv.25が目安です。白花の剣と歩兵の胸甲を装備し、強打を使うならどちらもLv.10が目安です。
 - 通常の敵抽選では、草原と坑道の各10種がそれぞれ9.4%、[ミミック](docs/field/mimic-intro.png)が4%、[星冠の霊鹿](docs/field/stag-intro.png)が2%です。ミミックは25,000〜50,000G・100EXP、霊鹿は各地の通常敵の平均Goldの5倍（草原140G、坑道3,368G）・1,000EXPです。
-- **街の「探索録」** から[特殊な場所23か所と幻の遭遇20種](docs/encounters.md)の記録、出現率と予兆、レア装備の強化・奉納・交換、フリマ、オート設定を開けます。特殊な場所は草原・坑道での連戦中に現れます。石橋と酒場の討伐は対象外です。
-- 戦闘上部にはプレイヤーと敵のHP・MP、剣の横に攻撃、盾の横に防御を表示します。[縦画面](docs/exploration/forest.png)・[横画面](docs/exploration/wide.png)・[探索録](docs/exploration/journal.png)・[星図](docs/exploration/atlas.png)
+- **街の「探索録」** から[特殊な場所23か所と幻の遭遇20種](docs/encounters.md)の記録、出現率と予兆、レア装備の強化・奉納・交換、フリマ、オート設定を開けます。特殊な場所は草原・坑道での連戦中に現れます。酒場の討伐は対象外です。
+- 特殊な場所に到着すると、[場所の全景とレア度、報酬の目安](docs/exploration/forest.png)を表示してから[現地での戦闘](docs/exploration/forest-fight.png)に移ります。[修行者の塔](docs/exploration/tower-arrival.png)では[塔内の修練場](docs/exploration/tower.png)で戦います。勝った後は[左右の矢印](docs/exploration/fork.png)をタップすると[上り階段](docs/exploration/stairs.png)か[行き止まり](docs/exploration/dead-end.png)が分かります。
+- 戦闘上部にはプレイヤーと敵のHP・MP、剣の横に攻撃、盾の横に防御を表示します。[縦画面](docs/exploration/forest-fight.png)・[横画面](docs/exploration/wide.png)・[探索録](docs/exploration/journal.png)・[星図](docs/exploration/atlas.png)
 - 草原や坑道で勝つと左の「戦闘を続ける」で次の相手を抽選します。[オート](#オート戦闘)がオンなら3秒後に自動で進みます。同じ魔物が続けて出ることもあります。残りHP・MPは連戦と帰還のどちらでも引き継ぎます。レベルアップすると最大値が上がります。右の「街に戻る」で出撃元の街に戻り、連戦の合計を確認できます。途中で負けたり逃げたりしても、それまでの勝利報酬は残ります。
-- 「街道の石橋」では紅の追手と1戦し、勝利すると100Gと25EXPを受け取ります。街のBGMは出撃先を選ぶまで流れ、草原や坑道では各地の曲に切り替わります。帰還すると街のBGMに戻ります。
+- **[スタミナ不足](docs/stamina/exhausted.png)** のときは「戦闘を続ける」を押せません。ボタンに次の回復までの時間を表示し、オートを解除します。スタミナが1回復すると[手動で連戦できます](docs/stamina/restored.png)。回復を待たずに「街に戻る」こともできます。[横画面の表示](docs/stamina/wide.png)
+- 街のBGMは出撃先を選ぶまで流れ、草原や坑道では各地の曲に切り替わります。帰還すると街のBGMに戻ります。
 
 ## 宿屋
 
@@ -75,9 +77,9 @@ Unity 6000.4.9f1 でプロジェクトを開き、[Battle.unity](Assets/Farland/
 - 敵は3ターンごとに10MPを使って強攻撃を繰り出します。MPが足りないときは通常の攻撃に切り替えます。強打と敵の強攻撃が命中して相手が生き残ると、一定の確率で与ダメージを3ターン20%下げます。神秘が高いほど相手に弱体を付与しやすく、自分は受けにくくなります。
 - スキルゲージ右の「× 1」「× 2」で1倍速と2倍速を切り替えます。戦闘の演出はスキップできません。ターンの演出中はボタンが表示されず、最後まで再生してから次の行動を選べます。
 
-[石橋の動画](docs/battle.mp4)では習得済みの強打を使い、最後の一撃は残りHP 22の敵に[24ダメージ](docs/finishing-hit.png)を与え、HPが0になります。[撃破音](Assets/Farland/Presentation/Resources/Victory.wav)とともにコインが跳ね、敵の頭上に[獲得した100Gと25EXP](docs/coins.png)が表示されます。
+敵を倒した一撃は、残りHPを超えた分も含めて[実際のダメージ](docs/finishing-hit.png)を表示します。[撃破音](Assets/Farland/Presentation/Resources/Victory.wav)とともにコインが跳ね、敵の頭上に[獲得したGold・EXP・ジョブPT](docs/coins.png)が表示されます。大きな報酬には[宝箱とジュエルの演出](docs/exploration/prize.png)が加わります。戦闘前の[テロップ](docs/encounters.md#戦闘前のテロップ)には報酬の目安だけが出ます。
 
-[草原の動画](docs/field.mp4)では最初の撃破が約8秒、レベルアップが約58秒です。[ファンファーレ](Assets/Farland/Presentation/Resources/LevelUp.wav)に合わせて主人公の上に[レベルと上昇した能力値](docs/field/promotion.png)が表示されます。
+[草原の動画](docs/field.mp4)では最初の撃破が約9秒、レベルアップが約62秒です。[前作のレベルアップ音](Assets/Farland/Presentation/Resources/lvup.mp3)に合わせて主人公の上に[レベルと上昇した能力値](docs/field/promotion.png)が表示されます。
 
 ### オート戦闘
 
@@ -89,7 +91,7 @@ Unity 6000.4.9f1 でプロジェクトを開き、[Battle.unity](Assets/Farland/
 - 待ち時間中に「戦闘を続ける」を押すと、すぐに次の戦闘へ進みます。「街に戻る」を押すと自動進行を止めて帰還します。オートの設定は街に戻っても残り、次の出撃では最初から「オート中」で戦います。残りHP・MPは手動での連戦と同じように引き継ぎます。
 - **「オート中」をもう一度押すと[解除](docs/auto/stopped.png)** します。進行中のターンは最後まで再生します。「攻撃」「逃げる」やスキルを手動で選んでも解除します。
 - **戦闘後にチュートリアルが表示されるとオートを解除します。** 初めて二連強打に派生したときは、戦闘の途中でも案内を読めるように解除します。確認やスキップの後も手動のままです。自動で続けたいときは「オート」を押してください。[派生から解除までの動画](docs/jobs/double-blow.mp4)
-- 敗北・逃走時と、石橋・討伐依頼の決着時にも自動進行は止まります。案内がなければ設定は残ります。アプリを離れた間やチュートリアルのスキップ選択中は待ち時間も止まります。アプリを再起動するかホーム画面に戻ると、オートは解除されます。
+- 敗北・逃走時と、討伐依頼の決着時にも自動進行は止まります。案内がなければ設定は残ります。アプリを離れた間やチュートリアルのスキップ選択中は待ち時間も止まります。アプリを再起動するかホーム画面に戻ると、オートは解除されます。
 
 [オートで草原を3戦する動画](docs/auto.mp4) ・ [横向きの表示](docs/auto/wide.png) ・ [手動の初期状態](docs/auto/off.png) ・ [倍速でのカウントダウン](docs/auto/double.png)
 
@@ -124,7 +126,7 @@ Unity 6000.4.9f1 でプロジェクトを開き、[Battle.unity](Assets/Farland/
 
 ## ジョブとアビリティ
 
-現在の職業で1勝するごとに **蒼晶の坑道ではジョブPT +2、草原・石橋・討伐依頼では+1** です。職業ごとの累計が **100、500、3,000、15,000 PT** に達すると、順にジョブLv.2〜5に上がります。見習い戦士以外は[職業名も進化](docs/jobs.md#職業名の進化)します。街の **キャラ画像 → アビリティ** で習得する能力を選び、必要なPTを使います。見習い戦士の技は2つです。**強打（10 PT）** は最大MPの25%で使う物理スキル（戦闘開始時から使え、使用後は3ターンで再使用）、**パリィ（100 PT）** は命中した敵の攻撃を5%で防ぐ自動効果です。PTを消費してもジョブLvと累計獲得PTは維持されます。
+現在の職業で1勝するごとに **蒼晶の坑道ではジョブPT +2、草原・討伐依頼では+1** です。職業ごとの累計が **100、500、3,000、15,000 PT** に達すると、順にジョブLv.2〜5に上がります。見習い戦士以外は[職業名も進化](docs/jobs.md#職業名の進化)します。街の **キャラ画像 → アビリティ** で習得する能力を選び、必要なPTを使います。見習い戦士の技は2つです。**強打（10 PT）** は最大MPの25%で使う物理スキル（戦闘開始時から使え、使用後は3ターンで再使用）、**パリィ（100 PT）** は命中した敵の攻撃を5%で防ぐ自動効果です。PTを消費してもジョブLvと累計獲得PTは維持されます。
 
 [<img src="docs/jobs/promotion.png" alt="100勝してジョブLv.2" width="210">](docs/jobs/promotion.png)
 [<img src="docs/jobs/all.png" alt="累計110 PTで強打とパリィを習得し、残り0 PT" width="210">](docs/jobs/all.png)
@@ -165,7 +167,7 @@ Unity 6000.4.9f1 でプロジェクトを開き、[Battle.unity](Assets/Farland/
 
 ## 街を追加する
 
-Unity の **Farland → ハーレナから新しい街を作成** で [Haarlen.asset](Assets/Farland/Presentation/Resources/Towns/Haarlen.asset) を複製します。街ごとに背景、BGM、施設、品揃え、住民、会話、仕草、出撃先のフィールド、酒場の依頼、石橋の敵の能力と報酬を設定できます。シーンの `Battle` を選ぶと、再生中に `Battle Screen → Preview Town Time` で4つの時間帯を確認できます。`Battle Screen → Starting Town` で新規プレイヤーの最初の街を指定します。街を複製すると、住民と店主の画像、会話、街の説明が空になります。新しい街の住民を登録し、Inspector で「ワールドマップと販売台帳に登録」を選びます。支配国・位置・街の絵柄を設定し、既存の街へつながる街道を登録します。
+Unity の **Farland → ハーレナから新しい街を作成** で [Haarlen.asset](Assets/Farland/Presentation/Resources/Towns/Haarlen.asset) を複製します。街ごとに背景、BGM、施設、品揃え、住民、会話、仕草、出撃先のフィールド、酒場の依頼を設定できます。シーンの `Battle` を選ぶと、再生中に `Battle Screen → Preview Town Time` で4つの時間帯を確認できます。`Battle Screen → Starting Town` で新規プレイヤーの最初の街を指定します。街を複製すると、住民と店主の画像、会話、街の説明が空になります。新しい街の住民を登録し、Inspector で「ワールドマップと販売台帳に登録」を選びます。支配国・位置・街の絵柄を設定し、既存の街へつながる街道を登録します。
 
 [街の作成と接続の手順](docs/towns.md) ・ [ハーレナの素材](docs/town-art.md) ・ [4街と住民8人の画像・生成記録](docs/markets-art.md) ・ [ルセナ・ソルヴァン・サフラの画像と生成記録](docs/routes-art.md)
 
@@ -195,16 +197,17 @@ Unity の **Farland → ハーレナから新しい街を作成** で [Haarlen.a
 | [FieldLayout.cs](Assets/Farland/Presentation/FieldLayout.cs) | 出撃先ごとの背景・BGM、通常敵の照合、レベル目安、装備例、必要な依頼とジョブPT |
 | [BattleCloud.cs](Assets/Farland/Presentation/BattleCloud.cs) ・ [BattleExploration.cs](Assets/Farland/Presentation/BattleExploration.cs) | サーバーが決定した敵・予兆・報酬の表示、出撃と精算、分岐の選択 |
 | [BattleJournal.cs](Assets/Farland/Presentation/BattleJournal.cs) ・ [BattleAtlas.cs](Assets/Farland/Presentation/BattleAtlas.cs) ・ [BattleRelics.cs](Assets/Farland/Presentation/BattleRelics.cs) | 探索録、星図、幻の回想、レア装備、フリマ |
-| [Opponent.cs](Assets/Farland/Core/Opponent.cs) | 草原と坑道の通常20種、特殊2種、黒角獣と紅の追手の能力、技名、報酬 |
+| [Opponent.cs](Assets/Farland/Core/Opponent.cs) | 草原と坑道の通常20種、特殊2種、黒角獣の能力、技名、報酬 |
 | [FieldStage.cs](Assets/Farland/Presentation/FieldStage.cs) と [MonsterArt.cs](Assets/Farland/Presentation/Combat/MonsterArt.cs) | 草原と坑道の描画、魔物の姿勢・移動・攻撃演出 |
 | [BattleRolls.cs](Assets/Farland/Core/BattleRolls.cs) | 前作の乱数、物理・魔法のダメージ、命中と会心の判定 |
 | [Duel.cs](Assets/Farland/Core/Duel.cs) | オート時の行動選択と各ターンの処理、実ダメージと残りHPの記録、MP・弱体・勝敗の管理 |
 | [JobProgress.cs](Assets/Farland/Core/JobProgress.cs) ・ [TownAbilities.cs](Assets/Farland/Presentation/TownAbilities.cs) | ジョブ成長とアビリティの効果、習得画面 |
 | [Arena.Arrival.cs](Assets/Farland/Presentation/Arena.Arrival.cs) | ミミックと星冠の霊鹿の登場演出 |
 | [BattleScreen.cs](Assets/Farland/Presentation/BattleScreen.cs) | コマンド、HP・MP・EXP、ジョブLv・ジョブPT、レベルアップ表示、ターン進行、効果音 |
-| [BattleAuto.cs](Assets/Farland/Presentation/BattleAuto.cs) | オート切り替え、勝利後3秒の連戦、手動操作・一時停止・帰還時の制御 |
+| [BattleAuto.cs](Assets/Farland/Presentation/BattleAuto.cs) | オート切り替え、勝利後3秒の連戦、スタミナ不足と回復の表示、手動操作・一時停止・帰還時の制御 |
 | [BattleStage.cs](Assets/Farland/Presentation/Combat/BattleStage.cs) | 透視投影カメラ、移動、ポーズ、光の制御 |
-| [Bridge.cs](Assets/Farland/Presentation/Combat/Bridge.cs) | 立体の橋面・欄干・支柱を1つのメッシュに生成 |
+| [EncounterScenery.cs](Assets/Farland/Presentation/EncounterScenery.cs) | 場所ごとの登場画面と戦闘用の背景、足元の位置 |
+| [EncounterIntro.cs](Assets/Farland/Presentation/EncounterIntro.cs) | 地名、星、報酬、分岐候補と再訪時のスキップ |
 | [Knight.cs](Assets/Farland/Presentation/Combat/Knight.cs) | 2D原画の各コマの切り出し、足位置の調整、左右の反転 |
 | [Arena.cs](Assets/Farland/Presentation/Arena.cs) | ワールド座標と同期した攻撃演出、顔絵、カットイン |
 | [Arena.Charge.cs](Assets/Farland/Presentation/Arena.Charge.cs) と [Charge.shader](Assets/Farland/Presentation/Resources/Charge.shader) | 強打の発動表示、キャラと武器の発光、足元の魔法陣 |
@@ -220,6 +223,8 @@ Unity の **Farland → ハーレナから新しい街を作成** で [Haarlen.a
 戦闘ロジックの変更時は `-checkRules -exportSample` で全119品・全職業・草原12種を含む代表例を出力できます。使い捨ての空のテストDBで `psql -X -v sample=1 -v training=1 -f Tests/PlayerData/verify.sql` を実行すると、UnityとDBの計44,220例を照合します。通常プレイ用のDBにはテストを流さないでください。全組み合わせの検証は引き続き `-exportDuels` と `-v duels=1 -v fields=1` で行えます。
 
 探索画面は `-checkEncounters` で確認できます。テスト用の空のPostgreSQLで `psql -X -v fixtures=1 -f Tests/PlayerData/verify.sql` を実行すると、架空のプレイヤーで取得した応答を `Logs/encounters.json` に出力します。Unityに `-checkEncounters -withEncounterFixtures` を指定すると、43か所の応答と2,842件の戦闘計算を照合し、夜空への出撃、6回の攻撃、精算、宝箱の開封、帰還を再生します。実プレイヤーのデータや認証トークンは使用しません。
+
+戦闘前のテロップ、戦闘用の背景、出現から戦闘開始までの時間は `-checkEncounterArt -withEncounterFixtures -screenshots` で43か所すべてを検査します。`-captureEncounters -withEncounterFixtures` では森、塔、夜空、魔境、前作の勇者の順に録画します。`-checkStamina` では最後の1戦、連戦の停止と回復、帰還までを検査します。
 
 通常はPNG保存を省きます。画面とボタンの操作、描画の検査は実行します。画像を確認するときは `-screenshots`、録画時は従来の `-capture…` を1つ指定してください。バランスの簡易試算は `python3 Tests/Balance/encounters.py --quick` で各30万戦、通常版は各600万戦です。
 
@@ -249,7 +254,7 @@ mkdir -p Logs
 | `-checkHunts` | `-capturePreparation` | 400条件での討伐準備、武器と防具の購入・装備、回復と再戦、複数依頼、報酬の重複防止。録画は初期武器から討伐まで | `preparation-replay/` |
 | `-checkMine` | `-captureMine` | レベル別の勝率、通常10種の戦闘、特殊2種、ジョブPT +2、装備・宿泊・帰還、SQL照合用の出力 | `mine-replay/` |
 | `-checkResume` | — | 旧セーブの読み込み、広場の描画と操作、ホームへの往復 | — |
-| `-checkPlayers` | `-capturePlayers` | 9人それぞれの初戦、5武器で地上と空中の敵に攻撃、変更の保存と石橋での再開確認 | `players-replay/` |
+| `-checkPlayers` | `-capturePlayers` | 9人それぞれの初戦、5武器で地上と空中の敵に攻撃、変更の保存と草原での再開確認 | `players-replay/` |
 | `-checkWorld` | `-captureWorld` | 登録、9種の顔、属性の補正、三国の国庫、8街の経路、再開と引き継ぎ | `world-replay/` |
 | `-checkJobs` | `-captureJobs` | 1勝目、10 PTと100 PTの判定、100勝目、110勝目、習得と再出撃、習得状態別のSQL照合用データ | `jobs-replay/` |
 | `-checkCareer` | `-captureCareer` | 坑道から転職へ、Lv.50と累計100 PT、割合抽選と再転職 | `career-replay/` |
@@ -258,7 +263,7 @@ mkdir -p Logs
 | `-checkRare` | `-captureRare` | 特殊2種の演出と報酬、即時逃走 | `rare-replay/` |
 | `-checkWeapons` | `-captureWeapons` | 槌と杖の購入・装備・通常攻撃・強打 | `weapons-replay/` |
 
-録画には用途に応じてオプションを1つ追加します。時間帯の変化は `-captureTime`、街の巡回は `-captureMarkets`、ハーレナは `-captureTown`、草原は `-captureField`、石橋は `-captureReplay` を追加します。それぞれ Logs/daylight-replay/、Logs/markets-replay/、Logs/town-replay/、Logs/field-replay/、Logs/replay/ に30 fpsの連番 JPEG とステレオの battle.wav を出力します。ログの Recorded 行で今回のフレーム数を確認してください。街の録画中はフォーカスと画面サイズの検査を省くため、通常の検証は録画オプションを外して行います。
+録画には用途に応じてオプションを1つ追加します。時間帯の変化は `-captureTime`、街の巡回は `-captureMarkets`、ハーレナは `-captureTown`、草原は `-captureField`、固定相手との検証戦は `-captureReplay` を追加します。それぞれ Logs/daylight-replay/、Logs/markets-replay/、Logs/town-replay/、Logs/field-replay/、Logs/replay/ に30 fpsの連番 JPEG とステレオの battle.wav を出力します。ログの Recorded 行で今回のフレーム数を確認してください。街の録画中はフォーカスと画面サイズの検査を省くため、通常の検証は録画オプションを外して行います。
 
 ## キャラと装備を変更する
 

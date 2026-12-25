@@ -34,7 +34,7 @@
 | 槍 | [<img src="players/Spear-Slime.png" alt="槍でスライムに攻撃" width="203">](players/Spear-Slime.png) | [<img src="players/Spear-Bat.png" alt="槍でコウモリに攻撃" width="203">](players/Spear-Bat.png) |
 | 杖 | [<img src="players/Staff-Slime.png" alt="杖でスライムに攻撃" width="203">](players/Staff-Slime.png) | [<img src="players/Staff-Bat.png" alt="杖でコウモリに攻撃" width="203">](players/Staff-Bat.png) |
 
-[白ひげの騎士がスライムの反撃を受けたところ](players/counter.png) ・ [街で姿を変更してから再開し、杖を持って石橋に出た例](players/resume.png) ・ [黒角獣の討伐](hunts/fight.png) ・ [坑道での戦闘](hunts/first.png)
+[白ひげの騎士がスライムの反撃を受けたところ](players/counter.png) ・ [街で姿を変更してから再開し、杖を持って草原に出た例](players/resume.png) ・ [黒角獣の討伐](hunts/fight.png) ・ [坑道での戦闘](hunts/first.png)
 
 ## キャラを追加するとき
 
@@ -54,4 +54,4 @@
 
 1. 既存の番号と配置を保ち、4人分の顔を並べた画像を `Sheets` の末尾に追加します。人数を増やすときは[選択画面](../Assets/Farland/Presentation/Resources/PortraitPicker.uss)の行数やスクロール、[検証用のDB](../supabase/migrations/20261225000000_initial_schema.sql)のID範囲も更新してください。
 2. `Resources/Heroes/Face{ID}.asset` に[13ポーズの定義](../README.md#新しいキャラを追加する)を置き、顔画像と切り出し範囲を登録します。新しい8人は武器を含めずに描き、9つの動作を個別の画像に、待機4コマを2人ずつ [1・2](../Assets/Farland/Presentation/Resources/Art/Heroes/Ready12.png)、[3・4](../Assets/Farland/Presentation/Resources/Art/Heroes/Ready34.png)、[5・6](../Assets/Farland/Presentation/Resources/Art/Heroes/Ready56.png)、[7・8](../Assets/Farland/Presentation/Resources/Art/Heroes/Ready78.png) の上下段に収録しています。 [CharacterDefinition](../Assets/Farland/Presentation/Combat/CharacterDefinition.cs) の `proportions` は体幅と脚の長さ、各ポーズの `landmarks` は腰と首の位置です。補正が不要なら倍率は両方1を使います。
-3. [Unityの再生テスト](../README.md#再生テスト)の `-checkPlayers` で、新規登録からの初戦と敵の反撃、街での変更、9人×5武器×地上・空中の90通りの攻撃、再開後の石橋への出撃を確認します。[PlayerCheck.cs](../Assets/Farland/Editor/PlayerCheck.cs) は戦闘中の全身に描画された画像、待機絵の段、攻撃と被弾のポーズ、武器種を調べます。`-capturePlayers` は検証用セーブの所持金と経験値を増やし、購入した5武器を順に装備して1人1戦ずつ撮影します。通常のセーブには書き込みません。
+3. [Unityの再生テスト](../README.md#再生テスト)の `-checkPlayers` で、新規登録からの初戦と敵の反撃、街での変更、9人×5武器×地上・空中の90通りの攻撃、再開後の草原への出撃を確認します。[PlayerCheck.cs](../Assets/Farland/Editor/PlayerCheck.cs) は戦闘中の全身に描画された画像、待機絵の段、攻撃と被弾のポーズ、武器種を調べます。`-capturePlayers` は検証用セーブの所持金と経験値を増やし、購入した5武器を順に装備して1人1戦ずつ撮影します。通常のセーブには書き込みません。

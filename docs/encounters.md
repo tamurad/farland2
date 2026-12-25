@@ -4,6 +4,31 @@
 
 [<img src="exploration/journal.png" alt="探索録" width="170">](exploration/journal.png) [<img src="exploration/atlas.png" alt="星図と通った道" width="170">](exploration/atlas.png) [<img src="exploration/sky.png" alt="星降る夜空の戦闘" width="170">](exploration/sky.png) [<img src="exploration/chest.png" alt="夜空の宝箱" width="170">](exploration/chest.png)
 
+## 戦闘前のテロップ
+
+[神秘の森、修行者の塔、星降る夜空、深紅の魔境、前作の勇者の動画（音声付き、約55秒）](exploration/encounters.mp4)
+
+[<img src="exploration/forest.png" alt="神秘の森の予告" width="170">](exploration/forest.png) [<img src="exploration/tower-arrival.png" alt="塔の外観と報酬の予告" width="170">](exploration/tower-arrival.png) [<img src="exploration/flash.png" alt="星降る夜空の閃光" width="170">](exploration/flash.png) [<img src="exploration/phantom-intro.png" alt="幻の遭遇" width="170">](exploration/phantom-intro.png)
+
+[前作の遭遇音](../Assets/Farland/Presentation/Resources/encount.mp3)と閃光に続いて、場所の全景、希少度、報酬の目安、先に進める道の候補を示す。獲得額・EXP・ジョブPTは勝利後に表示する。初めての場所では最後まで表示し、2回目からはタップで省略できる。
+
+| 希少度 | テロップの長さ |
+| --- | ---: |
+| ★2〜4 | 3.95秒 |
+| ★5 | 4.25秒 |
+| ★6 | 4.55秒 |
+| ★7 | 4.85秒 |
+
+表示時間は倍速戦闘でも同じ。深紅の魔境と月下の砂漠都市ではテロップの前に「空気が変わった…」を1.45秒間表示する。ミミックと星冠の霊鹿の[戦闘画面内の登場演出](grassland.md#特殊エンカウント)は別に進行する。
+
+### 修行者の塔と勝利報酬
+
+[<img src="exploration/tower.png" alt="塔内の修練場" width="170">](exploration/tower.png) [<img src="exploration/fork.png" alt="左右の矢印" width="170">](exploration/fork.png) [<img src="exploration/stairs.png" alt="次の階へ続く階段" width="170">](exploration/stairs.png) [<img src="exploration/dead-end.png" alt="行き止まり" width="170">](exploration/dead-end.png)
+
+塔では[室内の床の上で戦う](exploration/tower-strike.png)。分かれ道では進む方向の矢印をタップする。サーバーからヒントが届いたとき（1/3）は最初から階段の方向が分かる。ヒントがないときは選んだ後に階段と行き止まりが現れる。次の出撃先はサーバーが確定する。
+
+勝利時は敵の上に獲得額・EXP・ジョブPTを実数で表示する。10万G以上、通常のミミック、黄金ラッシュの「大量」「超大量」では[宝箱から金貨が飛び出す](exploration/treasure.png)。ジュエルを得ると[赤い宝石が弾け](exploration/jewels.png)、[両方を獲得した場合](exploration/prize.png)は同時に表示する。レベルアップ時には[前作のレベルアップ音](../Assets/Farland/Presentation/Resources/lvup.mp3)が鳴る。
+
 以降の頻度と日数は [Tests/Balance/encounters.py](../Tests/Balance/encounters.py) を使った設計上の試算。坑道だけを周回し、全戦勝利する前提なので、日数は最短側に出る。プレイヤーの実績は `game.reward` で確認する。
 
 ## 目標
@@ -392,7 +417,7 @@
 | 幻 | 迷子の幼竜 | 戦わずに親の元へ送る |
 | 幻 | 空飛ぶ鯨 | 雲の間を鯨が横切り、背に乗って場所を移る |
 | 幻 | 真夜中の行商 | 顔のない商人が、この場でしか手に入らない見た目の品を1つ選ばせる |
-| 幻 | 前作の勇者 | 前作の主人公と、前作の戦闘画面で一騎打ち |
+| 幻 | 前作の勇者 | 雲海を貫く聖剣と赤い日食を背に、かつての勇者と一騎打ち |
 | 幻 | 敵たちの宴 | いつもの敵が焚き火を囲んで踊っている。混ざることもできる |
 | 幻 | 星拾いの少女 | 流れ星を一緒に集める。戦闘はない |
 | 幻 | 巨人の足跡 | 地面だと思っていたものが起き上がる |
@@ -707,9 +732,9 @@ R を使い切るまでの日数(累計、フリマを30日に2個の上限ま�
 - レア装備は夜空の勝利精算時に付与。`game.relic_type` はR45種、SR43種、UR39種。`game.relic` は個体単位で強化段階、装備枠、保護、取引済みを保持。基準値は同系統の市販上位品に対し、未強化Rの威力を100%、SRを110%、URを120%とした。強化は基準値から各段階3%ずつ威力増・重さ減。素材数と費用は `game.rarity`、`game.enhancement` を参照。
 - フリマでは認証済みのメールとログインセッションのIPを照合。出品中の品は預かり、売買成立後に出品者が手数料を引いた代金を受け取る。月別の供給・消費は `game.monthly_relics`、出品・売れ残りは `game.monthly_market` で確認できる。
 - 広告は `RewardAds.Play` を配信SDKに結び、信頼できるサーバー側の検証処理で `game.ad_event` に記録する構成。配信サービス未接続時は新規視聴の導線を出さない。テストでは認証済み記録の有無、重複、日次上限を確認する。
-- 背景と専用の敵は既存の草原・坑道・人物・モンスター素材と描画効果を組み合わせている。[もう一人の自分](exploration/mirror.png) は選択した顔を反映する。[空飛ぶ鯨](exploration/whale.png) など戦闘のない場面では敵の能力値や攻撃コマンドを表示しない。専用の新曲・効果音は未制作。画面例は検証用の固定データで再生したもの。
+- [各場所の全景と戦闘用の背景](encounter-art.md)を使い分ける。戦闘の例は[森](exploration/forest-fight.png)、[湖](exploration/lake-fight.png)、[闘技場](exploration/arena-fight.png)、[魔境](exploration/abyss-fight.png)、[前作の勇者](exploration/veteran.png)。[もう一人の自分](exploration/mirror.png) は選択した顔を反映する。[空飛ぶ鯨](exploration/whale.png) など戦闘のない場面では敵の能力値や攻撃コマンドを表示しない。遭遇時とレベルアップ時の効果音は前作の音源を使用する。画面例は検証用の固定データで再生したもの。
 
-[テスト手順](../README.md#再生テスト)の `-checkEncounters` と [DBの検証](../Tests/PlayerData/encounters.sql) で確認できる。
+[テスト手順](../README.md#再生テスト)の `-checkEncounters` と [DBの検証](../Tests/PlayerData/encounters.sql) で確認できる。`-checkEncounterArt -withEncounterFixtures -screenshots` では全43か所でテロップの時間と背景が一致することを確認する。
 
 ### 運用時の確認
 

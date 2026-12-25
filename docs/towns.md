@@ -91,13 +91,13 @@
 
 [Haarlen.asset](../Assets/Farland/Presentation/Resources/Towns/Haarlen.asset) が最初の街の設定です。街ごとに [TownLayout](../Assets/Farland/Presentation/TownLayout.cs) を1つ作り、画面、出撃処理、所持金、残りHP・MP、購入品、装備は全街で共有します。
 
-どの街でも広場左下のキャラ画像から[ステータス](status.png)を開けます。所属国・属性の確認や[アイコンの変更](world/icons.png)もここで行えます。選び直すと[戦闘時の姿](players.md)も変わります。「石橋の戦闘予測」には、その街から出撃した際の紅の追手の属性、速さ、神秘が反映されます。草原と坑道の魔物の能力は種類ごとに決まります。
+どの街でも広場左下のキャラ画像から[ステータス](status.png)を開けます。所属国・属性の確認や[アイコンの変更](world/icons.png)もここで行えます。選び直すと[戦闘時の姿](players.md)も変わります。戦闘予測と装備比較の相手は、草原の若葉竜で統一しています。草原と坑道の魔物の能力は種類ごとに決まります。
 
 ## 1. 複製して開始地点を変える
 
 1. Unity の **Farland → ハーレナから新しい街を作成** を選びます。他の街を基にする場合は、その街の Inspector の「この街を複製して新規作成」を使います。
 2. [Resources/Towns](../Assets/Farland/Presentation/Resources/Towns/) 直下に、例として `Port.asset` と保存します。ファイル名の `Port` が街の ID です。名前を変更したら、参照元の Starting Town と Destination を選び直します。
-3. 複製先の Title を街の表示名に変更します。Subtitle は街の二つ名、Scenery は背景、Music と Volume は街の BGM と音量です。Victory Gold と Victory Exp に石橋での1勝で受け取る金額と経験値を設定します。Rival Element は石橋の敵の攻撃・防御属性、Rival Speed は敵の速さ（1以上）、Rival Mystery は敵の神秘（0以上）です。ハーレナの初期値は順に Fire、12、10です。速さは命中率と自動回避率、神秘は[双方の弱体成功率](equipment.md#神秘と弱体)に影響します。街での表示と出撃時の計算で同じ設定を使います。複製時は元の画像と音源を共有します。独自の絵を使う場合は別ファイルを割り当てます。
+3. 複製先の Title を街の表示名に変更します。Subtitle は街の二つ名、Scenery は背景、Music と Volume は街の BGM と音量です。初期解放の Field は必ず指定します。複製時は元の画像と音源を共有します。独自の絵を使う場合は別ファイルを割り当てます。
 4. 複製した街には元の住民、店主の立ち絵と挨拶、街の説明を引き継ぎません。Guide に Background、Features、Residents、Specialty、Products の5項目を記入します。「ワールドマップと販売台帳に登録」を押し、紹介文、属性、得意武器、限定品を登録します。後から Title を変更したら、Inspector で移動先の街名を更新できます。
 5. 同じInspectorで支配国（Owner）、地図の位置（Location）、絵柄（Landmark）を設定します。座標は左上が (0, 0)、右下が (1, 1) です。絵柄は [Landmarks.png](../Assets/Farland/Presentation/Resources/Art/Landmarks.png) の左上が0、右下が7です。新規の初期設定はセフィル領、地図中央、絵柄0です。既存の街と名前やタップ範囲が重ならない位置を選びます。
 6. 「全街道」で新しい街と既存の街を From、To に一度だけ登録します。街道は双方向です。Bend で曲がり具合を調整できます。ハーレナから到達できない場合には警告が表示されます。国庫の入金先も Owner で決まります。
@@ -160,12 +160,12 @@ Facilities の各要素に、街の中で一意の Id と看板に表示する C
 
 - 街の Field に [Grassland.asset](../Assets/Farland/Presentation/Resources/Fields/Grassland.asset)、Additional Fields に [CrystalMine.asset](../Assets/Farland/Presentation/Resources/Fields/CrystalMine.asset)、Quests に [QuestCatalog.asset](../Assets/Farland/Presentation/Resources/QuestCatalog.asset) を設定します。現在の8街は[出撃先](departure.png)を共有し、帰還先は出撃元です。坑道の Required Quest は `blackhorn` です。[新しい依頼や報酬の追加方法](mine.md#依頼を追加する)も参照してください。
 - 独自のフィールドは Grassland.asset を複製するか、Project ウィンドウで **Create → Farland → Field Layout** を選んで作ります。Route Id に固有の識別子、Title に地名、Scenery に背景、Music と Volume に戦闘用の曲と音量を設定します。
-- Monsters に通常の魔物を1種以上、重複なく設定します。通常枠は94%で候補に均等に配分されます。ミミック（4%）と星冠の霊鹿（2%）は別に抽選します。石橋の相手や討伐専用の敵は通常枠に含めません。
+- Monsters に通常の魔物を1種以上、重複なく設定します。通常枠は94%で候補に均等に配分されます。ミミック（4%）と星冠の霊鹿（2%）は別に抽選します。討伐専用の敵は通常枠に含めません。
 - Recommended Min Level と Recommended Max Level は攻略の目安です。装備を替えたときの目安は Equipped Level と Example Weapon、Example Armor に設定します。1勝分の Job Points は[草原](grassland.md)で1、[坑道](mine.md)で2です。特殊枠も同じポイントです。
 - シードから同じ戦闘を再現するため、候補の順序もルールの一部です。サーバーで精算する際は出撃時の相手と報酬を使います。[保存設計](player-data.md)を参照してください。
 
 ## 5. 再生して確認する
 
-初めに縦画面で左右をドラッグし、看板と会話の吹き出しが建物や人物についてくるかを見ます。移動の前後で所持金・購入品・3枠の装備が共通であることも確認します。草原・坑道・石橋のそれぞれから出発した街に戻り、その街のBGMが再開することを確認します。
+初めに縦画面で左右をドラッグし、看板と会話の吹き出しが建物や人物についてくるかを見ます。移動の前後で所持金・購入品・3枠の装備が共通であることも確認します。草原・坑道のそれぞれから出発した街に戻り、その街のBGMが再開することを確認します。
 
 [再生テスト](../README.md#再生テスト) のログには、登録済みの街を巡回した件数が `Town catalog checks passed` の行に出ます。現在は8街です。追加オプション `-checkHunts` と `-checkMine` で依頼と解放後の坑道を、`-checkWorld` で登録・アイコン・街道・国庫・再開を、`-checkMarkets` で会話、移動、販売品、街の説明を、`-checkTime` で現在の8街の全32景と100通りの挨拶を確認します。
