@@ -1,0 +1,146 @@
+/* Town navigation and the player's allegiance. */
+#townNavigation, #statusNation { flex-direction: row; align-items: center; }
+#town #toHome, #town #travel {
+    height: 63px; margin: 11px 0 0; background-color: rgba(15,34,57,.94);
+    border-color: #e8c889; color: #ffdf9d; letter-spacing: 0; font-size: 24px;
+}
+#town #toHome { margin: 0 8px 0 0; width: 90px; height: 55px; }
+#town #purse { padding: 5px 9px; height: 55px; }
+#town.largeWallet #wallet { font-size: 24px; letter-spacing: 0; }
+#town.largeWallet #townTitle { font-size: 46px; letter-spacing: 3px; }
+#town.largeWallet #guideLink { display: none; }
+#town #travel { min-width: 242px; }
+#town #travelLabel { font-size: 24px; }
+#town #toHome:hover, #town #travel:hover { background-color: #275170; }
+#playerCrest { height: 38px; width: 38px; }
+#playerTitle.longName { font-size: 26px; letter-spacing: 0; }
+#statusName.longName { font-size: 34px; letter-spacing: 1px; }
+#statusNation { justify-content: center; }
+#town #statusPortrait #changeIcon {
+    position: absolute; align-self: center; bottom: 4px; width: 201px; height: 54px;
+    font-size: 24px; color: #ffde9b; background-color: rgba(8,20,42,.94);
+}
+#town #iconEditor { flex-grow: 1; align-items: center; justify-content: center; }
+#town #iconActions { margin-top: 28px; flex-direction: row; width: 95%; max-width: 615px; }
+#town #iconActions Button { flex-grow: 1; flex-basis: 0; }
+#town #saveIcon { background-color: #19534e; }
+#town #equippedEffect.matchingElement, #town #gearEffect.matchingElement { color: #8fe8c5; }
+#statusShield { width: 29px; height: 29px; margin-right: 6px; }
+#statusCountry { font-size: 24px; color: #fff0c9; }
+
+#town.viewTravel { background-color: #08152a; }
+#town.viewTravel #townHeader, #town.viewTravel #townCentre { display: none; }
+#town.viewTravel #townPanel {
+    flex-grow: 1; flex-shrink: 1; width: 100%; max-width: none; min-height: 0;
+    padding: 0; border-width: 0; background-color: #0a172d;
+}
+#worldHead, #mapPlayer, #regionTitle, #mapBadge, #mapActions, #treasuries, #kingdom {
+    flex-direction: row; align-items: center;
+}
+#worldHead {
+    height: 88px; padding: 0 24px; flex-shrink: 0;
+    background-color: #101f3b; border-bottom-width: 2px; border-color: #d7ac64;
+}
+#atlasTitle { font-size: 37px; letter-spacing: 3px; color: #ffe0a0; }
+#mapPlayer { flex-grow: 1; justify-content: flex-end; }
+#mapAffiliation { font-size: 24px; color: #f6ead2; }
+#countryCrest { width: 49px; height: 49px; margin-right: 9px; }
+#mapLayout { flex-grow: 1; min-height: 0; flex-basis: 0; }
+#mapPaper { flex-grow: 1; min-height: 0; min-width: 0; flex-basis: 0; overflow: hidden; }
+#town #mapPaper Button.mapPin, #town #mapPaper Button.mapPin:hover, #town #mapPaper Button.mapPin:focus, #town #mapPaper Button.mapPin:active {
+    position: absolute; width: 186px; height: 128px;
+    translate: -50% -50%; margin: 0; padding: 0; flex-direction: column;
+    background-image: none; background-color: rgba(0,0,0,0); border-width: 0; letter-spacing: 0;
+}
+#landmark { width: 104px; height: 104px; flex-shrink: 0; margin-bottom: -9px; }
+#mapBadge {
+    justify-content: center; padding: 2px 8px; flex-shrink: 0;
+    background-color: rgba(9,22,40,.96); border-width: 2px; border-color: #d8bd83;
+}
+.Fire #mapBadge { background-color: rgba(83,22,30,.96); }
+.Water #mapBadge { background-color: rgba(15,46,87,.96); }
+.Wind #mapBadge { background-color: rgba(13,62,57,.96); }
+#mapTown { color: #fff9e6; font-size: 24px; }
+#pinCrest { width: 30px; height: 30px; margin-right: 3px; }
+#mapPaper .mapPin:hover #mapBadge, #mapPaper .mapPin:focus #mapBadge, #mapPaper .selected #mapBadge {
+    background-color: #fff0c7; border-color: #fffef6;
+}
+#mapPaper .selected #mapTown, #mapPaper .mapPin:hover #mapTown, #mapPaper .mapPin:focus #mapTown {
+    text-shadow: 0 0 0 rgba(0,0,0,0); color: #311b0a;
+}
+#mapPaper .here #mapBadge { border-color: #ffd65f; }
+#town #locationFlag {
+    position: absolute; top: -12px; padding: 1px 8px 3px;
+    background-color: #ffdf83; color: #3c1b0c; font-size: 24px; text-shadow: 0 0 0 rgba(0,0,0,0);
+    border-color: #75512b; border-width: 1px;
+}
+#town #mapPaper.smallAtlas Button.mapPin { width: 180px; height: 102px; }
+#mapPaper.smallAtlas #landmark { width: 75px; height: 75px; }
+#mapPaper.smallAtlas #mapTown { font-size: 24px; }
+#mapPaper.smallAtlas #mapBadge { padding: 1px 6px; }
+#mapPaper.smallAtlas #pinCrest { width: 25px; height: 25px; }
+#town #mapPaper.smallAtlas #locationFlag { font-size: 24px; top: -5px; }
+
+#mapDetails {
+    flex-shrink: 0; background-color: #0a172d; padding: 14px 19px 18px;
+    border-top-width: 2px; border-color: #d1a970;
+}
+#region { padding: 0 5px; }
+#regionTitle { justify-content: space-between; }
+#routePlace { color: #ffe2a0; font-size: 35px; letter-spacing: 2px; }
+#mapOwner { font-size: 25px; color: #d2e8ff; }
+#routeWeapons { font-size: 24px; color: #f3e4cd; }
+#town #routeDescription { color: #ede8d9; font-size: 24px; margin-top: 3px; }
+#town #routeStock { color: #efce91; font-size: 24px; margin-top: 4px; }
+#town #travelGuide { color: #81e0d4; font-size: 24px; margin: 9px 0 13px; white-space: normal; }
+#treasuries {
+    background-color: #101f3b; padding: 11px 6px; border-top-width: 1px;
+    border-bottom-width: 1px; border-color: #516077;
+}
+#treasuryTitle { color: #ebcd95; font-size: 24px; }
+#kingdom { flex-grow: 1; flex-basis: 0; justify-content: center; }
+#kingdom #countryCrest { width: 44px; height: 44px; margin-right: 7px; }
+#balance #nationName { align-self: flex-start; font-size: 24px; letter-spacing: 1px; }
+#territory { display: none; }
+#balance .funds { font-size: 24px; color: #ffde98; -unity-font-definition: resource("Cinzel-Regular"); }
+#balance .largeFunds { font-size: 24px; }
+/* Preserve the full value when it no longer fits beside two other countries. */
+#treasuries.ledger { flex-direction: column; align-items: stretch; padding: 5px 16px; }
+#treasuries.ledger #kingdom { flex-grow: 0; flex-basis: auto; justify-content: flex-start; }
+#treasuries.ledger #kingdom #countryCrest { height: 34px; width: 34px; margin-right: 12px; }
+#treasuries.ledger #balance { flex-grow: 1; }
+#treasuries.ledger #balance .funds { position: absolute; right: 0; top: 0; font-size: 24px; }
+#mapActions { margin-top: 16px; }
+#town #mapActions Button { height: 80px; margin: 0; flex-basis: 0; }
+#town #mapActions #back { flex-grow: 4; }
+#town #mapActions #moveTown { flex-grow: 6; margin-left: 12px; background-color: #14605b; color: #fff2ca; }
+#town #mapActions #moveTown:disabled { background-color: #1c2e4a; border-color: #667697; color: #b1bbcc; }
+#town #mapActions #moveTown:hover { background-color: #1d7368; }
+#town #mapActions #moveTown:active { background-color: #8b522f; }
+.compactStatus #worldHead { height: 65px; }
+.compactStatus #routeDescription { display: none; }
+.compactStatus #mapDetails { padding: 6px 17px 11px; }
+#town .compactStatus #travelGuide { margin: 3px 0 7px; }
+.compactStatus #treasuries { padding: 4px 6px; }
+.compactStatus #mapActions { margin-top: 9px; }
+#town .compactStatus #mapActions Button { height: 68px; }
+
+#town.wide #worldHead { height: 78px; }
+#town.wide #mapLayout { flex-direction: row; }
+#town.wide #mapDetails {
+    width: 43%; justify-content: center; padding: 24px;
+    border-top-width: 0; border-left-width: 2px;
+}
+#town.wide #regionTitle { flex-wrap: wrap; }
+#town.wide #routePlace { font-size: 33px; }
+#town.wide #routeWeapons { font-size: 24px; }
+#town.wide #routeDescription, #town.wide #routeStock { white-space: normal; }
+#town.wide #travelGuide { margin: 15px 0 24px; }
+#town.wide #treasuries { flex-direction: column; padding: 13px; align-items: stretch; }
+#town.wide #kingdom { flex-grow: 0; flex-basis: auto; justify-content: flex-start; margin: 9px 0; }
+#town.wide #balance { flex-grow: 1; }
+#town.wide #balance .funds { position: absolute; right: 0; top: 0; font-size: 24px; }
+#town.wide #kingdom #countryCrest { width: 68px; height: 68px; margin-right: 16px; }
+#town.wide #treasuries.ledger #balance .largeFunds { font-size: 24px; }
+#town.wide #territory { display: flex; font-size: 24px; color: #d0d8e8; }
+#town.wide #mapActions { margin-top: 38px; }

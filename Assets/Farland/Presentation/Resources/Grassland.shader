@@ -1,0 +1,119 @@
+Shader "Farland/Grassland"
+{
+    Properties
+    {
+        _MainTex ("Field panorama", 2D) = "white" {}
+        _PlaceArt ("Encounter landscape", 2D) = "black" {}
+    }
+    SubShader
+    {
+        Tags { "Queue"="Background" }
+        Pass
+        {
+            Cull Off ZWrite Off
+            CGPROGRAM
+            #pragma vertex vert
+            #pragma fragment frag
+            #pragma target 3.0
+            #include "UnityCG.cginc"
+            sampler2D _MainTex;
+            sampler2D _PlaceArt;
+            float4 _PlaceRect;
+            float4 _Scene;  // inverted forest, monochrome, fog, stopped time
+            float4 _Atmosphere;  // moon, water, gold, crimson
+            float4 _Window;
+            float4 _Light;
+            float _Underground;
+            struct Out { float4 pos:SV_POSITION; float2 uv:TEXCOORD0; };
+            Out vert(appdata_base v)
+            {
+                Out o;
+                o.pos=UnityObjectToClipPos(v.vertex);
+                o.uv=v.texcoord.xy;
+                return o;
+            }
+            half4 frag(Out i):SV_Target
+            {
+                float2 p=float2(i.uv.x,1-i.uv.y)*_Window.zw+_Window.xy;
+                // Each special place is a complete environment, including the foreground.
+                // Its horizon tracks the same camera anchor that keeps shadows underfoot.
+                if (_PlaceRect.z>0)
+                {
+                    float2 q = p;
+                    float2 tile = _PlaceRect.xy + saturate(q)*_PlaceRect.zw;
+                    half3 view = tex2Dlod(_PlaceArt,float4(tile,0,.24+.55*_Light.y)).rgb;
+                    float edge = length((q-.5)*float2(1.1,.9));
+                    view *= 1-.25*smoothstep(.32,.69,edge)-.13*_Light.y;
+                    if (_Scene.y>.5)
+                        view=lerp(dot(view,half3(.22,.68,.10)).xxx,half3(1,1,1),.18);
+                    if (_Scene.z>.5)
+                    {
+                        half haze=.19+.09*sin(q.x*10+sin(q.y*21)+_Light.x*.37)+.06*cos(q.y*16+_Light.x*.53);
+                        view=lerp(view,half3(.67,.79,.87),haze);
+                    }
+                    return half4(view,1);
+                }
+                if (_Scene.x>.5) p.y=1-p.y;
+                float time=_Light.x;
+                float ray = p.x*.98-p.y*.34;
+                float shaft=pow(saturate(.5+.5*cos(ray*36+sin(ray*79+time*.28))),6);
+                float focus=smoothstep(.175,.38,abs(p.y-.58));
+                float2 uv=float2(1-abs(1-abs(p.x)),1-p.y);
+                half3 col=tex2Dlod(_MainTex,float4(uv,0,.03+1.60*focus+_Light.y*.48)).rgb;
+                if (_Underground > .5)
+                {
+                    // Light from the fissure, glints in the ore and moving ripples on the lake.
+                    float rim=saturate((col.b-col.r)*1.8);
+                    float caustic=sin(p.y*325+time*1.7+sin(p.x*63+time));
+                    float water=smoothstep(.44,.48,p.y)*(1-smoothstep(.506,.53,p.y));
+                    col+=half3(.36,.81,1)*(.055*shaft+.018)*saturate(1-p.y);
+                    col+=half3(.08,.73,1)*rim*(.034*sin(p.x*42-time*1.8)+.085*water*caustic);
+                    col+=half3(1,.59,.16)*saturate(col.r-col.b)*(.06+.043*sin(time*4.7+p.x*15));
+                }
+                else
+                    col+=half3(1,.84,.55)*(.08*shaft+.026)*saturate(1-p.x*.73-p.y*.51);
+                float edge=length((i.uv-.5)*float2(1.04,1));
+                col*=1-.21*smoothstep(.36,.73,edge)-.07*_Light.y;
+                // When a special foe arrives, shift the distant landscape while the
+                // actors keep their local colors and contact shadows.
+                if (_Light.z > 0)
+                {
+                    half3 dusk=lerp(half3(.19,.32,.57),half3(.72,.41,.23),_Light.w);
+                    half3 beam=lerp(half3(.29,.62,1),half3(1,.62,.16),_Light.w);
+                    float glow=pow(saturate(.5+.5*cos(ray*84-time*2.3+sin(ray*190))),5);
+                    half3 evening=col*dusk+beam*(.036+glow*.125)*(1-i.uv.y*.55);
+                    col=lerp(col,evening,_Light.z);
+                }
+                // Light the scenery behind the actors, preserving the road's value
+                // contrast for footsteps and shadows. The normal field is unchanged.
+                if (_Atmosphere.x>.5)
+                {
+                    half value=dot(col,half3(.22,.68,.10));
+                    half road=1-smoothstep(.04,.27,abs(p.y-.635));
+                    half3 night=half3(.025,.035,.123)+half3(.20,.33,.54)*value;
+                    half moonlight=road*(.21+.18*shaft)+.18*smoothstep(.55,.92,value);
+                    col=night*(.64+.36*road)+half3(.28,.54,.84)*moonlight*value;
+                }
+                else if (_Atmosphere.y>.5)
+                {
+                    half wave=sin(p.y*240+sin(p.x*48+time)+time*1.7);
+                    half shore=smoothstep(.45,.62,p.y);
+                    col=col*half3(.43,.77,.93)+half3(.03,.15,.19)*(.58+shore);
+                    col+=half3(.44,.80,1)*saturate(wave-.78)*shore*(.35+shaft);
+                }
+                else if (_Atmosphere.z>.5)
+                    col=col*half3(1.06,.73,.45)+half3(.24,.10,.034)*(.52+shaft);
+                else if (_Atmosphere.w>.5)
+                    col=col*half3(.82,.30,.48)+half3(.31,.042,.075)*(.42+shaft);
+                if (_Scene.y>.5) col=lerp(dot(col,half3(.22,.68,.10)).xxx,half3(1,1,1),.36);
+                if (_Scene.z>.5) {
+                    half haze=.53+.14*sin(p.x*10+sin(p.y*21)+time*.37)+.12*cos(p.y*16+time*.53);
+                    col=lerp(col,half3(.67,.79,.87),haze);
+                }
+                if (_Scene.w>.5) col*=half3(.50,.64,.91);
+                return half4(col,1);
+            }
+            ENDCG
+        }
+    }
+}

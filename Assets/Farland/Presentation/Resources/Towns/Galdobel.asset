@@ -1,0 +1,174 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 4268bc98b7d340a9af46ead487da1013, type: 3}
+  m_Name: Galdobel
+  title: ガルドベル
+  subtitle: 炉鐘の街
+  guide:
+    background: 赤い峡谷に最初の炉ができた頃、崖の向こうの仲間に溶けた鉄を流す時刻を知らせるため、職人たちは大きな鐘を鋳た。
+    features: 谷の風で絶えず炉に空気が送られる。大鐘が低く一つ鳴ると、炉番は火を落とさず次の組に槌を手渡す。
+    residents: 炉番のイーダは、弟子の槌の音を聞くだけで誰が打っているか分かる。鋳鐘師のベリトの音だけは、大鐘の響きと聞き違えるという。
+    specialty: 炉の余熱で焼く岩塩包みの山芋。店先で木槌を借り、熱い塩の殻を自分で割って食べる。
+    products: 火山灰をなめし込んだ耐火革と、澄んだ音の鐘銅。炉番の胴着は革の継ぎ目にまで細かい灰をすり込んである。
+  music: {fileID: 8300000, guid: 0382ab99d2254f5faa7479e850db104f, type: 3}
+  volume: 0.42
+  field: {fileID: 11400000, guid: ab44c0a0c8e741bb9b37fb283cbcf90e, type: 2}
+  quests: {fileID: 11400000, guid: c113636a4e634cc48c921d318214762d, type: 2}
+  additionalFields:
+  - {fileID: 11400000, guid: a7d587ae44f2445e8b31aaf606f67854, type: 2}
+  development: 525
+  victoryGold: 100
+  victoryExp: 25
+  rivalElement: 1
+  rivalSpeed: 12
+  rivalMystery: 10
+  initialPan: 0.5
+  fountain: {x: 0.5, y: 0.5}
+  fountainRadius: 0
+  brazier: {x: 0.5, y: 0.464}
+  originalLight: 3
+  scenery: {fileID: 2800000, guid: 7c07d7d0a35f4e0493905a29d9b07ea1, type: 3}
+  facilities:
+  - id: storefront
+    caption: 武具店
+    service: 1
+    greetings:
+      morning: 一番鐘は聞こえたか？　さあ、開店だ。
+      evening: 夕鐘に負けん、いい音の槌があるぞ。
+      night: 夜番かね。炉のそばで温まっていけ。
+    greeting: 炉の火も、槌の音も、年じゅう絶えんぞ。
+    stock: []
+    keeper: {fileID: 2800000, guid: c55913cd1c7647e7849acf1f47208e1b, type: 3}
+    area: {serializedVersion: 2, x: 0.167, y: 0.245, width: 0.2, height: 0.22}
+  - id: inn
+    caption: 宿屋
+    service: 3
+    area: {serializedVersion: 2, x: 0.698, y: 0.234, width: 0.2, height: 0.22}
+  residents:
+  - caption: 鋳鐘師のベリト
+    portrait: {fileID: 2800000, guid: c55913cd1c7647e7849acf1f47208e1b, type: 3}
+    poses: {fileID: 2800000, guid: 6aaa3a34b4234464b2962744a34ce45e, type: 3}
+    feet: {x: 0.295, y: 0.553}
+    height: 0.119
+    columnX: {x: 236, y: 628, z: 1020}
+    rowY: {x: 409, y: 827, z: 1245}
+    greetings:
+      morning: 朝の鐘は山がもう一度鳴らしてくれる。ほれ、耳を澄ましてごらん。
+      evening: 夕鐘を聞くと、孫が工房に飛び込んでくる。今日はもう三つ数えたら来るぞ。
+      night: 大鐘も今はお休みだ。夜番の交代には、こいつをちりんと鳴らすのさ。
+    dialogue:
+    - 今のが昼の鐘だ。あの音を聞くと、手が勝手に槌を置いちまう。
+    - 最初の大鐘にひびを入れたのは、若い頃のわしでな。今じゃ店一番の大槌さ。
+    frameSize: 404
+    waist: 0.5
+    breathSeconds: 3.31
+    eyeA: {x: 238, y: 52}
+    eyeB: {x: 259, y: 52}
+    initialDelay: 1.75
+    gestures:
+    - name: 鐘の口を調べる
+      sequence:
+      - frame: 1
+        seconds: 0.34
+      - frame: 2
+        seconds: 1.24
+      - frame: 1
+        seconds: 0.35
+    - name: 旅人に手を振る
+      sequence:
+      - frame: 3
+        seconds: 0.31
+      - frame: 4
+        seconds: 0.32
+      - frame: 5
+        seconds: 0.29
+      - frame: 4
+        seconds: 0.31
+      - frame: 5
+        seconds: 0.26
+      - frame: 4
+        seconds: 0.36
+      - frame: 3
+        seconds: 0.23
+    - name: 会釈する
+      sequence:
+      - frame: 6
+        seconds: 0.28
+      - frame: 7
+        seconds: 0.24
+      - frame: 8
+        seconds: 0.61
+      - frame: 7
+        seconds: 0.23
+      - frame: 6
+        seconds: 0.28
+    - name: ひと息つく
+      sequence:
+      - frame: 6
+        seconds: 0.59
+      - frame: 7
+        seconds: 0.76
+      - frame: 6
+        seconds: 0.66
+  - caption: 炉番のイーダ
+    portrait: {fileID: 2800000, guid: 609fe6e91ac24e4eb0289e23626c6e89, type: 3}
+    poses: {fileID: 2800000, guid: c1d91fe2a63e44e18472527d204c80b1, type: 3}
+    feet: {x: 0.684, y: 0.615}
+    height: 0.094
+    columnX: {x: 219, y: 617, z: 1015}
+    rowY: {x: 411, y: 829, z: 1247}
+    greetings:
+      morning: おはよう！　夜番の連中が灰の中に芋を仕込んでくれたよ。ちょうど焼き上がったところさ。
+      evening: 夕鐘が鳴ったら、火のそばの芋をひっくり返す。ほら、あたしの分はもう焼けたよ。
+      night: 冷えたろう？　夜番の楽しみを教えてやろうか。炉の隅にね、芋が埋めてあるんだよ。
+    dialogue:
+    - あつ、あつっ！　炉の火を休ませないのはね、あたしたちの昼飯も焼いてるからさ。
+    - 岩塩の殻をコツンとひと叩き。ほら、黄金色だ。半分食べていくかい？
+    frameSize: 407
+    waist: 0.35
+    breathSeconds: 3.5
+    eyeA: {x: 201, y: 67}
+    eyeB: {x: 220, y: 62}
+    initialDelay: 5.3
+    gestures:
+    - name: 焼き芋を冷ます
+      sequence:
+      - frame: 1
+        seconds: 0.33
+      - frame: 2
+        seconds: 0.76
+      - frame: 1
+        seconds: 0.42
+    - name: 遠くの炉を見やる
+      sequence:
+      - frame: 3
+        seconds: 0.38
+      - frame: 4
+        seconds: 1.26
+      - frame: 5
+        seconds: 0.54
+      - frame: 4
+        seconds: 0.33
+      - frame: 3
+        seconds: 0.27
+    - name: 焼き芋をかじる
+      sequence:
+      - frame: 6
+        seconds: 0.33
+      - frame: 7
+        seconds: 0.63
+      - frame: 8
+        seconds: 1.12
+      - frame: 6
+        seconds: 0.43
+    - name: 笑って一服
+      sequence:
+      - frame: 6
+        seconds: 0.4
+      - frame: 8
+        seconds: 0.68
+      - frame: 6
+        seconds: 0.32

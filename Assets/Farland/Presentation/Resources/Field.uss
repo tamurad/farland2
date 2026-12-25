@@ -1,0 +1,40 @@
+#town.destinations #townPanel { padding: 18px 24px 22px; }
+#fieldHeading, #routeLegend {
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+    width: 100%;
+}
+#fieldHeading { margin-bottom: 12px; }
+#town #fieldPlayer { margin-right: 10px; font-size: 24px; color: #efdbb5; }
+#townPanel Button.route {
+    height: 169px;
+    flex-direction: column;
+    justify-content: flex-end;
+    border-width: 2px;
+    border-color: #baa072;
+    margin: 6px 4px;
+}
+#townPanel Button.route:hover, #townPanel Button.route:focus { border-color: #ffecae; }
+#townPanel Button.route:active { opacity: .79; }
+#town #routeLevel, #town #routeGear {
+    position:absolute; top:8px; left:12px;
+    font-size:24px; color:#fff3cd; padding:3px 12px 4px;
+    border-left-width:3px; border-left-color:#ffdb85; background-color:rgba(7,18,37,.86);
+}
+#town #mine #routeLevel { border-left-color:#7be8ff; color:#c8f7ff; }
+#town #routeGear { top:52px; color:#fff1cf; border-left-color:#7be8ff; }
+#town #routeLock {
+    position:absolute; top:8px; right:12px;
+    font-size:24px; color:#ffe5ac; padding:3px 12px 4px;
+    border-right-width:3px; border-right-color:#e7af55; background-color:rgba(43,17,9,.94);
+}
+#routeLegend { padding: 6px 12px 12px; }
+#town #routeName { letter-spacing: 0; font-size: 31px; -unity-text-outline: 1px #121a2a; }
+#town #routeDetail { color: #ffe5a6; font-size: 24px; letter-spacing: 0; }
+#town #bridge #routeDetail { color: #ffc5ae; }
+#town.wide #townPanel Button.route { height: 135px; }
+#town.wide #routeLegend, .compactStatus #routeLegend { padding: 0 12px; }
+#town.wide #routeLevel, #town.wide #routeLock, .compactStatus #routeLevel, .compactStatus #routeLock { top:5px; padding-top:1px; padding-bottom:2px; }
+#town.wide #routeGear, .compactStatus #routeGear { top:44px; padding-top:1px; padding-bottom:2px; }
+.compactStatus #townPanel Button.route { height: 152px; }

@@ -1,0 +1,179 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 4268bc98b7d340a9af46ead487da1013, type: 3}
+  m_Name: Lusena
+  title: ルセナ
+  subtitle: 雪灯の街
+  guide:
+    background: 吹雪の晩、渡し舟を待つ家族が岸辺に氷の灯籠を並べた。灯を頼りに戻った船頭が、この入江に最初の船宿を建てた。
+    features: 水車の回る入江だけは真冬も凍らない。湖に張った氷を切り出すと、島の向こうの山まで青く透けて見える。
+    residents: 氷彫師ノエラは舟の帰る時刻に合わせて広場の白鳥を磨く。渡し守のヴァルは、白鳥のくちばしで風向きを読むのが日課だ。
+    specialty: 雪の中で一晩寝かせた赤い実の砂糖煮。熱い麦茶にひとさじ落とすと、湯気まで甘酸っぱくなる。
+    products: 分厚い氷の割れ目を探る槌と、彫り跡を残さない短剣。湖底の青石は磨いて湖心の腕輪に仕上げる。
+  music: {fileID: 8300000, guid: a09527d0a389427c9ea4bf97b8f747c4, type: 3}
+  volume: 0.42
+  field: {fileID: 11400000, guid: ab44c0a0c8e741bb9b37fb283cbcf90e, type: 2}
+  quests: {fileID: 11400000, guid: c113636a4e634cc48c921d318214762d, type: 2}
+  additionalFields:
+  - {fileID: 11400000, guid: a7d587ae44f2445e8b31aaf606f67854, type: 2}
+  development: 285
+  victoryGold: 100
+  victoryExp: 25
+  rivalElement: 1
+  rivalSpeed: 12
+  rivalMystery: 10
+  initialPan: 0.5
+  fountain: {x: 0.5, y: 0.5}
+  fountainRadius: 0
+  originalLight: 2
+  scenery: {fileID: 2800000, guid: 228b194c9b4d456a80d8618a362595b0, type: 3}
+  facilities:
+  - id: storefront
+    caption: 武具店
+    service: 1
+    greetings:
+      morning: 朝一番の舟で、新しい砥石が届いたよ。
+      evening: 夕映えの中で青石を見ておいで。
+      night: 手を温めてから、柄を握ってごらん。
+    greeting: 氷を割る槌も、羽を彫る刃もあるよ。
+    stock: []
+    keeper: {fileID: 2800000, guid: e2e93fcc31914c449e19cf536d5b4c61, type: 3}
+    area: {serializedVersion: 2, x: 0.147, y: 0.25, width: 0.207, height: 0.25}
+  - id: inn
+    caption: 宿屋
+    service: 3
+    area: {serializedVersion: 2, x: 0.679, y: 0.237, width: 0.222, height: 0.247}
+  residents:
+  - caption: 氷彫師のノエラ
+    portrait: {fileID: 2800000, guid: e2e93fcc31914c449e19cf536d5b4c61, type: 3}
+    poses: {fileID: 2800000, guid: 7511d9ec802944fe9cd9ba8a6a870de3, type: 3}
+    feet: {x: 0.293, y: 0.587}
+    height: 0.115
+    columnX: {x: 224, y: 629, z: 1033}
+    rowY: {x: 408, y: 826, z: 1244}
+    greetings:
+      morning: おはよう。水車のしぶきが凍る前に、白鳥に羽を足しておくの。
+      evening: ほら、夕日が透けて、白鳥の胸が桃色になった。
+      night: 今夜の白鳥には、小さな灯を入れたよ。舟の上からも見えるかな。
+    dialogue:
+    - 日が高いうちに、この子を空にかざしてみて。羽の先に青い山が映るでしょう。
+    - 最初の一打は大きな槌で。最後の羽一枚だけは、この短剣でそっとね。
+    frameSize: 404
+    waist: 0.5
+    breathSeconds: 3.48
+    eyeA: {x: 232, y: 73}
+    eyeB: {x: 255, y: 77}
+    initialDelay: 1.72
+    gestures:
+    - name: 白鳥の羽を光にかざす
+      sequence:
+      - frame: 1
+        seconds: 0.34
+      - frame: 2
+        seconds: 1.24
+      - frame: 1
+        seconds: 0.35
+    - name: 旅人に手を振る
+      sequence:
+      - frame: 3
+        seconds: 0.31
+      - frame: 4
+        seconds: 0.32
+      - frame: 5
+        seconds: 0.29
+      - frame: 4
+        seconds: 0.31
+      - frame: 5
+        seconds: 0.26
+      - frame: 4
+        seconds: 0.36
+      - frame: 3
+        seconds: 0.23
+    - name: 会釈する
+      sequence:
+      - frame: 6
+        seconds: 0.28
+      - frame: 7
+        seconds: 0.24
+      - frame: 8
+        seconds: 0.61
+      - frame: 7
+        seconds: 0.23
+      - frame: 6
+        seconds: 0.28
+    - name: ひと息つく
+      sequence:
+      - frame: 6
+        seconds: 0.59
+      - frame: 7
+        seconds: 0.76
+      - frame: 6
+        seconds: 0.66
+  - caption: 渡し守のヴァル
+    portrait: {fileID: 2800000, guid: c4f612fef3cb4028a1c98d6c73989e59, type: 3}
+    poses: {fileID: 2800000, guid: 7911fbddc29148aa83f77e3e95d22b56, type: 3}
+    feet: {x: 0.69, y: 0.647}
+    height: 0.091
+    columnX: {x: 211, y: 618, z: 1025}
+    rowY: {x: 411, y: 829, z: 1247}
+    greetings:
+      morning: 今朝は霧が晴れるのが早いな。一番舟に間に合うぞ。
+      evening: 向こう岸の窓が一つずつ灯るぞ。どれが船宿か、分かるかい。
+      night: 桟橋から灯を三度振ると、対岸の孫が振り返す。今晩も来てるな。
+    dialogue:
+    - この灯、昼でも消さないんだ。湖の霧は、櫂をひと漕ぎする間にも降りる。
+    - ノエラが白鳥を彫り直す日は、船着場の子らに氷のひなが一羽ずつ配られるよ。
+    frameSize: 406
+    waist: 0.41
+    breathSeconds: 4.32
+    eyeA: {x: 220, y: 60}
+    eyeB: {x: 241, y: 57}
+    initialDelay: 4.9
+    gestures:
+    - name: 灯の芯を確かめる
+      sequence:
+      - frame: 1
+        seconds: 0.34
+      - frame: 2
+        seconds: 1.24
+      - frame: 1
+        seconds: 0.35
+    - name: 旅人に手を振る
+      sequence:
+      - frame: 3
+        seconds: 0.31
+      - frame: 4
+        seconds: 0.32
+      - frame: 5
+        seconds: 0.29
+      - frame: 4
+        seconds: 0.31
+      - frame: 5
+        seconds: 0.26
+      - frame: 4
+        seconds: 0.36
+      - frame: 3
+        seconds: 0.23
+    - name: 会釈する
+      sequence:
+      - frame: 6
+        seconds: 0.28
+      - frame: 7
+        seconds: 0.24
+      - frame: 8
+        seconds: 0.61
+      - frame: 7
+        seconds: 0.23
+      - frame: 6
+        seconds: 0.28
+    - name: ひと息つく
+      sequence:
+      - frame: 6
+        seconds: 0.59
+      - frame: 7
+        seconds: 0.76
+      - frame: 6
+        seconds: 0.66

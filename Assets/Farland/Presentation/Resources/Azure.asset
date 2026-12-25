@@ -1,0 +1,122 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_Script: {fileID: 11500000, guid: d311fea9bdf947ab81de507ac67cef94, type: 3}
+  m_Name: Azure
+  actions: {fileID: 2800000, guid: 5f427b0cf0f424005b15dd11238660a5, type: 3}
+  idle: {fileID: 2800000, guid: c1cbf29a3da2416181102c18372ce1ba, type: 3}
+  portrait: {fileID: 2800000, guid: 10eb4eb8708f94b979c2209c0cb2b257, type: 3}
+  portraitUV: {serializedVersion: 2, x: 0.0, y: 0, width: 0.5, height: 1}
+  defaultWeapon: 0
+  bakedSword: 1
+  frames:
+  - pivot: {x: 203, y: 403}
+    guard: {x: 278, y: 140}
+    tip: {x: 410, y: 18}
+    pixelsPerMetre: 232
+    rows:
+    - {x: 0, y: 0, z: 411}
+    - {x: 95, y: 0, z: 411}
+    - {x: 165, y: 0, z: 384}
+    - {x: 422, y: 0, z: 384}
+  - pivot: {x: 608, y: 403}
+    guard: {x: 678, y: 194}
+    tip: {x: 834, y: 122}
+    pixelsPerMetre: 232
+    rows:
+    - {x: 0, y: 411, z: 842}
+    - {x: 95, y: 411, z: 842}
+    - {x: 165, y: 384, z: 842}
+    - {x: 201, y: 384, z: 795}
+    - {x: 422, y: 384, z: 795}
+  - pivot: {x: 1047, y: 403}
+    guard: {x: 1052, y: 56}
+    tip: {x: 930, y: 2}
+    pixelsPerMetre: 232
+    rows:
+    - {x: 0, y: 842, z: 1254}
+    - {x: 165, y: 842, z: 1254}
+    - {x: 201, y: 795, z: 1254}
+    - {x: 422, y: 795, z: 1254}
+  - pivot: {x: 172, y: 812}
+    guard: {x: 150, y: 572}
+    tip: {x: 10, y: 690}
+    pixelsPerMetre: 232
+    rows:
+    - {x: 423, y: 0, z: 372}
+    - {x: 590, y: 0, z: 372}
+    - {x: 690, y: 0, z: 353}
+    - {x: 826, y: 0, z: 353}
+  - pivot: {x: 565, y: 805}
+    guard: {x: 740, y: 566}
+    tip: {x: 884, y: 564}
+    pixelsPerMetre: 232
+    rows:
+    - {x: 423, y: 372, z: 901}
+    - {x: 573, y: 372, z: 889}
+    - {x: 590, y: 372, z: 858}
+    - {x: 649, y: 360, z: 801}
+    - {x: 826, y: 353, z: 801}
+  - pivot: {x: 1032, y: 805}
+    guard: {x: 1106, y: 648}
+    tip: {x: 1242, y: 774}
+    pixelsPerMetre: 232
+    rows:
+    - {x: 423, y: 901, z: 1254}
+    - {x: 573, y: 889, z: 1254}
+    - {x: 590, y: 858, z: 1254}
+    - {x: 649, y: 801, z: 1254}
+    - {x: 826, y: 801, z: 1254}
+  - pivot: {x: 209, y: 1223}
+    guard: {x: 110, y: 1030}
+    tip: {x: 238, y: 1110}
+    pixelsPerMetre: 232
+    rows:
+    - {x: 827, y: 0, z: 370}
+    - {x: 1125, y: 0, z: 370}
+    - {x: 1254, y: 0, z: 391}
+  - pivot: {x: 559, y: 1177}
+    guard: {x: 516, y: 1002}
+    tip: {x: 402, y: 1122}
+    pixelsPerMetre: 232
+    rows:
+    - {x: 827, y: 370, z: 776}
+    - {x: 1125, y: 370, z: 776}
+    - {x: 1254, y: 391, z: 776}
+  - pivot: {x: 1055, y: 1214}
+    guard: {x: 1154, y: 1012}
+    tip: {x: 1154, y: 1210}
+    pixelsPerMetre: 232
+    rows:
+    - {x: 827, y: 776, z: 1254}
+    - {x: 1254, y: 776, z: 1254}
+  - pivot: {x: 222, y: 434}
+    guard: {x: 294.25, y: 157.03}
+    tip: {x: 420.16, y: 32.54}
+    pixelsPerMetre: 241
+    rows:
+    - {x: 0, y: 0, z: 444}
+    - {x: 444, y: 0, z: 444}
+  - pivot: {x: 664, y: 434}
+    guard: {x: 734.22, y: 166.93}
+    tip: {x: 868.61, y: 65.07}
+    pixelsPerMetre: 241
+    rows:
+    - {x: 0, y: 444, z: 882}
+    - {x: 444, y: 444, z: 882}
+  - pivot: {x: 1106, y: 434}
+    guard: {x: 1174.18, y: 189.57}
+    tip: {x: 1314.23, y: 99.03}
+    pixelsPerMetre: 241
+    rows:
+    - {x: 0, y: 882, z: 1320}
+    - {x: 444, y: 882, z: 1320}
+  - pivot: {x: 1550, y: 434}
+    guard: {x: 1614.14, y: 210.79}
+    tip: {x: 1762.68, y: 135.81}
+    pixelsPerMetre: 241
+    rows:
+    - {x: 0, y: 1320, z: 1774}
+    - {x: 444, y: 1320, z: 1774}

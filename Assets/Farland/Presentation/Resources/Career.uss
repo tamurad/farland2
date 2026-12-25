@@ -1,0 +1,91 @@
+#town #statusActions #changeJob { flex-grow:.70; color:#ffdf9c; background-color:#452f32; }
+#town #statusActions #changeJob.available { border-width:2px; background-color:#834524; color:#ffedb2; }
+#town.viewCareer #townPanel { background-color:rgba(9,17,38,.95); }
+#town.viewCareer #statusActions { border-top-width:1px; border-top-color:#73674e; }
+#town #statusActions #chooseJob, #town #statusActions #confirmJob, #town #careerHome { background-color:#7c3a23; color:#fff1c1; border-color:#ffd386; }
+#town #statusActions #chooseJob:disabled { background-color:#253046; color:#b4c5da; border-color:#5d7591; opacity:1; }
+#careerBook { flex-grow:1; flex-shrink:0; justify-content:center; }
+#careerChoice, #careerSuccess, #careerPreview { flex-shrink:0; padding:9px 28px 7px; justify-content:center; }
+#careerHead, #careerTabs, #careerGoals, #careerGoalLine, .careerRow { flex-direction:row; align-items:center; justify-content:space-between; }
+#town #careerTitle { font-size:42px; letter-spacing:6px; color:#ffdda1; }
+#town #careerFrom { color:#d4e6ff; font-size:25px; }
+#careerRail { height:22px; margin-bottom:8px; }
+.careerGoal { flex-grow:1; flex-basis:0; padding:7px 15px 12px; background-color:#172846; }
+#careerLevel { margin-right:10px; }
+#town #careerGoalName { font-size:24px; color:#b4c8e1; }
+#town #careerRatio { font-size:28px; color:#ffdf9f; }
+#town #careerNeed { font-size:24px; color:#ffdf9f; }
+#town .met #careerNeed { color:#89f5d1; }
+#careerTrack { height:6px; background-color:#061022; margin-top:4px; }
+#careerFill { background-color:#efc06b; height:100%; }
+.met #careerFill { background-color:#60d9b8; }
+#town #careerTabs { margin:15px -4px 7px; }
+#town #careerTabs .careerTab { flex-grow:1; flex-basis:0; flex-direction:column; height:183px; letter-spacing:0; background-color:#12213b; border-color:#617391; }
+#town #careerTabs .careerTab.longName { min-width:216px; }
+#town #careerTabs .careerTab.chosen { background-color:#453029; border-width:2px; border-color:#ffd78b; }
+#town #careerTabs .careerTab:hover { background-color:#22455d; }
+#careerCrest { width:98px; height:98px; flex-shrink:0; }
+#town #careerName { font-size:28px; color:#fff4dc; }
+#town #careerRank { font-size:24px; color:#b0c4df; }
+#town .chosen #careerRank { color:#ffdd92; }
+#town #careerDetails { min-height:146px; padding:5px 4px; }
+#town #careerRole { font-size:24px; white-space:normal; color:#fff2d2; }
+#town #careerSub { color:#edc580; font-size:24px; margin-top:6px; }
+#town #careerSkills { color:#fff8ed; white-space:normal; font-size:24px; }
+#town #careerAbilities { margin-top:5px; color:#9de7dd; font-size:24px; white-space:normal; }
+#careerTable { margin-bottom:10px; border-top-width:1px; border-top-color:#a68f63; border-bottom-width:1px; border-bottom-color:#625d55; }
+#town .careerRow { height:41px; padding:0 14px; font-size:25px; }
+#town #careerColumns { background-color:#273856; font-size:24px; color:#d2d9e9; }
+.careerRow.alternate { background-color:#132540; }
+#careerStat { width:12%; }
+#careerCarry { width:27%; -unity-text-align:middle-right; color:#e5ecfa; }
+.settled #careerCarry { width:35%; }
+.settled #careerAfter { width:22%; }
+#careerBefore { width:16%; -unity-text-align:middle-right; color:#c1d4ec; }
+#careerBonus { width:15%; -unity-text-align:middle-right; color:#8ceddc; }
+#careerAfter { width:30%; -unity-text-align:middle-right; color:#ffdf98; }
+#town #careerRule, #town #careerAdvice { font-size:24px; white-space:normal; color:#c3d3e9; margin-top:6px; }
+#town #careerAdvice { color:#ffdd9e; }
+#careerDialog, #careerSuccess { align-items:center; justify-content:center; flex-grow:1; }
+#careerDialog { padding:15px 8%; }
+#town #careerPrompt { font-size:36px; letter-spacing:1px; color:#ffda8a; margin:14px 0; -unity-text-align:middle-center; }
+#town #careerReset { font-size:29px; color:#ffccae; margin:10px 0; }
+#town #careerRestored { font-size:24px; color:#9af1d6; -unity-text-align:middle-center; }
+#town #careerWarning { font-size:25px; white-space:normal; margin:12px 0; max-width:760px; }
+#careerDialog #careerCrest, #careerSuccess #careerCrest { width:184px; height:184px; }
+.compactStatus #careerChoice,.compactStatus #careerPreview { padding:6px 22px; }
+#town .compactStatus #careerTabs .careerTab { height:118px; }
+.compactStatus #careerCrest { width:42px; height:42px; }
+#town .compactStatus #careerDetails { min-height:116px; }
+#town .compactStatus .careerRow { height:30px; font-size:24px; }
+#town .compactStatus #careerColumns { font-size:24px; }
+#town .compactStatus #careerTabs { margin:4px -4px 3px; }
+#town .compactStatus #careerTitle { font-size:31px; }
+#town .compactStatus #careerRole, #town .compactStatus #careerSkills, #town .compactStatus #careerAbilities { font-size:24px; }
+#town .compactStatus #careerRail { display:none; }
+#town .compactStatus .careerGoal { padding:3px 12px 7px; }
+#town .compactStatus #careerDetails { padding:2px 4px; }
+#town .compactStatus #careerSub { margin-top:0; }
+#town .compactStatus #careerRule, #town .compactStatus #careerAdvice { font-size:24px; }
+#town.wide #careerBook { flex-direction:row; align-items:stretch; }
+#town.wide #careerChoice, #town.wide #careerPreview, #town.wide #careerSuccess { flex-basis:0; flex-grow:1; justify-content:center; padding:10px 21px; }
+#town.wide #careerPreview { background-color:#0c1832; }
+#town.wide #careerTabs .careerTab { height:159px; }
+#town.wide #careerCrest { width:81px; height:81px; }
+#town.wide #careerDialog #careerCrest,#town.wide #careerSuccess #careerCrest { width:153px; height:153px; }
+#town.wide .careerRow { height:41px; }
+#town.wide #careerGoalName { font-size:24px; }
+#town.wide #careerNeed { font-size:24px; }
+#town.wide #careerRole,#town.wide #careerSkills { font-size:24px; }
+#town.wide #careerDetails { min-height:174px; }
+#town.wide #careerDialog { padding:8px 5%; }
+#town.wide #careerWarning { font-size:24px; margin:8px 0; }
+#town #nativeTechnique { background-color:#132642; min-height:81px; padding:9px 17px; margin:3px 0; border-left-color:#b08c58; border-left-width:3px; }
+#nativeLine { flex-direction:row; justify-content:space-between; align-items:center; }
+#town #nativeTitle { font-size:26px; color:#ffdf98; }
+#town #nativeCost { font-size:24px; color:#a1e9ff; }
+#town #nativeEffect { font-size:24px; color:#e2e8f5; white-space:normal; }
+#town #abilityBook Button.passiveRow { min-height:125px; }
+#town .passiveRow #techLine { margin-bottom:3px; }
+#town .passiveRow #abilityTitle { font-size:27px; }
+#town .passiveRow #techDescription { font-size:24px; white-space:normal; }

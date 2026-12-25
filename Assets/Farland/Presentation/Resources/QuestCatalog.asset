@@ -1,0 +1,17 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 3562fc6c1b444fa69cc71706b10916e0, type: 3}
+  m_Name: QuestCatalog
+  hunts:
+  - id: blackhorn
+    title: 坑口を塞ぐ黒角獣
+    brief: 坑道の入口で、黒い角の獣が荷車を襲った。鉱夫たちが仕事に戻れるよう、あの獣を討ち取ってくれ。
+    completed: 黒角獣を討ち取った。鉱夫たちは坑道に戻り、街の荷車がまた行き交っている。
+    routeId: mine
+    target: 23
+    starterLevel: 25
+    gold: 3000
+    rewardItem: -1

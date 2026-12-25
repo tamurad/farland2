@@ -1,0 +1,132 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_Script: {fileID: 11500000, guid: d311fea9bdf947ab81de507ac67cef94, type: 3}
+  m_Name: Face3
+  actions: {fileID: 2800000, guid: caf97f6142c040e285dc0ba5ad37faf6, type: 3}
+  idle: {fileID: 2800000, guid: b20624ae0ce34726bf148b3d8a38703c, type: 3}
+  portrait: {fileID: 2800000, guid: 9c7acadb8fb84d0e9037f1dd335bda78, type: 3}
+  portraitUV: {serializedVersion: 2, x: 0.005, y: 0.505, width: 0.49, height: 0.49}
+  defaultWeapon: 0
+  bakedSword: 0
+  proportions: {x: 0.945, y: 1.17}
+  frames:
+  - pivot: {x: 203, y: 416}
+    guard: {x: 268.7, y: 180.93}
+    tip: {x: 389.05, y: 42.49}
+    pixelsPerMetre: 237
+    gripOffset: 0.12
+    landmarks: {x: 0.91, y: 1.38}
+    rows:
+    - {x: 0, y: 0, z: 378}
+    - {x: 435, y: 0, z: 378}
+  - pivot: {x: 605, y: 416}
+    guard: {x: 664.54, y: 236.29}
+    tip: {x: 823.06, y: 162.37}
+    pixelsPerMetre: 237
+    gripOffset: 0.12
+    landmarks: {x: 0.74, y: 1.17}
+    rows:
+    - {x: 0, y: 378, z: 798}
+    - {x: 435, y: 378, z: 798}
+  - pivot: {x: 1049, y: 417}
+    guard: {x: 1055.31, y: 19.88}
+    tip: {x: 920.63, y: -42.92}
+    pixelsPerMetre: 237
+    gripOffset: 0.12
+    landmarks: {x: 0.81, y: 1.1}
+    rows:
+    - {x: 0, y: 798, z: 1254}
+    - {x: 435, y: 798, z: 1254}
+  - pivot: {x: 165, y: 817}
+    guard: {x: 91.23, y: 611.97}
+    tip: {x: -50.61, y: 735.27}
+    pixelsPerMetre: 237
+    gripOffset: 0.12
+    landmarks: {x: 0.71, y: 1.08}
+    rows:
+    - {x: 435, y: 0, z: 353}
+    - {x: 831, y: 0, z: 353}
+  - pivot: {x: 626.5, y: 817}
+    guard: {x: 804.25, y: 562.68}
+    tip: {x: 951.87, y: 560.1}
+    pixelsPerMetre: 237
+    gripOffset: 0.123596
+    landmarks: {x: 0.62, y: 1.02}
+    rows:
+    - {x: 435, y: 353, z: 833}
+    - {x: 831, y: 353, z: 833}
+  - pivot: {x: 1060.18, y: 817}
+    guard: {x: 1135.3, y: 677.94}
+    tip: {x: 1292.33, y: 779.91}
+    pixelsPerMetre: 237
+    gripOffset: 0.12
+    landmarks: {x: 0.67, y: 1.04}
+    rows:
+    - {x: 435, y: 833, z: 1254}
+    - {x: 831, y: 833, z: 1254}
+  - pivot: {x: 217, y: 1234}
+    guard: {x: 120.48, y: 1059.67}
+    tip: {x: 251.92, y: 1141.81}
+    pixelsPerMetre: 237
+    gripOffset: 0.12
+    landmarks: {x: 0.78, y: 1.22}
+    rows:
+    - {x: 831, y: 0, z: 381}
+    - {x: 1254, y: 0, z: 381}
+  - pivot: {x: 548, y: 1190}
+    guard: {x: 492.79, y: 1033.56}
+    tip: {x: 380.19, y: 1158.61}
+    pixelsPerMetre: 237
+    gripOffset: 0.12
+    landmarks: {x: 0.65, y: 1.07}
+    rows:
+    - {x: 831, y: 381, z: 769}
+    - {x: 1254, y: 381, z: 769}
+  - pivot: {x: 1047, y: 1234}
+    guard: {x: 1137, y: 1076.25}
+    tip: {x: 1137, y: 1232}
+    pixelsPerMetre: 237
+    gripOffset: 0.12
+    landmarks: {x: 0.42, y: 0.81}
+    rows:
+    - {x: 831, y: 769, z: 1254}
+    - {x: 1254, y: 769, z: 1254}
+  - pivot: {x: 232, y: 430}
+    guard: {x: 297.01, y: 178.75}
+    tip: {x: 425.04, y: 41.47}
+    pixelsPerMetre: 247
+    gripOffset: 0.12
+    landmarks: {x: 0.94, y: 1.38}
+    rows:
+    - {x: 0, y: 0, z: 436}
+    - {x: 441, y: 0, z: 436}
+  - pivot: {x: 669, y: 430}
+    guard: {x: 737.83, y: 200.63}
+    tip: {x: 877.64, y: 79.1}
+    pixelsPerMetre: 247
+    gripOffset: 0.12
+    landmarks: {x: 0.91, y: 1.34}
+    rows:
+    - {x: 0, y: 436, z: 864}
+    - {x: 441, y: 436, z: 864}
+  - pivot: {x: 1105, y: 430}
+    guard: {x: 1199.68, y: 215.05}
+    tip: {x: 1353.26, y: 111.46}
+    pixelsPerMetre: 247
+    gripOffset: 0.12
+    landmarks: {x: 0.85, y: 1.26}
+    rows:
+    - {x: 0, y: 864, z: 1296}
+    - {x: 441, y: 864, z: 1296}
+  - pivot: {x: 1548, y: 430}
+    guard: {x: 1665.03, y: 226.29}
+    tip: {x: 1826.41, y: 140.48}
+    pixelsPerMetre: 247
+    gripOffset: 0.12
+    landmarks: {x: 0.78, y: 1.18}
+    rows:
+    - {x: 0, y: 1296, z: 1774}
+    - {x: 441, y: 1296, z: 1774}

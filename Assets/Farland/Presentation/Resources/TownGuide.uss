@@ -1,0 +1,104 @@
+/* The complete title and short description share a single, unobtrusive tap target. */
+#town #place {
+    height: auto;
+    margin: 0;
+    padding: 0;
+    min-width: 0;
+    flex-basis: 0;
+    flex-grow: 1;
+    flex-shrink: 1;
+    align-items: flex-start;
+    flex-direction: column;
+    background-color: rgba(0,0,0,0);
+    background-image: none;
+    border-width: 0;
+    letter-spacing: 0;
+}
+#townNameRow, #guideHint, #guideHeading, #guideLabel, #guideActions {
+    flex-direction: row;
+    align-items: center;
+}
+#townName { align-items: center; }
+#guideHint {
+    padding: 3px 10px;
+    margin-left: 9px;
+    background-color: rgba(10,24,46,.82);
+    border-bottom-width: 1px;
+    border-color: #e4c788;
+    display: none;
+}
+#place.canRead #guideHint { display: flex; }
+#town #place.canRead:hover #guideHint, #town #place.canRead:focus #guideHint { background-color: #204359; }
+#town #place.canRead:active #guideHint { background-color: #75422b; }
+#guideBook { width: 32px; height: 30px; margin-right: 7px; }
+#guideLink { color: #ffe2a5; font-size: 24px; }
+#town #townDescription {
+    font-size: 24px;
+    color: #fff7df;
+    -unity-text-align: middle-left;
+    background-color: rgba(7,21,44,.70);
+    padding: 4px 9px 6px;
+    white-space: normal;
+    display: none;
+}
+#town #place.canRead #townDescription { display: flex; }
+#town.wide #place { flex-basis: auto; flex-grow: 0; max-width: 410px; }
+#town.wide #townTitle { font-size: 46px; }
+#town.wide #place.canRead #townDescription { max-width: 300px; font-size: 24px; }
+
+#town.viewGuide #townHeader, #town.viewGuide #townCentre { display: none; }
+#town.viewGuide #townPanel {
+    flex-grow: 1;
+    flex-shrink: 1;
+    min-height: 0;
+    max-width: 930px;
+    background-color: #0d1c34;
+    border-width: 0;
+    padding: 0;
+}
+#guideBody { flex-grow: 1; flex-basis: 0; min-height: 0; }
+#guideBanner {
+    width: 100%;
+    height: 26%;
+    min-height: 207px;
+    max-height: 450px;
+    flex-shrink: 0;
+    justify-content: flex-end;
+    border-bottom-width: 2px;
+    border-color: #dfb977;
+}
+#guideCaption { padding: 0 36px 20px; }
+#guideSubtitle { font-size: 24px; letter-spacing: 5px; color: #ffe7b1; }
+#guideName { font-size: 49px; letter-spacing: 7px; }
+#town #guideSize, #town #guideAffinity {
+    font-size: 24px;
+    background-color: rgba(10,23,43,.85);
+    margin: 7px 0 0 15px;
+    padding: 2px 12px 4px;
+    border-color: #a38b61;
+    border-width: 1px;
+}
+#guideScroll { flex-basis: 0; flex-grow: 1; min-height: 0; }
+#guideText { padding: 7px 32px 25px; flex-shrink: 0; }
+.guideSection { flex-shrink: 0; margin-top: 14px; }
+#guideTopic { color: #ffdc99; font-size: 29px; letter-spacing: 5px; }
+#guideRule { margin-left: 15px; height: 1px; background-color: #7f704e; flex-grow: 1; }
+#town #guideCopy { color: #f5f1e9; white-space: normal; margin-top: 7px; font-size: 26px; }
+#guideActions { flex-shrink: 0; padding: 14px 23px 20px; background-color: #091528; border-top-width: 1px; border-color: #ab9162; }
+#town #guideActions Button { flex-basis: 0; flex-grow: 1; margin: 4px 7px; }
+#town #guideShop { background-color: #174657; }
+#town #guideShop:hover { background-color: #205d6b; }
+#town #guideShop:active { background-color: #75422b; }
+#town.wide.viewGuide #townPanel { max-width: 1530px; }
+#town.wide #guideBody { flex-direction: row; }
+#town.wide #guideBanner {
+    width: 40%;
+    height: auto;
+    border-bottom-width: 0;
+    border-right-width: 2px;
+    max-height: none;
+}
+#town.wide #guideName { font-size: 42px; }
+#town.wide #guideCaption { padding: 0 24px 20px; }
+#town.wide #guideCopy { font-size: 24px; }
+#town.wide #guideActions { padding: 9px 22px 10px; }

@@ -1,0 +1,178 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 4268bc98b7d340a9af46ead487da1013, type: 3}
+  m_Name: Rievel
+  title: リーヴェル
+  subtitle: 風帆の宿場
+  guide:
+    background: 風の強い丘を越えるため、粉ひきの娘が荷車に帆を張った。彼女が最初に帆を畳んだ大樹の下が、今の広場だ。
+    features: 街道の帆車は風向きで行き先が変わる。広場の風見が回ると、御者は宿の黒板に次に寄れる街を書き足す。
+    residents: 帆車職人のフィンが布を光に透かし、乗り手のティルが小さな風車で風を読む。二人は毎年、帆車競べで先頭を争う好敵手だ。
+    specialty: 丘を一周する帆車競べ。最後に越える坂だけは帆を畳み、乗り手と見物人が一緒になって車を押す。
+    products: 亜麻の帆布と、細く刃を研いだ帆縫いの小刀。競べを走り切った帆は、次の年までに軽鎧に仕立て直される。
+  music: {fileID: 8300000, guid: 9e2d308749984a2b9f94f8a680f13ebc, type: 3}
+  volume: 0.42
+  field: {fileID: 11400000, guid: ab44c0a0c8e741bb9b37fb283cbcf90e, type: 2}
+  quests: {fileID: 11400000, guid: c113636a4e634cc48c921d318214762d, type: 2}
+  additionalFields:
+  - {fileID: 11400000, guid: a7d587ae44f2445e8b31aaf606f67854, type: 2}
+  development: 335
+  victoryGold: 100
+  victoryExp: 25
+  rivalElement: 1
+  rivalSpeed: 12
+  rivalMystery: 10
+  initialPan: 0.5
+  fountain: {x: 0.5, y: 0.5}
+  fountainRadius: 0
+  brazier: {x: 0, y: 0}
+  originalLight: 2
+  scenery: {fileID: 2800000, guid: 2ceb091b291f494a8fd54ecccc4e2df1, type: 3}
+  facilities:
+  - id: storefront
+    caption: 武具店
+    service: 1
+    greetings:
+      morning: 朝の風だ！　軽い刃を試してみるかい？
+      evening: 夕風に乗って、帆布が届いたところさ。
+      night: 夜道で音のしない装備を探してる？
+    greeting: 軽くてよく切れる刃なら、任せてよ。
+    stock: []
+    keeper: {fileID: 2800000, guid: 4f2b4ffa0f584452ad62b8ba4973ecdc, type: 3}
+    area: {serializedVersion: 2, x: 0.166, y: 0.257, width: 0.2, height: 0.22}
+  - id: inn
+    caption: 宿屋
+    service: 3
+    area: {serializedVersion: 2, x: 0.641, y: 0.238, width: 0.2, height: 0.22}
+  residents:
+  - caption: 帆車職人のフィン
+    portrait: {fileID: 2800000, guid: 4f2b4ffa0f584452ad62b8ba4973ecdc, type: 3}
+    poses: {fileID: 2800000, guid: efc59f0fba16480fb4013ab7c76fe42e, type: 3}
+    feet: {x: 0.298, y: 0.566}
+    height: 0.11
+    columnX: {x: 216, y: 634, z: 1052}
+    rowY: {x: 410, y: 828, z: 1246}
+    greetings:
+      morning: 今なら追い風だ。あの丘から帆を張れば、昼までに三つ先の宿場に着くよ。
+      evening: 夕方は丘の影に沿って風が吹くんだ。帆を半分に畳んで、のんびり帰るのもいいよ。
+      night: 風が寝静まったら僕の出番だよ。針と糸さえあれば、帆の破れなんて朝までに直せるさ。
+    dialogue:
+    - 昼の風って気まぐれでさ。帆を張った途端に、くるりと向きを変えるんだ。
+    - 左の帆車、帆だけ真新しいだろ？　古い帆は今朝、軽鎧に縫い直したんだ。
+    frameSize: 404
+    waist: 0.5
+    breathSeconds: 3.69
+    eyeA: {x: 226, y: 59}
+    eyeB: {x: 247, y: 59}
+    initialDelay: 2.25
+    gestures:
+    - name: 尺をかざす
+      sequence:
+      - frame: 1
+        seconds: 0.34
+      - frame: 2
+        seconds: 1.24
+      - frame: 1
+        seconds: 0.35
+    - name: 旅人に手を振る
+      sequence:
+      - frame: 3
+        seconds: 0.31
+      - frame: 4
+        seconds: 0.32
+      - frame: 5
+        seconds: 0.29
+      - frame: 4
+        seconds: 0.31
+      - frame: 5
+        seconds: 0.26
+      - frame: 4
+        seconds: 0.36
+      - frame: 3
+        seconds: 0.23
+    - name: 会釈する
+      sequence:
+      - frame: 6
+        seconds: 0.28
+      - frame: 7
+        seconds: 0.24
+      - frame: 8
+        seconds: 0.61
+      - frame: 7
+        seconds: 0.23
+      - frame: 6
+        seconds: 0.28
+    - name: ひと息つく
+      sequence:
+      - frame: 6
+        seconds: 0.59
+      - frame: 7
+        seconds: 0.76
+      - frame: 6
+        seconds: 0.66
+  - caption: 帆車乗りのティル
+    portrait: {fileID: 2800000, guid: 4b815175750f47878b0128ff33b8765a, type: 3}
+    poses: {fileID: 2800000, guid: e8c16b4f22e44c63937b05dd68cba2f9, type: 3}
+    feet: {x: 0.689, y: 0.62}
+    height: 0.109
+    columnX: {x: 209, y: 627, z: 1045}
+    rowY: {x: 415, y: 833, z: 1251}
+    greetings:
+      morning: 見てて。朝一番に回り出すのは、丘の風車より、私の手の中の小さい方だよ。
+      evening: あの夕焼けまで競走しようか？　ふふ、今日は帆車のほうが先に息切れしそう。
+      night: 静かだね。耳を澄ますと、この小さな風車が回る音まで聞こえるんだ。
+    dialogue:
+    - 見て、この風車。そろそろ回り出すよ。南風なら、私の帆車に乗っていく？
+    - 競べの日は最後の坂で待ってて！　ひと押し手伝ってくれたら、帰りは一番いい席を空けとくよ。
+    frameSize: 411
+    waist: 0.5
+    breathSeconds: 3.1
+    eyeA: {x: 189, y: 70}
+    eyeB: {x: 209, y: 65}
+    initialDelay: 5.3
+    gestures:
+    - name: 風車を吹く
+      sequence:
+      - frame: 1
+        seconds: 0.45
+      - frame: 2
+        seconds: 0.72
+      - frame: 1
+        seconds: 0.46
+    - name: 御者仲間に手を振る
+      sequence:
+      - frame: 3
+        seconds: 0.28
+      - frame: 4
+        seconds: 0.23
+      - frame: 5
+        seconds: 0.38
+      - frame: 4
+        seconds: 0.24
+      - frame: 5
+        seconds: 0.36
+      - frame: 4
+        seconds: 0.27
+      - frame: 3
+        seconds: 0.25
+    - name: 風を読む
+      sequence:
+      - frame: 6
+        seconds: 0.31
+      - frame: 7
+        seconds: 0.38
+      - frame: 8
+        seconds: 0.97
+      - frame: 6
+        seconds: 0.42
+    - name: 風車を回す
+      sequence:
+      - frame: 6
+        seconds: 0.37
+      - frame: 7
+        seconds: 1.19
+      - frame: 6
+        seconds: 0.5

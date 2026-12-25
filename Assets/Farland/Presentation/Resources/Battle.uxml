@@ -1,0 +1,163 @@
+<ui:UXML xmlns:ui="UnityEngine.UIElements">
+  <Style src="Battle.uss" />
+  <ui:VisualElement name="hud">
+    <ui:VisualElement name="vitals">
+      <!-- Player above, enemy below: image, HP/MP bars, then attack/defense.
+           Both rows share one layout, so the HP bars line up for comparison. -->
+      <ui:VisualElement name="heroVitals" class="combatant player">
+        <ui:VisualElement name="heroImage" class="portrait" picking-mode="Ignore"/>
+        <ui:VisualElement class="body">
+          <ui:VisualElement class="identity">
+            <ui:Label name="heroName" class="name"/>
+            <ui:Label name="heroLevel"/>
+          </ui:VisualElement>
+          <ui:VisualElement class="figures">
+            <ui:VisualElement class="bars">
+              <ui:VisualElement class="meter">
+                <ui:Label text="HP" class="resource"/>
+                <ui:VisualElement name="heroTrack" class="track">
+                  <ui:VisualElement name="hero" class="fill"/>
+                </ui:VisualElement>
+                <ui:Label name="hp" class="value"/>
+              </ui:VisualElement>
+              <ui:VisualElement class="meter">
+                <ui:Label text="MP" class="resource"/>
+                <ui:VisualElement name="manaTrack" class="track">
+                  <ui:VisualElement name="manaFill" class="fill"/>
+                </ui:VisualElement>
+                <ui:Label name="mp" class="value"/>
+              </ui:VisualElement>
+            </ui:VisualElement>
+            <ui:VisualElement class="powers">
+              <ui:VisualElement class="statLine" tooltip="攻撃">
+                <ui:VisualElement name="heroAttackIcon" class="statIcon" picking-mode="Ignore"/>
+                <ui:Label name="heroAttack" class="attribute"/>
+              </ui:VisualElement>
+              <ui:VisualElement class="statLine" tooltip="防御">
+                <ui:VisualElement name="heroDefenseIcon" class="statIcon" picking-mode="Ignore"/>
+                <ui:Label name="heroDefense" class="attribute"/>
+              </ui:VisualElement>
+            </ui:VisualElement>
+          </ui:VisualElement>
+        </ui:VisualElement>
+      </ui:VisualElement>
+      <ui:VisualElement name="rivalVitals" class="combatant opponent">
+        <ui:VisualElement name="rivalImage" class="portrait" picking-mode="Ignore"/>
+        <ui:VisualElement class="body">
+          <ui:VisualElement class="identity">
+            <ui:Label name="rivalName" class="name"/>
+            <ui:Label name="rivalLevel"/>
+          </ui:VisualElement>
+          <ui:VisualElement class="figures">
+            <ui:VisualElement class="bars">
+              <ui:VisualElement class="meter">
+                <ui:Label text="HP" class="resource"/>
+                <ui:VisualElement name="rivalTrack" class="track">
+                  <ui:VisualElement name="rival" class="fill"/>
+                </ui:VisualElement>
+                <ui:Label name="rp" class="value"/>
+              </ui:VisualElement>
+              <ui:VisualElement class="meter">
+                <ui:Label text="MP" class="resource"/>
+                <ui:VisualElement name="rivalManaTrack" class="track">
+                  <ui:VisualElement name="rivalManaFill" class="fill"/>
+                </ui:VisualElement>
+                <ui:Label name="rivalMp" class="value"/>
+              </ui:VisualElement>
+            </ui:VisualElement>
+            <ui:VisualElement class="powers">
+              <ui:VisualElement class="statLine" tooltip="攻撃">
+                <ui:VisualElement name="rivalAttackIcon" class="statIcon" picking-mode="Ignore"/>
+                <ui:Label name="rivalAttack" class="attribute"/>
+              </ui:VisualElement>
+              <ui:VisualElement class="statLine" tooltip="防御">
+                <ui:VisualElement name="rivalDefenseIcon" class="statIcon" picking-mode="Ignore"/>
+                <ui:Label name="rivalDefense" class="attribute"/>
+              </ui:VisualElement>
+            </ui:VisualElement>
+          </ui:VisualElement>
+        </ui:VisualElement>
+      </ui:VisualElement>
+      <ui:VisualElement name="progressBars">
+        <ui:VisualElement name="battleProgress" class="meter">
+          <ui:Label text="EXP" class="resource"/>
+          <ui:Label name="battleExp"/>
+          <ui:VisualElement name="battleExpTrack" class="track">
+            <ui:VisualElement name="battleExpFill" class="fill"/>
+          </ui:VisualElement>
+          <ui:Label name="battleNext"/>
+        </ui:VisualElement>
+        <ui:VisualElement name="battleTraining" class="meter" picking-mode="Ignore">
+          <ui:Label name="battleJobLevel"/>
+          <ui:Label name="battleJobPoints"/>
+          <ui:VisualElement name="battleJobTrack" class="track">
+            <ui:VisualElement name="battleJobFill" class="fill"/>
+          </ui:VisualElement>
+          <ui:Label name="battleJobNext"/>
+        </ui:VisualElement>
+      </ui:VisualElement>
+    </ui:VisualElement>
+    <!-- Battle number and turn, at the top of the battle scene below the panel. -->
+    <ui:Label name="round" class="title" picking-mode="Ignore"/>
+    <ui:VisualElement name="arrival" picking-mode="Ignore">
+      <ui:Label name="arrivalKind" picking-mode="Ignore"/>
+      <ui:Label name="arrivalTitle" picking-mode="Ignore"/>
+    </ui:VisualElement>
+    <ui:VisualElement name="levelUp" picking-mode="Ignore">
+      <ui:VisualElement name="jobPromotion">
+        <ui:VisualElement name="jobHeadline">
+          <ui:VisualElement name="jobInsignia" picking-mode="Ignore"/>
+          <ui:Label name="jobPromotionTitle"/>
+          <ui:Label name="jobLevelChange"/>
+        </ui:VisualElement>
+        <ui:VisualElement name="jobEvolution">
+          <ui:Label name="oldJobName"/>
+          <ui:Label name="jobArrow" text="→"/>
+          <ui:Label name="newJobName"/>
+        </ui:VisualElement>
+      </ui:VisualElement>
+      <ui:VisualElement name="characterPromotion">
+        <ui:VisualElement name="levelHeadline">
+          <ui:Label text="LEVEL UP" name="levelTitle"/>
+          <ui:Label name="levelChange"/>
+        </ui:VisualElement>
+        <ui:VisualElement name="battleGains"/>
+      </ui:VisualElement>
+    </ui:VisualElement>
+    <ui:VisualElement name="rewards" picking-mode="Ignore">
+      <ui:VisualElement name="loot">
+        <ui:VisualElement name="coin" picking-mode="Ignore"/>
+        <ui:Label name="rewardGold"/>
+      </ui:VisualElement>
+      <ui:Label name="rewardItem" />
+      <ui:Label name="rewardExp"/>
+      <ui:Label name="rewardJob"/>
+    </ui:VisualElement>
+    <ui:VisualElement name="effects">
+      <ui:Label name="heroEffect" class="effect"/>
+      <ui:Label name="rivalEffect" class="effect"/>
+    </ui:VisualElement>
+    <ui:VisualElement style="flex-grow:1;"/>
+    <ui:VisualElement name="footer">
+      <!-- Auto and speed sit in the free space on either side of the skill gauge. -->
+      <ui:VisualElement name="gaugeRow">
+        <ui:Button name="auto" text="オート"/>
+        <ui:VisualElement name="gauge" picking-mode="Ignore">
+          <ui:Label name="skillStatus" picking-mode="Ignore"/>
+        </ui:VisualElement>
+        <ui:Button name="speed" text="× 1"/>
+      </ui:VisualElement>
+      <ui:Label name="info"/>
+      <ui:Label name="debuffOdds"/>
+      <ui:VisualElement name="commands" class="row">
+        <ui:Button name="slash" text="攻撃"/>
+        <ui:Button name="flee" text="逃げる &lt;size=24&gt;50%&lt;/size&gt;"/>
+        <ui:Button name="strongBlow" text="強打"/>
+      </ui:VisualElement>
+      <ui:VisualElement name="endActions" class="row">
+        <ui:Button name="continue" text="戦闘を続ける"/>
+        <ui:Button name="next"/>
+      </ui:VisualElement>
+    </ui:VisualElement>
+  </ui:VisualElement>
+</ui:UXML>

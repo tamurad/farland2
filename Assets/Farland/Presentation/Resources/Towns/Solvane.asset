@@ -1,0 +1,179 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 4268bc98b7d340a9af46ead487da1013, type: 3}
+  m_Name: Solvane
+  title: ソルヴァン
+  subtitle: 日輪の聖都
+  guide:
+    background: 山頂で夏至の朝日を測っていた暦師たちが、雲の上に白い塔を建てた。麓の村々へ種まきの日を知らせる鐘は今も鳴る。
+    features: 昼の鐘が鳴ると、丘の天球儀の影が聖堂の扉まで届く。大階段の白い石には一年分の日付が刻まれている。
+    residents: 暦師のラウルは鐘を鳴らす時刻にうるさい。聖堂騎士エルナが花壇の百合で季節を当てると、ちょっと悔しそうな顔をする。
+    specialty: 白百合の形にねじって焼いた蜂蜜パン。焼き上がりを待つ間に、巡礼者同士で次の宿を教え合う。
+    products: 騎士の長槍と、暦師のための星詠みの杖。祭礼に着る日輪の礼鎧には、金線を一筋ずつ打ち込んである。
+  music: {fileID: 8300000, guid: d8d9797e891e4519b0109335807ce3e1, type: 3}
+  volume: 0.42
+  field: {fileID: 11400000, guid: ab44c0a0c8e741bb9b37fb283cbcf90e, type: 2}
+  quests: {fileID: 11400000, guid: c113636a4e634cc48c921d318214762d, type: 2}
+  additionalFields:
+  - {fileID: 11400000, guid: a7d587ae44f2445e8b31aaf606f67854, type: 2}
+  development: 780
+  victoryGold: 100
+  victoryExp: 25
+  rivalElement: 1
+  rivalSpeed: 12
+  rivalMystery: 10
+  initialPan: 0.5
+  fountain: {x: 0.5, y: 0.5}
+  fountainRadius: 0
+  originalLight: 2
+  scenery: {fileID: 2800000, guid: fbcfa1e14ef74119b07174aa948118d2, type: 3}
+  facilities:
+  - id: storefront
+    caption: 武具店
+    service: 1
+    greetings:
+      morning: 朝日で刃の曇りを確かめているところだ。
+      evening: 西日を受けると、鎧の金線がよく見えるよ。
+      night: 星を読むのに、いい杖があるよ。
+    greeting: 騎士の槍に暦師の杖。手に取ってみるかい。
+    stock: []
+    keeper: {fileID: 2800000, guid: 08151b78106c42c1b3ba9cf106e99561, type: 3}
+    area: {serializedVersion: 2, x: 0.146, y: 0.266, width: 0.19, height: 0.202}
+  - id: inn
+    caption: 宿屋
+    service: 3
+    area: {serializedVersion: 2, x: 0.682, y: 0.24, width: 0.208, height: 0.211}
+  residents:
+  - caption: 暦師のラウル
+    portrait: {fileID: 2800000, guid: 08151b78106c42c1b3ba9cf106e99561, type: 3}
+    poses: {fileID: 2800000, guid: c42175a72168417eadc7b4ebda787d8b, type: 3}
+    feet: {x: 0.295, y: 0.56}
+    height: 0.112
+    columnX: {x: 217, y: 623, z: 1037}
+    rowY: {x: 412, y: 830, z: 1248}
+    greetings:
+      morning: 朝日が門をくぐる瞬間にね、影の先を一つ刻むんだ。
+      evening: あの雲が朱に染まる間だけ、星盤の細い刻みまでよく見える。
+      night: 君の故郷では、あの三つの星をどう呼ぶのかな。ここでは麦の穂と呼ぶよ。
+    dialogue:
+    - そこを動かないで。君の靴の先に、ちょうど正午の影が来ている。
+    - 春の初日は三日前と計算したんだがね。エルナの百合は今朝ようやく咲いたよ。
+    frameSize: 408
+    waist: 0.49
+    breathSeconds: 3.9
+    eyeA: {x: 225, y: 56}
+    eyeB: {x: 243, y: 59}
+    initialDelay: 2.2
+    gestures:
+    - name: 星盤の目盛りを読む
+      sequence:
+      - frame: 1
+        seconds: 0.34
+      - frame: 2
+        seconds: 1.24
+      - frame: 1
+        seconds: 0.35
+    - name: 旅人に手を振る
+      sequence:
+      - frame: 3
+        seconds: 0.31
+      - frame: 4
+        seconds: 0.32
+      - frame: 5
+        seconds: 0.29
+      - frame: 4
+        seconds: 0.31
+      - frame: 5
+        seconds: 0.26
+      - frame: 4
+        seconds: 0.36
+      - frame: 3
+        seconds: 0.23
+    - name: 会釈する
+      sequence:
+      - frame: 6
+        seconds: 0.28
+      - frame: 7
+        seconds: 0.24
+      - frame: 8
+        seconds: 0.61
+      - frame: 7
+        seconds: 0.23
+      - frame: 6
+        seconds: 0.28
+    - name: ひと息つく
+      sequence:
+      - frame: 6
+        seconds: 0.59
+      - frame: 7
+        seconds: 0.76
+      - frame: 6
+        seconds: 0.66
+  - caption: 聖堂騎士のエルナ
+    portrait: {fileID: 2800000, guid: af779749b82f463f90af98ffcd8532f5, type: 3}
+    poses: {fileID: 2800000, guid: 316b94d1989d449fbef82c5f789adf39, type: 3}
+    feet: {x: 0.689, y: 0.614}
+    height: 0.117
+    columnX: {x: 226, y: 623, z: 1024}
+    rowY: {x: 411, y: 829, z: 1247}
+    greetings:
+      morning: おはようございます。今朝いちばんの百合を、門に飾るところです。
+      evening: 夕暮れの巡礼者には白百合を渡します。暗い階段でも先を歩く人が見えますから。
+      night: 夜番の間は足音を数えています。長い階段ですもの、途中で止まったら迎えに行きます。
+    dialogue:
+    - 門番の槍は、見習いの頃からの相棒です。石段を上る杖にもなるんですよ。
+    - 旅の無事を願って、この一輪はあなたに。次に来たら、どこまで行ったか教えてくださいね。
+    frameSize: 406
+    waist: 0.51
+    breathSeconds: 3.18
+    eyeA: {x: 222, y: 69}
+    eyeB: {x: 250, y: 68}
+    initialDelay: 5.1
+    gestures:
+    - name: 百合の香りを確かめる
+      sequence:
+      - frame: 1
+        seconds: 0.34
+      - frame: 2
+        seconds: 1.24
+      - frame: 1
+        seconds: 0.35
+    - name: 旅人に手を振る
+      sequence:
+      - frame: 3
+        seconds: 0.31
+      - frame: 4
+        seconds: 0.32
+      - frame: 5
+        seconds: 0.29
+      - frame: 4
+        seconds: 0.31
+      - frame: 5
+        seconds: 0.26
+      - frame: 4
+        seconds: 0.36
+      - frame: 3
+        seconds: 0.23
+    - name: 会釈する
+      sequence:
+      - frame: 6
+        seconds: 0.28
+      - frame: 7
+        seconds: 0.24
+      - frame: 8
+        seconds: 0.61
+      - frame: 7
+        seconds: 0.23
+      - frame: 6
+        seconds: 0.28
+    - name: ひと息つく
+      sequence:
+      - frame: 6
+        seconds: 0.59
+      - frame: 7
+        seconds: 0.76
+      - frame: 6
+        seconds: 0.66

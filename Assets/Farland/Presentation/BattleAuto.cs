@@ -1,0 +1,179 @@
+using Farland.Core;
+using UnityEngine;
+using UnityEngine.UIElements;
+
+public sealed partial class BattleScreen
+{
+    const float AutoTurnDelay = .55f;
+    internal const int AutoContinueDelay = 3;
+    Button autoToggle,
+        continueButton;
+    VisualElement countdownBar;
+    bool autoEnabled,
+        // The player's choice. It survives returning to town and resumes on the
+        // next sortie unless a player action or a tutorial turns it off.
+        autoWanted,
+        applicationPaused,
+        lostFocus;
+    int autoStartFrame,
+        countdownNumber;
+    float autoRemaining;
+
+    void BindAuto()
+    {
+        autoEnabled = autoWanted = false;
+        autoToggle = Button("auto");
+        continueButton = Button("continue");
+        autoToggle.clicked += () =>
+        {
+            if (!inTown && duel != null && skillMenu == null && !intro.Showing)
+                SetAuto(autoWanted = !autoEnabled);
+        };
+        var mark = new VisualElement { name = "autoMark", pickingMode = PickingMode.Ignore };
+        mark.generateVisualContent += ctx =>
+        {
+            var pen = ctx.painter2D;
+            pen.fillColor = mark.resolvedStyle.color;
+            float y = mark.contentRect.height / 2;
+            for (int i = 0; i < 2; i++)
+            {
+                float x = i * 10;
+                pen.BeginPath();
+                pen.MoveTo(new Vector2(x, y - 8));
+                pen.LineTo(new Vector2(x + 10, y));
+                pen.LineTo(new Vector2(x, y + 8));
+                pen.ClosePath();
+                pen.Fill();
+            }
+        };
+        autoToggle.Add(mark);
+        countdownBar = new VisualElement
+        {
+            name = "autoProgress",
+            pickingMode = PickingMode.Ignore,
+        };
+        continueButton.Add(countdownBar);
+    }
+
+    // All actions, including continuing early, go
+    // through the manual battle paths. Timers stop in town; only the choice remains.
+    void SetAuto(bool enabled)
+    {
+        autoEnabled = enabled;
+        autoToggle.text = enabled ? "オート中" : "オート";
+        autoToggle.EnableInClassList("running", enabled);
+        autoStartFrame = Time.frameCount;
+        bool waiting = enabled && sequence == null && CanContinue;
+        autoRemaining = waiting ? AutoContinueDelay : AutoTurnDelay;
+        continueButton.EnableInClassList("counting", waiting);
+        countdownNumber = 0;
+        if (waiting)
+            ShowCountdown();
+        else
+            continueButton.text = "戦闘を続ける";
+    }
+
+    void ShowCountdown()
+    {
+        int seconds = Mathf.Clamp(Mathf.CeilToInt(autoRemaining - .0001f), 1, AutoContinueDelay);
+        if (countdownNumber != seconds)
+        {
+            countdownNumber = seconds;
+            continueButton.text = $"戦闘を続ける　{seconds}秒";
+        }
+        countdownBar.style.width = Length.Percent(
+            100 * Mathf.Clamp01(autoRemaining / AutoContinueDelay)
+        );
+    }
+
+    void ContinueBattle()
+    {
+        if (
+            inTown
+            || sequence != null
+            || !CanContinue
+            || ExplorationBusy
+            || ResupplyBeforeContinue()
+        )
+            return;
+        guide.LeaveResult();
+        ResetBattle(inventory.Equipment);
+    }
+
+    void StopAuto()
+    {
+        autoWanted = false;
+        if (autoEnabled)
+            SetAuto(false);
+    }
+
+    void ManualMove(Move move)
+    {
+        StopAuto();
+        Play(move);
+    }
+
+    void OnApplicationPause(bool paused)
+    {
+        applicationPaused = paused;
+        autoStartFrame = Time.frameCount;
+        // In a sortie the next settlement reads the stamina again.
+        if (!paused && inTown && home == null)
+            Cloud?.Refresh();
+    }
+
+    void OnApplicationFocus(bool focused)
+    {
+        lostFocus = !focused && !Application.isBatchMode;
+        autoStartFrame = Time.frameCount;
+    }
+
+    // Respect a tap begun before the timer ran out, even if the player releases
+    // after the deadline. Ask the panel which element holds each pointer instead of
+    // counting capture events: a control removed mid-press, such as a guide card,
+    // never reports its release, and a stale count would stop auto for good.
+    bool HoldingControl()
+    {
+        var panel = hud.panel;
+        if (panel == null)
+            return false;
+        for (int id = 0; id < PointerId.maxPointers; id++)
+            if (panel.GetCapturingElement(id) is VisualElement held && hud.Contains(held))
+                return true;
+        return false;
+    }
+
+    void TickAuto()
+    {
+        if (
+            !autoEnabled
+            || ExplorationBusy
+            || ShowingArrival
+            || sequence != null
+            || duel.RivalOpens
+            || arena.Introducing
+            || skillMenu != null
+            || HoldingControl()
+            || guide.DialogOpen
+            || applicationPaused
+            || lostFocus
+            || autoStartFrame == Time.frameCount
+        )
+            return;
+
+        // Capture uses a fixed frame clock. Animation speed never shortens the
+        // result screen's three seconds.
+        float elapsed = Time.captureDeltaTime > 0 ? Time.captureDeltaTime : Time.unscaledDeltaTime;
+        autoRemaining -= duel.Finished ? elapsed : elapsed * playbackSpeed;
+        if (autoRemaining > .0001f)
+        {
+            if (duel.Finished)
+                ShowCountdown();
+            return;
+        }
+        if (duel.Finished)
+            ContinueBattle();
+        else
+            Play(duel.AutoMove());
+    }
+}

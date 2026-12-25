@@ -1,0 +1,83 @@
+#recruitGuide {
+    -unity-font-definition: resource("ShipporiMincho-Bold");
+    color: #fff3da; font-size: 26px;
+}
+#recruitGuide.dimming { background-color: rgba(3,9,24,.69); }
+#guideSafe { position: absolute; left: 0; right: 0; top: 0; bottom: 0; align-items:center; justify-content:center; }
+#recruitGuide Label { padding:0; margin:0; -unity-text-align:middle-center; }
+#recruitGuide Button {
+    margin: 7px 0; padding: 2px 12px; flex-shrink: 0;
+    -unity-font-definition: resource("ShipporiMincho-Bold");
+    background-image: none; background-color:#142743;
+    color:#ffebbd; border-color:#a28657; border-width:2px; border-radius:2px;
+    font-size:27px; height:74px; width:100%; -unity-text-align:middle-center;
+}
+#recruitGuide Button.positive { background-color:#11535a; color:#fff2cc; border-color:#efcc88; }
+#recruitGuide Button.subtle { background-color:rgba(0,0,0,0); border-color:rgba(100,125,163,.42); color:#d7e1f4; font-size:24px; height:60px; }
+#recruitGuide Button:hover { background-color:#235573; color:#fff5d8; border-color:#efcf83; }
+#recruitGuide Button:active { background-color:#78482a; }
+#recruitGuide .guideDialog {
+    width:89%; max-width:660px; align-items:center; padding:35px 35px 24px;
+    background-color:rgba(9,21,44,.985); border-width:2px; border-color:#e7bd7e;
+}
+#commissionCrest { width:150px; height:150px; margin:0 0 8px; }
+#commissionCountry { color:#f1d49a; font-size:26px; letter-spacing:4px; }
+#commissionTitle, #skipTitle { color:#ffe2a5; font-size:47px; letter-spacing:8px; margin-top:8px; text-shadow:0 2px 4px #573712; }
+#commissionRule { width:82%; height:27px; margin:7px 0 17px; }
+#commissionName { color:#fff6df; font-size:33px; letter-spacing:3px; margin-bottom:15px; }
+#king { align-items:center; flex-shrink:0; margin-right:10px; }
+#kingIcon { width:148px; height:148px; }
+#recruitGuide #kingTitle { color:#ffde95; font-size:24px; letter-spacing:4px; margin-top:2px; }
+#advisorIcon { width:126px; height:126px; flex-shrink:0; margin-right:10px; }
+#skipMenu #advisorIcon { margin-right:0; }
+#commissionBriefing { flex-direction:row; align-items:center; width:100%; margin:6px 0 17px; }
+#recruitGuide #commissionBody { white-space:normal; font-size:24px; flex-grow:1; flex-basis:0; }
+#skipBody { white-space:normal; font-size:26px; width:100%; margin-bottom:17px; }
+#allowance {
+    flex-direction:row; align-items:center; justify-content:center; width:100%; padding:15px 0;
+    border-top-width:1px; border-bottom-width:1px; border-color:#b4975b;
+    background-color:#1a2b45; margin-top:5px;
+}
+#allowanceTitle { font-size:26px; color:#ebd6b4; margin-right:27px; }
+#allowanceAmount { font-size:38px; color:#ffdc83; }
+#allowanceNote { font-size:24px; color:#a4ecd4; margin:12px 0 24px; }
+#recruitGuide #acceptLetter { height:82px; font-size:32px; letter-spacing:5px; }
+#recruitGuide.shortGuide .guideDialog { padding:13px 30px 10px; }
+.shortGuide #commissionCrest { width:80px; height:80px; margin-bottom:3px; }
+.shortGuide #commissionCountry { font-size:24px; }
+.shortGuide #commissionTitle { font-size:39px; margin-top:2px; }
+.shortGuide #commissionRule { margin:0 0 4px; height:19px; }
+.shortGuide #commissionName { font-size:29px; margin-bottom:5px; }
+.shortGuide #kingIcon { width:96px; height:96px; }
+#recruitGuide.shortGuide #kingTitle { font-size:24px; margin-top:0; }
+.shortGuide #advisorIcon { width:98px; height:98px; }
+.shortGuide #commissionBriefing { margin:2px 0 7px; }
+#recruitGuide.shortGuide #commissionBody { font-size:24px; }
+.shortGuide #allowance { padding:4px 0; margin-top:2px; }
+.shortGuide #allowanceNote { margin:4px 0 8px; }
+#recruitGuide.shortGuide #acceptLetter { height:67px; }
+#lessonFrame, #lessonPointer { position:absolute; }
+#lessonFrame { border-width:4px; border-color:#ffdb72; border-radius:5px; }
+#lessonPointer { width:36px; height:23px; }
+#lessonTip {
+    position:absolute; left:0; top:0; width:94%; max-width:692px; flex-direction:row; align-items:center;
+    padding:9px 15px 12px 9px; border-width:2px; border-color:#e4bf7a;
+    background-color:rgba(9,23,45,.985);
+}
+#lessonTip.besideBook { width:38%; }
+#lessonSpeech { flex-grow:1; flex-basis:0; min-width:0; }
+#lessonHeader { flex-direction:row; align-items:center; margin-bottom:5px; }
+#recruitGuide #lessonTitle { font-size:25px; color:#ffe19c; flex-grow:1; -unity-text-align:middle-left; }
+#recruitGuide #lessonHeader Button { width:auto; margin:0 0 0 8px; height:52px; font-size:24px; border-width:1px; }
+#recruitGuide #lessonText { font-size:24px; color:#edf2ff; white-space:normal; -unity-text-align:middle-left; }
+#lessonTip.caution { background-color:rgba(44,22,33,.985); border-color:#ee9e69; }
+#recruitGuide .caution #lessonTitle { color:#ffbd85; }
+#encounterRow { flex-direction:row; align-items:center; margin-top:5px; border-top-width:1px; border-color:#48607a; padding-top:3px; }
+#lessonMimic, #lessonStag { width:46px; height:46px; margin-right:8px; }
+#recruitGuide #encounterName { font-size:24px; flex-grow:1; -unity-text-align:middle-left; }
+#recruitGuide #encounterPrize { font-size:24px; color:#ffde8a; }
+#recruitGuide.shortGuide #lessonTip { padding:6px 12px 9px 8px; }
+/* Leave room for the quest payout and the player's vitals in landscape. */
+#recruitGuide.shortGuide #lessonTip.areaRewards { max-width:1050px; }
+#recruitGuide.shortGuide #lessonText { font-size:24px; }
+#recruitGuide.shortGuide #lessonTitle { font-size:24px; }

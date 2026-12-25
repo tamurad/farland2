@@ -1,0 +1,179 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 4268bc98b7d340a9af46ead487da1013, type: 3}
+  m_Name: Safra
+  title: サフラ
+  subtitle: 赤砂の交易街
+  guide:
+    background: 赤砂の峠を越えた三つの隊商が、一つの泉を掘り当てた。荷を降ろして井戸を囲んだ時の輪が、そのまま広場の形になった。
+    features: 夜のうちに砂丘の形が変わる。旅立つ隊商は、井戸の縁に昨日の道筋を描き、次の旅人に風の癖を伝える。
+    residents: 隊商長のサディアが旅先で見つけた色を語り、染物師カイムが布の上に再現する。二人の次の目当ては北の湖の青だ。
+    specialty: 干した果実と松の実を包んだ薄焼きパン。ふたつに折って片手で食べられるので、荷を引く御者にも人気だ。
+    products: 砂をかぶっても抜きやすい剣と、隊商の護衛が使う長槍。砂蜥蜴の革で仕立てた胴鎧は昼の熱を逃がす。
+  music: {fileID: 8300000, guid: 2ebe332a3b0a45b6aac116089bab103a, type: 3}
+  volume: 0.42
+  field: {fileID: 11400000, guid: ab44c0a0c8e741bb9b37fb283cbcf90e, type: 2}
+  quests: {fileID: 11400000, guid: c113636a4e634cc48c921d318214762d, type: 2}
+  additionalFields:
+  - {fileID: 11400000, guid: a7d587ae44f2445e8b31aaf606f67854, type: 2}
+  development: 460
+  victoryGold: 100
+  victoryExp: 25
+  rivalElement: 1
+  rivalSpeed: 12
+  rivalMystery: 10
+  initialPan: 0.5
+  fountain: {x: 0.5, y: 0.5}
+  fountainRadius: 0
+  originalLight: 2
+  scenery: {fileID: 2800000, guid: 87bfe016416d44cba87a466722a2f811, type: 3}
+  facilities:
+  - id: storefront
+    caption: 武具店
+    service: 1
+    greetings:
+      morning: 朝市へようこそ。荷をほどいたところさ。
+      evening: 日暮れには、紅玉がひときわ映えるよ。
+      night: 夜の隊商かい。明かりを近くに寄せよう。
+    greeting: 剣も槍も、峠を越えてきた品だよ。
+    stock: []
+    keeper: {fileID: 2800000, guid: 98bbeece911540f29ed25bee0ef321d9, type: 3}
+    area: {serializedVersion: 2, x: 0.143, y: 0.27, width: 0.19, height: 0.208}
+  - id: inn
+    caption: 宿屋
+    service: 3
+    area: {serializedVersion: 2, x: 0.681, y: 0.27, width: 0.209, height: 0.202}
+  residents:
+  - caption: 隊商長のサディア
+    portrait: {fileID: 2800000, guid: 98bbeece911540f29ed25bee0ef321d9, type: 3}
+    poses: {fileID: 2800000, guid: d7aff1fa32b3449ca25bea1be7887dc1, type: 3}
+    feet: {x: 0.295, y: 0.576}
+    height: 0.113
+    columnX: {x: 209, y: 627, z: 1045}
+    rowY: {x: 414, y: 832, z: 1250}
+    greetings:
+      morning: 涼しいうちに水を詰めておきな。峠を越える頃には、ぬるい湯になるよ。
+      evening: 夕方になると、向こうの岩が赤く光る。遠くの隊商には帰りの目印になるんだ。
+      night: 今夜は風が静かだね。遠くで鳴っているのは、うちの駱駝の鈴だよ。
+    dialogue:
+    - 日陰へおいで。井戸水は一杯目を客人に、二杯目を自分に。それがここの流儀さ。
+    - 次はルセナまで行くんだ。カイムに湖の色を持ち帰れって言われてね。この瓶で足りるかしら。
+    frameSize: 412
+    waist: 0.5
+    breathSeconds: 3.42
+    eyeA: {x: 233, y: 64}
+    eyeB: {x: 254, y: 62}
+    initialDelay: 2.66
+    gestures:
+    - name: 水筒の栓を調べる
+      sequence:
+      - frame: 1
+        seconds: 0.34
+      - frame: 2
+        seconds: 1.24
+      - frame: 1
+        seconds: 0.35
+    - name: 旅人に手を振る
+      sequence:
+      - frame: 3
+        seconds: 0.31
+      - frame: 4
+        seconds: 0.32
+      - frame: 5
+        seconds: 0.29
+      - frame: 4
+        seconds: 0.31
+      - frame: 5
+        seconds: 0.26
+      - frame: 4
+        seconds: 0.36
+      - frame: 3
+        seconds: 0.23
+    - name: 会釈する
+      sequence:
+      - frame: 6
+        seconds: 0.28
+      - frame: 7
+        seconds: 0.24
+      - frame: 8
+        seconds: 0.61
+      - frame: 7
+        seconds: 0.23
+      - frame: 6
+        seconds: 0.28
+    - name: ひと息つく
+      sequence:
+      - frame: 6
+        seconds: 0.59
+      - frame: 7
+        seconds: 0.76
+      - frame: 6
+        seconds: 0.66
+  - caption: 染物師のカイム
+    portrait: {fileID: 2800000, guid: dbb207f858e340bda0f073f8f0283c3d, type: 3}
+    poses: {fileID: 2800000, guid: 0996e775db244362857419e4a7032b5b, type: 3}
+    feet: {x: 0.694, y: 0.638}
+    height: 0.09
+    columnX: {x: 209, y: 627, z: 1045}
+    rowY: {x: 409, y: 827, z: 1246}
+    greetings:
+      morning: 朝の光で確かめると、昨日の染めむらが丸見えだ。よし、もう一度。
+      evening: 今だ、布を広げてみよう。ほら、空と境目が分からなくなる。
+      night: 月夜に見ると、昼は同じ赤だった布が二色に分かれるんだ。面白いよね。
+    dialogue:
+    - この緋色、砂丘に沈む夕日をまねてみたんだ。指先まで染まっちゃったよ。
+    - 次は雪の街の青を染めてみたいな。サディアなら、どんな色か覚えてきてくれるよ。
+    frameSize: 406
+    waist: 0.415
+    breathSeconds: 3.93
+    eyeA: {x: 213, y: 61}
+    eyeB: {x: 235, y: 60}
+    initialDelay: 5.6
+    gestures:
+    - name: 緋色の織り目を広げる
+      sequence:
+      - frame: 1
+        seconds: 0.34
+      - frame: 2
+        seconds: 1.24
+      - frame: 1
+        seconds: 0.35
+    - name: 旅人に手を振る
+      sequence:
+      - frame: 3
+        seconds: 0.31
+      - frame: 4
+        seconds: 0.32
+      - frame: 5
+        seconds: 0.29
+      - frame: 4
+        seconds: 0.31
+      - frame: 5
+        seconds: 0.26
+      - frame: 4
+        seconds: 0.36
+      - frame: 3
+        seconds: 0.23
+    - name: 会釈する
+      sequence:
+      - frame: 6
+        seconds: 0.28
+      - frame: 7
+        seconds: 0.24
+      - frame: 8
+        seconds: 0.61
+      - frame: 7
+        seconds: 0.23
+      - frame: 6
+        seconds: 0.28
+    - name: ひと息つく
+      sequence:
+      - frame: 6
+        seconds: 0.59
+      - frame: 7
+        seconds: 0.76
+      - frame: 6
+        seconds: 0.66

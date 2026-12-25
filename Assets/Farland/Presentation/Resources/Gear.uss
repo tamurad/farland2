@@ -1,0 +1,227 @@
+/* Store and inventory retain the town scene and its safe-area insets. */
+#town.viewGear #townHeader, #town.viewGear #townCentre { display: none; }
+#town.viewGear #townPanel {
+    flex-grow: 1;
+    flex-shrink: 1;
+    min-height: 0;
+    max-width: 910px;
+    background-color: rgba(9,18,39,.26);
+    padding: 0;
+    border-width: 0;
+}
+#gearBanner, #gearTitleLine, #gearPurse, #slots, #gearFilters, #columnTitles, #columnName,
+#itemDetail, #itemStory, #rates, #attacks, #results, #gearActions {
+    flex-direction: row;
+    align-items: center;
+}
+#gearBanner { height: 184px; flex-shrink: 0; padding: 0 16px 0 12px; }
+#gearPortrait { width: 24%; align-self: stretch; }
+#gearHeading { flex-grow: 1; flex-basis: 0; padding-left: 11px; }
+#gearTitleLine { justify-content: space-between; }
+#gearTitle { color: #ffdf97; font-size: 43px; letter-spacing: 5px; }
+#gearPurse { padding: 2px 12px; background-color: rgba(9,18,39,.8); border-bottom-width: 1px; border-color: #d8b473; }
+#gearWallet { color: #ffdda0; font-size: 29px; -unity-font-definition: resource("Cinzel-Regular"); }
+#town #gearLocation { color: #ffe7be; font-size: 24px; margin-top: 5px; }
+#town #storeNote { font-size: 24px; color: #f9f4e3; margin-top: 10px; white-space: normal; }
+#town #storeNote.success { color: #96ffdc; }
+#slots { background-color: #0a152a; padding: 6px 13px; flex-shrink: 0; border-top-width: 2px; border-color: #dcb376; }
+#town #slots Button {
+    flex-direction: column;
+    flex-grow: 1;
+    flex-basis: 0;
+    margin: 3px;
+    height: 72px;
+    border-color: #485b79;
+    background-color: #12233f;
+    letter-spacing: 0;
+}
+#town #slots Button:hover { background-color: #233958; }
+#town #slots Button.selected {
+    border-color: #efc579;
+    border-bottom-width: 3px;
+    background-color: #174458;
+}
+#slotName { color: #ffdd98; font-size: 24px; letter-spacing: 3px; }
+#wornName { font-size: 24px; }
+#gearContent { flex-grow: 1; flex-basis: 0; min-height: 0; background-color: rgba(10,20,40,.965); }
+#gearTable { flex-grow: 1; flex-basis: 0; min-height: 0; padding: 0 16px; }
+#gearFilters { flex-shrink: 0; height: 60px; }
+#town #gearFilters Button {
+    flex-grow: 1;
+    flex-basis: 0;
+    font-size: 24px;
+    letter-spacing: 0;
+    background-color: #101f39;
+    border-width: 0 0 2px 0;
+    border-color: #3f5470;
+    height: 50px;
+    margin: 0 2px;
+    color: #d5dfef;
+}
+#town #gearFilters Button:hover { background-color: #263b5d; }
+#town #gearFilters Button.selected { background-color: #293e56; color: #ffdf98; border-color: #e5be7e; }
+#town #gearFilters Button:disabled { opacity: .42; }
+#town #gearFilters #localGear { color: #f7cc86; }
+#columnTitles {
+    padding: 0 19px 0 10px;
+    color: #e1c99f;
+    font-size: 24px;
+    background-color: #0c182f;
+    flex-shrink: 0;
+    height: 43px;
+    border-bottom-width: 1px;
+    border-bottom-color: #826d49;
+}
+#stockList { flex-grow: 1; min-height: 0; flex-basis: 0; }
+#town #stockList Button.stock {
+    justify-content: flex-start;
+    height: 68px;
+    margin: 0;
+    padding: 0 7px 0 6px;
+    background-color: #14243e;
+    border-width: 0 0 1px 4px;
+    border-radius: 0;
+    border-color: #14243e;
+    border-bottom-color: #2d405c;
+    letter-spacing: 0;
+    font-size: 24px;
+}
+#town #stockList Button.stock.alternate { background-color: #101f37; border-left-color: #101f37; }
+#town #stockList Button.stock:hover { background-color: #233b5e; }
+#town #stockList Button.stock.selected {
+    background-color: #1d4959;
+    border-left-color: #ffda8d;
+    border-bottom-color: #a88a5e;
+}
+#columnName { flex-grow: 1; flex-basis: 0; }
+#columnName #townIcon { margin-right: 6px; }
+#columnName #itemName { font-size: 24px; }
+#town #localTag { color: #f2c682; font-size: 24px; margin-left: 6px; }
+#columnKind, #columnElement, #columnPower, #columnWeight, #columnPrice, .rowPrice {
+    flex-shrink: 0;
+    -unity-text-align: middle-center;
+}
+#columnName #itemName.longName { font-size: 24px; }
+#columnKind { width: 76px; }
+#columnElement { width: 53px; }
+#columnPower, #columnWeight { width: 57px; }
+#columnPower.bonus { width: 118px; }
+#columnPrice, .rowPrice { width: 147px; -unity-text-align: middle-right; }
+.stock #columnKind { color: #ccdaeb; font-size: 24px; }
+.stock #columnPower, .stock #columnWeight, .rowPrice { -unity-font-definition: resource("NotoSansJP-Regular"); }
+.stock #columnPower.bonus { font-size: 24px; }
+.rowPrice { color: #ffda8c; font-size: 24px; }
+.rowPrice.largePrice { font-size: 24px; }
+.rowPrice.unavailable { color: #eb9e94; }
+.rowPrice.worn { color: #80efd4; }
+.rowPrice.owned { color: #becfe2; }
+.toneFire { color: #ff9f80; }
+.toneWater { color: #8bcfff; }
+.toneWind { color: #84e8c2; }
+.toneLight { color: #ffe196; }
+.toneDark { color: #d7b3ff; }
+.toneNeutral { color: #cdd8e6; }
+#town #noGear { margin-top: 70px; -unity-text-align: middle-center; color: #d3def1; font-size: 25px; }
+#gearPreview { flex-shrink: 0; background-color: #0c1931; padding: 0 16px; border-top-width: 2px; border-color: #d5b579; }
+#itemDetail { justify-content: space-between; padding: 9px 9px 5px; font-size: 24px; }
+#gearName { color: #ffdf9f; font-size: 30px; }
+#itemStory { padding: 4px 10px 11px; }
+#marketName { color: #bdcedf; font-size: 24px; width: 132px; -unity-text-align: middle-center; }
+#marketName.local { color: #ffdd96; }
+#town #flavor { border-left-width: 1px; border-color: #937949; flex-grow: 1; flex-basis: 0; padding-left: 18px; white-space: normal; color: #f4e7cb; font-size: 24px; }
+#rates, #attacks, #results { padding: 4px 0; background-color: #11223e; }
+#attacks { background-color: #182e4e; }
+#town #gearHint { font-size: 24px; -unity-text-align: middle-center; color: #c1d4ed; margin: 8px 0 5px; }
+#gearActions { flex-shrink: 0; padding: 4px 13px 16px; background-color: #0c1931; }
+#gearActions Button { flex-grow: 1.6; flex-basis: 0; font-size: 26px; background-color: #75332f; }
+#gearActions #back { flex-grow: 1; margin-top: 4px; font-size: 24px; }
+#gearActions.inventory Button { flex-grow: 1; font-size: 24px; }
+#gearActions.inventory #back { flex-grow: 1.12; font-size: 24px; }
+#gearActions #sell { background-color: #53442c; color: #f5dcab; }
+#gearActions #sell:disabled { color: #95a2ae; background-color: #26324b; }
+/* Keep the sell button under the cancel area when a confirmation opens. */
+#gearActions.inventory #cancelSale { flex-grow: 2.16; background-color: #1c3a51; }
+#gearActions #confirmSale { background-color: #873827; }
+#town #saleDetails { align-items: center; padding: 15px 0; }
+#saleItem { flex-direction: row; align-items: center; }
+#town #saleName { font-size: 30px; margin-left: 12px; color: #ffe5ab; }
+#town #saleQuestion { font-size: 28px; margin-top: 6px; color: #fff6e6; }
+#town #saleBalance { font-size: 24px; margin-top: 8px; color: #a5f4d7; }
+#town #saleEffect { font-size: 24px; margin-top: 8px; color: #d5dce8; white-space: normal; }
+#gearActions #toInventory { background-color: #185161; }
+#gearActions Button:hover { background-color: #924432; }
+#gearActions Button:disabled { background-color: #26324b; }
+#gearActions Button:active { background-color: #a65935; }
+
+/* Keep the filters and actions within reach on tablets and in landscape. */
+.compactStatus #gearBanner, #town.wide #gearBanner { height: 132px; }
+.compactStatus #gearTitle, #town.wide #gearTitle { font-size: 33px; }
+#town .compactStatus #storeNote, #town.wide #storeNote { font-size: 24px; margin-top: 4px; }
+#town .compactStatus #gearLocation, #town.wide #gearLocation { margin-top: 2px; font-size: 24px; }
+#town .compactStatus #slots Button, #town.wide #slots Button { height: 63px; }
+.compactStatus #gearFilters, #town.wide #gearFilters { height: 53px; }
+#town .compactStatus #gearFilters Button, #town.wide #gearFilters Button { height: 45px; }
+#town .compactStatus #stockList Button.stock, #town.wide #stockList Button.stock { height: 59px; }
+.compactStatus #itemStory { padding-bottom: 5px; }
+.compactStatus #gearActions { padding-bottom: 4px; }
+#town .compactStatus #gearActions Button, #town.wide #gearActions Button { height: 61px; }
+.compactStatus #rates, .compactStatus #attacks, .compactStatus #results { padding: 1px 0; }
+
+#town.wide.viewGear #townPanel { max-width: 1550px; }
+#town.wide #gearPortrait { width: 17%; }
+#town.wide #gearContent { flex-direction: row; }
+#town.wide #gearTable { min-width: 656px; padding: 0 10px; }
+#town.wide #gearPreview {
+    width: 46%;
+    padding: 0 9px;
+    border-top-width: 0;
+    border-left-width: 1px;
+    justify-content: center;
+}
+#town.wide #marketName { width: 132px; font-size: 24px; }
+#town.wide #gearName { font-size: 26px; }
+#town.wide #itemDetail, #town.wide #flavor, #town.wide #metricValue { font-size: 24px; }
+#town.wide #gearHint { font-size: 24px; white-space: normal; }
+#town.wide #gearActions { padding-bottom: 8px; }
+
+#town #gearFilters #compareWeapons { color:#9ef5ee; border-color:#669497; background-color:#163645; }
+#town #gearFilters #compareWeapons:hover { background-color:#285063; }
+#weaponStyles {
+    background-color:rgba(2,9,19,.83); align-items:center; justify-content:center;
+}
+#styleSheet {
+    background-color:rgba(12,25,48,.99); width:95%; max-width:760px;
+    border-color:#e4bd7e; border-width:2px; padding:22px;
+}
+#styleIntro, #styleColumns, #styleKind, #styleValues, #styleActions { flex-direction:row; align-items:center; }
+#styleIntro { justify-content:center; margin:0 0 14px; }
+#styleAdvisor { width:116px; height:116px; margin-right:22px; }
+#town #styleTitle { color:#ffdd98; font-size:38px; letter-spacing:3px; }
+#town #styleAdvice { color:#fff4dd; font-size:24px; }
+#styleColumns, #styleValues { padding:0 10px; }
+#styleColumns { background-color:#233554; height:50px; }
+#styleKind { width:20%; flex-shrink:0; }
+#town #styleColumns Label { font-size:24px; color:#dec79d; }
+#town #styleColumns #styleKind { -unity-text-align:middle-center; }
+#town #styleColumn, #town #styleHit, #town #styleCritical, #town #styleDamage, #town #styleSkill {
+    flex-basis:0; flex-grow:1; -unity-text-align:middle-center;
+}
+.weaponRow { padding:12px 0; border-bottom-color:#334561; border-bottom-width:1px; }
+.weaponRow.current { background-color:#1d3e50; }
+#town #styleValues { font-size:26px; color:#e9f3ff; }
+#town #familyName { color:#ffe3ab; font-size:25px; }
+#town #profileKnife #styleCritical, #town #profileHammer #styleDamage, #town #profileSpear #styleHit, #town #profileStaff #styleSkill { color:#7cebdc; }
+#town #styleComment { color:#d3e2f9; font-size:24px; margin:4px 0 0 13px; white-space:normal; }
+#town #styleNote { color:#f6d59c; font-size:24px; margin:18px 11px; white-space:normal; }
+#town #styleActions Button { flex-grow:1; flex-basis:0; height:74px; }
+#town #styleActions #skipStyles { flex-grow:.56; border-color:#687b98; color:#cfddfc; }
+#town #styleActions #closeStyles { background-color:#164a56; }
+#town.wide #styleSheet { padding:11px 18px; max-width:835px; }
+#town.wide #styleIntro { margin-bottom:6px; }
+#town.wide #styleAdvisor { width:90px; height:90px; }
+#town.wide #styleTitle { font-size:31px; }
+#town.wide #styleAdvice { font-size:24px; }
+#town.wide #styleColumns { height:38px; }
+#town.wide .weaponRow { padding:5px 0; }
+#town.wide #styleNote { margin:7px 11px; }
+#town.wide #styleActions Button { height:57px; }

@@ -1,0 +1,3 @@
+-- Local development seed, applied by `supabase db reset` after the migrations.
+-- Not applied to production. Master data (towns, gear, enemies, abilities, hunts) lives
+-- in the migrations because production needs it too.

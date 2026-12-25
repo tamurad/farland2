@@ -1,0 +1,249 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 4268bc98b7d340a9af46ead487da1013, type: 3}
+  m_Name: Haarlen
+  title: ハーレナ
+  subtitle: 花送りの街
+  guide:
+    background: 麦畑の真ん中に、夏も涸れない泉があった。道に迷った旅人を水場へ導くため、丘の粉ひきが風車の羽根を白く塗ったのが、街の始まりだ。
+    features: 旅立ちの朝には「花送り」をする。贈られた白花の一輪を泉に浮かべ、もう一輪を身につけて門をくぐる。泉に帰り道を覚えてもらうためだ。
+    residents: 花売りのミナは朝露の残るうちに花を摘む。鍛冶屋のガルは、どんなに安い剣の鞘にも花を挿す輪をつけてくれる。
+    specialty: 風車小屋のひきたて粉で焼く双子パン。丸い山を二つに割り、片方を見送る人と分け合う。
+    products: 泉のほとりで育つ白花と、麦わらを編んだ旅帽子。白花の剣や花冠の指輪にも、五枚の花びらが刻まれている。
+  music: {fileID: 8300000, guid: 380dcc55319fe45348f07b2cba726cd2, type: 3}
+  volume: 0.42
+  field: {fileID: 11400000, guid: ab44c0a0c8e741bb9b37fb283cbcf90e, type: 2}
+  quests: {fileID: 11400000, guid: c113636a4e634cc48c921d318214762d, type: 2}
+  additionalFields:
+  - {fileID: 11400000, guid: a7d587ae44f2445e8b31aaf606f67854, type: 2}
+  development: 150
+  victoryGold: 100
+  victoryExp: 25
+  rivalElement: 1
+  rivalSpeed: 12
+  rivalMystery: 10
+  initialPan: 0.5
+  fountain: {x: 0.504, y: 0.498}
+  fountainRadius: 0.083
+  floatingFlowers: 1
+  originalLight: 2
+  scenery: {fileID: 2800000, guid: d0115f6c76064e1995beaacd12f82445, type: 3}
+  facilities:
+  - id: storefront
+    caption: 武具店
+    service: 1
+    greetings:
+      morning: おはよう。打ちたての刃を見ていくかい？
+      evening: 夕日にかざすと刃筋がよく見えるぞ。
+      night: 遅くまでご苦労さん。火はまだ落としちゃいないよ。
+    greeting: 気に入ったものはあるかい？
+    stock: []
+    keeper: {fileID: 2800000, guid: a818710e6aba4b588c2a933cc5f04180, type: 3}
+    area: {serializedVersion: 2, x: 0.171, y: 0.235, width: 0.158, height: 0.218}
+  - id: inn
+    caption: 宿屋
+    service: 3
+    area: {serializedVersion: 2, x: 0.691, y: 0.243, width: 0.179, height: 0.195}
+  - id: apothecary
+    caption: 薬屋
+    service: 0
+    area: {serializedVersion: 2, x: 0.339, y: 0.298, width: 0.102, height: 0.123}
+  - id: chapel
+    caption: 礼拝堂
+    service: 0
+    area: {serializedVersion: 2, x: 0.569, y: 0.219, width: 0.119, height: 0.171}
+  - id: draper
+    caption: 仕立屋
+    service: 0
+    area: {serializedVersion: 2, x: 0.878, y: 0.338, width: 0.121, height: 0.186}
+  - id: items
+    caption: 道具屋
+    service: 0
+    area: {serializedVersion: 2, x: 0.034, y: 0.323, width: 0.13, height: 0.18}
+  - id: produce
+    caption: 青果店
+    service: 0
+    area: {serializedVersion: 2, x: 0.008, y: 0.568, width: 0.135, height: 0.115}
+  - id: florist
+    caption: 花屋
+    service: 0
+    area: {serializedVersion: 2, x: 0.878, y: 0.547, width: 0.118, height: 0.139}
+  residents:
+  - caption: 花売りのミナ
+    portrait: {fileID: 2800000, guid: 15f92a9912234aa9b3a520608d31b09e, type: 3}
+    poses: {fileID: 2800000, guid: f9efdfd6153343458fca4cf62eb34971, type: 3}
+    feet: {x: 0.73, y: 0.627}
+    height: 0.119
+    columnX: {x: 231, y: 623, z: 1015}
+    rowY: {x: 412, y: 829, z: 1247}
+    greetings:
+      morning: おはよう！　旅立ちの朝には、白い花を二輪。はい、あなたの分よ。
+      evening: もうこんなに影が伸びたのね。はい、夕暮れに一番よく映える白い花を二輪。
+      night: こんばんは。夜道でも見失わないように、白い花を二輪、あなたに。
+    dialogue:
+    - 風車が止まったらお昼の合図。ねえ、出発の前に白い花を二輪、受け取って。
+    - 一輪は泉に浮かべて、もう一輪は旅のお供に。こうして泉が帰り道を覚えてくれるの。
+    frameSize: 404
+    waist: 0.51
+    breathSeconds: 3.2
+    eyeA: {x: 205, y: 62}
+    eyeB: {x: 227, y: 56}
+    initialDelay: 2.1
+    gestures:
+    - name: 花の香りをかぐ
+      sequence:
+      - frame: 1
+        seconds: 0.28
+      - frame: 2
+        seconds: 1.11
+      - frame: 1
+        seconds: 0.31
+    - name: 手を振る
+      sequence:
+      - frame: 6
+        seconds: 0.2
+      - frame: 3
+        seconds: 0.21
+      - frame: 4
+        seconds: 0.31
+      - frame: 3
+        seconds: 0.24
+      - frame: 4
+        seconds: 0.34
+      - frame: 5
+        seconds: 0.36
+      - frame: 6
+        seconds: 0.22
+    - name: 髪の花を直す
+      sequence:
+      - frame: 8
+        seconds: 0.94
+      - frame: 1
+        seconds: 0.37
+    - name: 丘を見上げる
+      sequence:
+      - frame: 6
+        seconds: 0.27
+      - frame: 7
+        seconds: 1.23
+      - frame: 6
+        seconds: 0.32
+  - caption: 鍛冶屋のガル
+    portrait: {fileID: 2800000, guid: a818710e6aba4b588c2a933cc5f04180, type: 3}
+    poses: {fileID: 2800000, guid: fd6edd906a3a4ce7887ceceac2babcdb, type: 3}
+    feet: {x: 0.267, y: 0.537}
+    height: 0.106
+    columnX: {x: 222, y: 630, z: 1048}
+    rowY: {x: 410, y: 828, z: 1246}
+    greetings:
+      morning: 朝一番の仕事は、白花の剣に花を彫ることだ。朝露がついた花を手本にするんだよ。
+      evening: ほら、白花の剣を傾けてみな。彫った花のくぼみにだけ、夕日が残るだろう。
+      night: しっ、もう槌は振らんよ。夜はこうして、旅人の剣の鞘に花を挿す輪をつけるんだ。
+    dialogue:
+    - 白花の剣の鍔にはな、花送りの白花を一輪ずつ彫ってあるんだ。
+    - 買った品は「持ち物」に入るぞ。旅に出る前に、そこで装備を整えな。
+    frameSize: 404
+    waist: 0.5
+    breathSeconds: 4.3
+    eyeA: {x: 235, y: 52}
+    eyeB: {x: 251, y: 52}
+    initialDelay: 5.3
+    gestures:
+    - name: 腕を組んで笑う
+      sequence:
+      - frame: 2
+        seconds: 0.2
+      - frame: 6
+        seconds: 0.52
+      - frame: 7
+        seconds: 0.7
+      - frame: 6
+        seconds: 0.45
+      - frame: 2
+        seconds: 0.15
+    - name: 顎をなでる
+      sequence:
+      - frame: 2
+        seconds: 0.15
+      - frame: 3
+        seconds: 0.24
+      - frame: 4
+        seconds: 0.74
+      - frame: 5
+        seconds: 0.68
+      - frame: 3
+        seconds: 0.31
+      - frame: 2
+        seconds: 0.15
+    - name: うなずく
+      sequence:
+      - frame: 2
+        seconds: 0.18
+      - frame: 6
+        seconds: 0.58
+      - frame: 8
+        seconds: 0.42
+      - frame: 6
+        seconds: 0.33
+      - frame: 2
+        seconds: 0.17
+    - name: 手元を見る
+      sequence:
+      - frame: 1
+        seconds: 0.86
+      - frame: 2
+        seconds: 0.4
+  - caption: 旅人のルカ
+    portrait: {fileID: 2800000, guid: e36613a097c7484d906351eb2936001b, type: 3}
+    poses: {fileID: 2800000, guid: 132e187968924a7fb7c82d1aa0799c61, type: 3}
+    feet: {x: 0.443, y: 0.576}
+    height: 0.079
+    columnX: {x: 221, y: 626, z: 1032}
+    rowY: {x: 405, y: 824, z: 1241}
+    greetings:
+      morning: 朝露の残る草は滑るぞ。初陣なら、そよ風の草原で足慣らしをしていくといい。
+      evening: 夕日がまぶしいな。初陣なら西の石橋を避けて、そよ風の草原へ出るといい。
+      night: あの灯りの向こうがそよ風の草原だ。石橋では今も赤い鎧の追手が待っているぞ。
+    dialogue:
+    - 初陣なら、門の外のそよ風の草原がいい。石橋には赤い鎧の追手がいるぞ。
+    - 敵の強攻撃は３ターンごとだ。逃げ切れるかは五分五分、早めに決めな。
+    frameSize: 404
+    waist: 0.39
+    breathSeconds: 3.8
+    eyeA: {x: 231, y: 56}
+    eyeB: {x: 0, y: 0}
+    initialDelay: 8.6
+    gestures:
+    - name: 遠くを見る
+      sequence:
+      - frame: 1
+        seconds: 0.23
+      - frame: 2
+        seconds: 0.18
+      - frame: 3
+        seconds: 0.76
+      - frame: 4
+        seconds: 0.64
+      - frame: 3
+        seconds: 0.32
+      - frame: 2
+        seconds: 0.14
+    - name: 考え込む
+      sequence:
+      - frame: 6
+        seconds: 0.32
+      - frame: 8
+        seconds: 1.43
+      - frame: 6
+        seconds: 0.26
+    - name: 鞄を確かめる
+      sequence:
+      - frame: 5
+        seconds: 0.24
+      - frame: 7
+        seconds: 0.82
+      - frame: 6
+        seconds: 0.64

@@ -1,0 +1,176 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 4268bc98b7d340a9af46ead487da1013, type: 3}
+  m_Name: Nemris
+  title: ネムリス
+  subtitle: 月樹の里
+  guide:
+    background: 深い森で道に迷った薬師が、水面に映る月を頼りに大樹の下へたどり着いた。枝に掛けた一つの灯りが、夜市の始まりだ。
+    features: 満月の夜だけ花を落とす月樹が、里の屋根を覆っている。最初の一輪が泉に触れると、橋の両端から順に灯りがともる。
+    residents: 薬師セレンの店の隣では、星図師のユアンが旅人の話を聞いている。森を抜ける小道は、彼の描く星図にだけ載っているのだ。
+    specialty: 白い花びらを浮かべた月蜜茶。飲み干すと、器の底に描かれた星座が一晩だけ手のひらに映るという。
+    products: 月樹の蜜を固めた黒い琥珀と、花から紡ぐ細糸。夜露の法衣を織る職人は、月明かりで糸の太さを見分ける。
+  music: {fileID: 8300000, guid: c7dc00856b964c21b1e9cf85848c0cd9, type: 3}
+  volume: 0.42
+  field: {fileID: 11400000, guid: ab44c0a0c8e741bb9b37fb283cbcf90e, type: 2}
+  quests: {fileID: 11400000, guid: c113636a4e634cc48c921d318214762d, type: 2}
+  additionalFields:
+  - {fileID: 11400000, guid: a7d587ae44f2445e8b31aaf606f67854, type: 2}
+  development: 230
+  victoryGold: 100
+  victoryExp: 25
+  rivalElement: 1
+  rivalSpeed: 12
+  rivalMystery: 10
+  initialPan: 0.5
+  fountain: {x: 0.505, y: 0.49}
+  fountainRadius: 0.079
+  brazier: {x: 0, y: 0}
+  originalLight: 4
+  scenery: {fileID: 2800000, guid: eea9c9b3a8f743a6b9d689d3db8b83bd, type: 3}
+  facilities:
+  - id: storefront
+    caption: 武具店
+    service: 1
+    greetings:
+      morning: 朝露を集めて織った布ですよ。
+      evening: 灯りがともるまで、ゆっくり選んで。
+      night: 今夜の月明かりで、石の色をご覧ください。
+    greeting: 木陰は涼しいでしょう。ごゆっくり。
+    stock: []
+    keeper: {fileID: 2800000, guid: 75b0b1bfa3eb4729bf75637abe9ad03f, type: 3}
+    area: {serializedVersion: 2, x: 0.173, y: 0.209, width: 0.2, height: 0.22}
+  - id: inn
+    caption: 宿屋
+    service: 3
+    area: {serializedVersion: 2, x: 0.701, y: 0.216, width: 0.2, height: 0.22}
+  residents:
+  - caption: 夜市の薬師セレン
+    portrait: {fileID: 2800000, guid: 75b0b1bfa3eb4729bf75637abe9ad03f, type: 3}
+    poses: {fileID: 2800000, guid: bde9869ee8884f24826fc8613fc5cfef, type: 3}
+    feet: {x: 0.286, y: 0.548}
+    height: 0.114
+    columnX: {x: 207, y: 625, z: 1042}
+    rowY: {x: 414, y: 832, z: 1250}
+    greetings:
+      morning: 朝の月樹は、昨夜のことなど知らぬ顔。泉に浮いた花だけが、夜市の名残です。
+      evening: 枝の先をご覧なさい。夕日が隠れると、つぼみの縁がほのかに光るでしょう。
+      night: 月樹の下へようこそ。泉に花が落ちる音が聞こえたら、夜市の始まりですよ。
+    dialogue:
+    - 満月の夜にだけ、月樹は一輪ずつ花を落とします。薬師の市が立つ合図です。
+    - 今夜の花は首飾りに。黒い琥珀で包む前に、ひとつ願いを吹き込むのですよ。
+    frameSize: 410
+    waist: 0.5
+    breathSeconds: 4.07
+    eyeA: {x: 226, y: 62}
+    eyeB: {x: 246, y: 61}
+    initialDelay: 2.75
+    gestures:
+    - name: 薬瓶を透かす
+      sequence:
+      - frame: 1
+        seconds: 0.34
+      - frame: 2
+        seconds: 1.24
+      - frame: 1
+        seconds: 0.35
+    - name: 旅人に手を振る
+      sequence:
+      - frame: 3
+        seconds: 0.31
+      - frame: 4
+        seconds: 0.32
+      - frame: 5
+        seconds: 0.29
+      - frame: 4
+        seconds: 0.31
+      - frame: 5
+        seconds: 0.26
+      - frame: 4
+        seconds: 0.36
+      - frame: 3
+        seconds: 0.23
+    - name: 会釈する
+      sequence:
+      - frame: 6
+        seconds: 0.28
+      - frame: 7
+        seconds: 0.24
+      - frame: 8
+        seconds: 0.61
+      - frame: 7
+        seconds: 0.23
+      - frame: 6
+        seconds: 0.28
+    - name: ひと息つく
+      sequence:
+      - frame: 6
+        seconds: 0.59
+      - frame: 7
+        seconds: 0.76
+      - frame: 6
+        seconds: 0.66
+  - caption: 星図師のユアン
+    portrait: {fileID: 2800000, guid: 5f0d8c529f614c60bc00daf071c23b3e, type: 3}
+    poses: {fileID: 2800000, guid: 6f33d5de223742e39c674e52b00abeac, type: 3}
+    feet: {x: 0.7, y: 0.604}
+    height: 0.091
+    columnX: {x: 218, y: 626, z: 1033}
+    rowY: {x: 410, y: 828, z: 1246}
+    greetings:
+      morning: おはよう。空の星は消えたけど、昨夜の月蜜茶の星がまだ君の手に残っているね。
+      evening: 一番星、もう見つけたかい？　ほら、月蜜茶を飲んだ君の手のひらに、ひとつ。
+      night: 空と手のひら、見比べてごらん。月蜜茶で浮かんだその星座、ほら、あの枝の先だ。
+    dialogue:
+    - 月蜜茶を飲んだのかい？　ちょっと手のひらを見せて。……ほら、渡り鳥の星座だ。
+    - その星が消える前に、君の旅路を僕の星図に描き込んでおこう。道に迷った誰かのためにね。
+    frameSize: 405
+    waist: 0.364
+    breathSeconds: 4.2
+    eyeA: {x: 194, y: 65}
+    eyeB: {x: 211, y: 63}
+    initialDelay: 5.3
+    gestures:
+    - name: 目盛りを確かめる
+      sequence:
+      - frame: 1
+        seconds: 0.68
+      - frame: 2
+        seconds: 1.05
+      - frame: 1
+        seconds: 0.5
+    - name: 星の位置を考える
+      sequence:
+      - frame: 3
+        seconds: 0.52
+      - frame: 4
+        seconds: 0.67
+      - frame: 5
+        seconds: 1.23
+      - frame: 4
+        seconds: 0.52
+      - frame: 3
+        seconds: 0.3
+    - name: 月を観測する
+      sequence:
+      - frame: 6
+        seconds: 0.33
+      - frame: 7
+        seconds: 0.49
+      - frame: 8
+        seconds: 1.45
+      - frame: 7
+        seconds: 0.53
+      - frame: 6
+        seconds: 0.31
+    - name: 眼鏡を直す
+      sequence:
+      - frame: 1
+        seconds: 0.46
+      - frame: 3
+        seconds: 0.75
+      - frame: 4
+        seconds: 0.38

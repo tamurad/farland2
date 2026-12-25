@@ -1,0 +1,58 @@
+#town #tavernBackdrop { display:none; }
+#town.viewTavern #tavernBackdrop { display:flex; }
+#townMenu #commandTitle { font-size:24px; letter-spacing:0; }
+#townMenu Button { flex-direction:column; height:118px; }
+#townMenu #townIcon { margin-right:0; }
+#townMenu #innPrice { font-size:24px; }
+#townMenu #innIcon, #townMenu #tavernIcon { width:32px; height:32px; margin:0; }
+#townMenu #tavern { background-color:#422c28; }
+#townMenu #tavern:hover { background-color:#614031; }
+#town #tavernInfo { align-items:center; }
+#tavernIcon { width:48px; height:48px; flex-shrink:0; margin-right:6px; }
+#town #tavernState { color:#ffde94; font-size:24px; letter-spacing:0; }
+#town.viewTavern #townPanel {
+    background-color:rgba(29,19,24,.98); border-top-color:#efc583;
+    padding:20px 28px 24px;
+}
+#huntBoard { height:490px; margin:8px 0; }
+#town.wide #huntBoard { height:372px; }
+#town #huntBoard .huntEntry { justify-content:space-between; padding:5px 16px; height:114px; background-color:#382632; border-color:#9b7442; }
+#town #huntBoard .huntEntry:hover { background-color:#644134; }
+#town #entrySummary { flex-shrink:1; }
+#town #entryTitle { color:#ffe9be; font-size:28px; }
+#town #entryReward { color:#ffe4b8; font-size:24px; letter-spacing:0; white-space:normal; }
+#tavernHeading, #questNotice, #huntReward, #huntActions {
+    flex-direction:row; align-items:center; justify-content:space-between;
+}
+#town #questSeal {
+    color:#ffe8a5; background-color:#632329; padding:5px 21px;
+    border-color:#cf9655; border-width:1px; font-size:24px; letter-spacing:3px; margin-right:6px;
+}
+#town #questSeal.done { background-color:#16413f; color:#adf7c4; }
+#questNotice {
+    border-top-color:#926742; border-top-width:1px;
+    background-color:#322127; padding:14px; margin:10px 5px 0;
+}
+#questMonster { flex-shrink:0; width:184px; height:160px; margin-right:12px; }
+#questDetails { flex-grow:1; flex-basis:0; }
+#town #huntTitle { font-size:37px; color:#fff2d4; letter-spacing:3px; }
+#town #questStats { font-size:24px; color:#feb994; margin:4px 0 9px; }
+#town #huntStory { white-space:normal; font-size:24px; color:#ffefd9; }
+#huntReward {
+    margin:0 5px; background-color:#49312b; padding:13px 22px;
+    border-bottom-width:1px; border-bottom-color:#926742;
+}
+#town #huntAccess { color:#b4edff; font-size:27px; }
+#town #huntPay { color:#ffe2a1; font-size:24px; flex-shrink:1; white-space:normal; -unity-text-align:middle-right; }
+#town #huntLevel { color:#b4edff; font-size:24px; margin:12px 4px 0; -unity-text-align:middle-center; }
+#town.wide #huntLevel { margin-top:6px; }
+#town #huntHint { white-space:normal; color:#ffedba; font-size:24px; margin:13px 8px; -unity-text-align:middle-center; }
+#town #huntHint.caution { color:#ffce9c; }
+#huntActions Button { flex-grow:1; flex-basis:0; }
+#town #acceptHunt, #town #startHunt, #town #enterField { background-color:#81262b; color:#ffedc7; }
+#town #acceptHunt:hover, #town #startHunt:hover, #town #enterField:hover { background-color:#aa4237; }
+#town.wide.viewTavern #townPanel { padding:12px 25px 16px; }
+#town.wide #questNotice { padding:7px 12px; margin-top:5px; }
+#town.wide #questMonster { width:217px; height:163px; }
+#town.wide #huntHint { margin:8px; }
+#town.wide.viewTavern #townPanel Button { height:64px; }

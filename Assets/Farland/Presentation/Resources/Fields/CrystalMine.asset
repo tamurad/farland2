@@ -1,0 +1,22 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 5168d1c04deb4553961f50c6f21ede94, type: 3}
+  m_Name: CrystalMine
+  routeId: mine
+  title: 蒼晶の坑道
+  recommendedMinLevel: 20
+  recommendedMaxLevel: 0
+  equippedLevel: 10
+  exampleWeapon: 28
+  exampleArmor: 90
+  previewHorizon: 0.33
+  underground: 1
+  requiredQuest: blackhorn
+  jobPoints: 2
+  scenery: {fileID: 2800000, guid: e92445847952439e8d15d083cc822814, type: 3}
+  music: {fileID: 8300000, guid: a09527d0a389427c9ea4bf97b8f747c4, type: 3}
+  volume: 0.36
+  monsters: 0d0000000e0000000f00000010000000110000001200000013000000140000001500000016000000

@@ -1,0 +1,17 @@
+Library/
+Temp/
+Logs/
+UserSettings/
+obj/
+*.csproj
+*.sln
+.DS_Store
+
+# Supabase (前作 farland と同じ)
+supabase/.branches/
+supabase/.temp/
+supabase/snippets/
+supabase/scripts/dev_player_backup.sql
+supabase/scripts/dev_player_backup.err.log
+supabase/scripts/backups/
+.env

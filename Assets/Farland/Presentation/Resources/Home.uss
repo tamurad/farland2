@@ -1,0 +1,142 @@
+#homeScreen {
+    -unity-font-definition: resource("ShipporiMincho-Bold");
+    color: #fff6e4;
+    background-color: #091128;
+    font-size: 27px;
+    text-shadow: 0 2px 4px #091029;
+}
+#homeScreen Label { margin: 0; padding: 0; -unity-text-align: middle-center; }
+#homeSafe { flex-grow: 1; align-items: center; justify-content: space-between; }
+#wordmark { align-items: center; margin-top: 7%; width: 100%; }
+#titleStar { width: 59px; height: 59px; }
+#homeScreen #farland, #homeScreen #history {
+    -unity-font-definition: resource("Cinzel-Regular");
+    color: #ffe6ac;
+    text-shadow: 0 4px 9px #060e2b;
+    -unity-text-outline: 1px #c99750;
+}
+#homeScreen #farland { font-size: 101px; letter-spacing: 8px; margin-top: -16px; }
+#subtitleLine, #resumeDetail, #nameLabels, #pledges, #registrationActions {
+    flex-direction: row;
+    align-items: center;
+    justify-content: center;
+}
+#subtitleLine { margin-top: -23px; }
+#homeScreen #history { font-size: 43px; letter-spacing: 11px; margin: 0 10px 0 21px; }
+#leftRule, #rightRule { width: 85px; height: 2px; background-color: #d6b268; }
+#startMenu { align-items: center; width: 79%; max-width: 570px; margin-bottom: 5%; }
+#homeScreen Button {
+    height: 88px; margin: 9px 0; padding: 0;
+    width: 100%; border-radius: 2px; border-width: 2px; border-color: #b5965d;
+    background-image: none; background-color: rgba(10,22,47,.95);
+    color: #fff4cf; font-size: 32px; letter-spacing: 4px;
+    flex-shrink: 0; justify-content: center; align-items: center;
+}
+#homeScreen Button.primary { background-color: rgba(20,57,86,.97); border-color: #ffdc90; color: #ffedbc; }
+#homeScreen Button:hover, #homeScreen Button:focus { background-color: #234e69; border-color: #ffe6a8; }
+#homeScreen Button:active { background-color: #81462e; }
+#homeScreen Button:disabled { opacity: .73; color: #babbca; background-color: #0a1328; border-color: #8a826f; }
+#homeScreen #resumeGame { height: 108px; flex-direction: column; }
+#resumeName, #noRecord { font-size: 24px; letter-spacing: 1px; color: #c6d2e1; }
+#resumeShield { width: 29px; height: 29px; margin-right: 7px; }
+#bottomRule { width: 288px; height: 26px; margin-top: 12px; }
+#homeScreen.short #wordmark { margin-top: 20px; }
+#homeScreen.short #startMenu { margin-bottom: 16px; }
+#homeScreen.wide #homeSafe {
+    padding: 0 6%; align-items: flex-end; justify-content: center;
+    background-color: rgba(6,13,34,.13);
+}
+#homeScreen.wide #wordmark, #homeScreen.wide #startMenu {
+    width: 540px; margin: 12px 0;
+}
+#homeScreen.wide #farland { font-size: 83px; }
+#homeScreen.wide #history { font-size: 36px; }
+#homeScreen.entering #homeSafe {
+    align-items: center;
+    justify-content: center;
+    background-color: rgba(3,9,27,.47);
+    padding: 0 16px;
+}
+#registration, #overwrite, #identityForm {
+    width: 95%; max-width: 726px; max-height: 98%; align-items: center;
+    background-color: rgba(9,21,44,.965); border-width: 1px; border-color: #e7be7e;
+    padding: 39px 26px 27px;
+}
+#entryTitle { color: #ffe0a1; font-size: 44px; letter-spacing: 4px; }
+#entryRule { width: 400px; height: 27px; }
+#entryHint { font-size: 24px; color: #cedaec; white-space: normal; max-width: 100%; }
+#nameLabels { width: 100%; justify-content: space-between; margin: 34px 0 10px; }
+#nameLabel, #pledgeLabel { font-size: 30px; letter-spacing: 4px; color: #ffe1a8; }
+#nameLimit { font-size: 24px; color: #bdc7db; }
+#homeScreen #playerName { width: 100%; margin: 0; padding: 0; }
+#homeScreen #playerName .unity-base-text-field__input {
+    margin: 0; padding: 6px 18px; height: 80px;
+    color: #fffbef; font-size: 34px; text-shadow: 0 0 0 rgba(0,0,0,0);
+    -unity-font-definition: resource("NotoSansJP-Regular");
+    border-color: #8f9cb4; border-width: 2px; border-radius: 1px;
+    background-color: #060e20; -unity-text-align: middle-center;
+    --unity-cursor-color: #ffe5ac; --unity-selection-color: #3a5c86;
+}
+#homeScreen #playerName .unity-base-text-field__input:focus { border-color: #ffdc98; }
+#homeScreen #pledgeLabel { align-self: flex-start; margin: 32px 0 9px; }
+#pledges { width: 100%; justify-content: space-between; }
+#homeScreen #pledges .nation {
+    flex-direction: column; height: 265px; width: 31.6%; margin: 8px 5px; padding-top: 7px;
+    border-color: #68748b; letter-spacing: 1px;
+}
+#homeScreen #pledges .Fire { background-color: #462132; }
+#homeScreen #pledges .Water { background-color: #122f57; }
+#homeScreen #pledges .Wind { background-color: #0f393b; }
+#homeScreen #pledges .nation:hover { border-color: #ffe1a3; }
+#homeScreen #pledges .nation.chosen { border-color: #ffdc88; border-width: 4px; }
+#homeScreen #pledges .Fire.chosen { background-color: #772e33; }
+#homeScreen #pledges .Water.chosen { background-color: #194e85; }
+#homeScreen #pledges .Wind.chosen { background-color: #125755; }
+#pledgeShield { width: 118px; height: 118px; margin-bottom: 8px; }
+#nationTitle { color: #efe7d6; font-size: 24px; }
+#nationName { color: #ffe5af; font-size: 28px; letter-spacing: 1px; }
+#homeScreen #chosenMark { color: #ffdf86; font-size: 24px; visibility: hidden; }
+#homeScreen .chosen #chosenMark { visibility: visible; }
+#homeScreen #pledgeHint { color: #fff3d5; font-size: 24px; margin: 12px 0 25px; }
+#homeScreen #registrationActions { width: 100%; justify-content: space-between; }
+#homeScreen #registrationActions Button.primary, #homeScreen #registrationActions #confirmOverwrite { margin-left: 12px; }
+#homeScreen #registrationActions Button { width: 63%; flex-shrink: 1; height: 85px; font-size: 29px; letter-spacing: 2px; }
+#homeScreen #registrationActions #backToName, #homeScreen #registrationActions #cancelNewGame, #homeScreen #registrationActions #cancelOverwrite { width: 32%; }
+#homeScreen #confirmOverwrite { background-color: #7a2b38; }
+#homeScreen #newIdentity { font-size: 29px; color: #ffe2a0; margin-top: 16px; }
+#homeScreen #oldIdentity { white-space: normal; margin: 22px 0 34px; font-size: 24px; }
+#homeScreen.short #registration, #homeScreen.short #overwrite, #homeScreen.short #identityForm { padding-top: 18px; padding-bottom: 14px; }
+#homeScreen.short #nameLabels, #homeScreen.short #pledgeLabel { margin-top: 14px; }
+#homeScreen.short #pledges .nation { height: 223px; }
+#homeScreen.short #pledgeShield { width: 98px; height: 98px; }
+#homeScreen.short #pledgeHint { margin: 6px 0 12px; }
+#homeScreen.short #entryTitle { font-size: 37px; }
+#homeScreen #portraitLabel, #homeScreen #elementLabel {
+    align-self: flex-start; margin: 24px 0 8px; font-size: 29px; letter-spacing: 3px; color: #ffe1a8;
+}
+#homeScreen #elementLabel { margin-top: 3px; }
+#identityForm #registrationActions { margin-top: 22px; }
+#homeScreen.short #portraitLabel { margin: 9px 0 3px; font-size: 26px; }
+#homeScreen.short #nameLabels { margin-bottom: 3px; }
+#homeScreen.short #nameLabel, #homeScreen.short #pledgeLabel { font-size: 26px; }
+#homeScreen.short #identityForm #registrationActions { margin-top: 9px; }
+#homeScreen.short #playerName .unity-base-text-field__input { height: 64px; }
+#homeScreen.short #registrationActions Button { height: 69px; }
+#homeScreen.short #entryHint { font-size: 24px; }
+#elements { width: 100%; flex-direction: row; justify-content: space-between; }
+#homeScreen #elements Button.element { width: 18%; margin: 8px 4px; flex-shrink: 1; height: 87px; font-size: 38px; border-color: #707d8d; }
+#homeScreen #elements .element.Fire { background-color: #6f252c; color: #ffb5a2; }
+#homeScreen #elements .element.Water { background-color: #173c6e; color: #a2dfff; }
+#homeScreen #elements .element.Wind { background-color: #154647; color: #a1ead0; }
+#homeScreen #elements .element.Light { background-color: #66502b; color: #ffe191; }
+#homeScreen #elements .element.Dark { background-color: #35295e; color: #d4b6ff; }
+#homeScreen #elements Button.element.chosen { border-width: 4px; border-color: #ffdb84; }
+#homeScreen #elements Button.element:hover { border-color: #ffe4b5; }
+#homeScreen #elementHint { font-size: 24px; margin-top: 10px; color: #ffe8b5; }
+#homeScreen #matchHint { font-size: 24px; margin: 4px 0 26px; color: #cedaec; white-space: normal; }
+#homeScreen.short #matchHint { margin-bottom: 12px; }
+#homeScreen.short #elements Button.element { height: 67px; }
+#chosenPortrait { width: 215px; height: 215px; margin-top: 14px; }
+#resumePortrait { position: absolute; width: 95px; height: 95px; left: 7px; bottom: 0; }
+#homeScreen #resumeDetail { margin-left: 58px; }
+#homeScreen #resumeName { font-size: 24px; letter-spacing: 0; }

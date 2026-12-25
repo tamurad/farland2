@@ -1,0 +1,394 @@
+#hud {
+    flex-grow: 1;
+    color: #fffae9;
+    font-size: 27px;
+    -unity-font-definition: resource("ShipporiMincho-Bold");
+    text-shadow: 0 2px 4px #090b1d;
+}
+.row { flex-direction:row; justify-content:space-between; }
+/* A dark plate keeps the line readable over any field or town backdrop. */
+.title {
+    align-self:center;
+    height:40px;
+    margin:6px 0 0;
+    padding:0 20px;
+    -unity-text-align:middle-center;
+    -unity-font-definition:resource("NotoSansJP-Regular");
+    text-shadow:0 1px 2px #000000;
+    color:#ffffff;
+    font-size:26px;
+    letter-spacing:0;
+    background-color:rgba(6,11,24,.94);
+    border-width:1px;
+    border-color:rgba(228,185,112,.85);
+    border-radius:20px;
+}
+.name { font-size:36px; letter-spacing:1px; -unity-text-outline:1px #161228; margin:0 16px 0 0; }
+#heroName.longName { letter-spacing: 0; font-size: 32px; }
+.identity {
+    flex-direction:row;
+    align-items:center;
+    height:46px;
+    font-size:24px;
+    color:#ffe3a9;
+}
+.identity .name { -unity-font-definition:resource("ShipporiMincho-Bold"); }
+.identity Label { padding:0; }
+#vitals {
+    background-color:rgba(7,15,33,.87);
+    padding:4px 0 2px;
+    border-bottom-width:1px;
+    border-bottom-color:rgba(228,185,112,.8);
+    -unity-font-definition:resource("NotoSansJP-Regular");
+}
+.meter {
+    flex-direction:row;
+    height:38px;
+    align-items:center;
+    font-size:27px;
+    color:#fffcf0;
+    text-shadow:0 1px 2px #040b1c;
+}
+.meter Label { padding:0; margin:0; }
+.resource { width:49px; font-size:26px; color:#ffdf9e; }
+.value { width:142px; -unity-text-align:middle-right; }
+.track {
+    flex-grow:1;
+    flex-basis:0;
+    height:16px;
+    border-radius:3px;
+    border-width:1px;
+    border-color:#b9a47d;
+    background-color:#28202d;
+    overflow:hidden;
+}
+/* Player above, enemy below. Both rows share one layout and fill from the left,
+   so the remaining HP of the two sides compares at a glance. */
+.combatant { flex-direction:row; align-items:center; padding:2px 22px; }
+.portrait {
+    width:112px; height:112px; flex-shrink:0; margin-right:14px;
+}
+.body { flex-grow:1; flex-shrink:1; flex-basis:0; }
+.figures { flex-direction:row; }
+.bars { flex-grow:1; flex-basis:0; }
+.powers { width:112px; margin-left:14px; flex-shrink:0; }
+.statLine { flex-direction:row; align-items:center; }
+.statIcon { width:30px; height:30px; margin-right:7px; flex-shrink:0; }
+#hud.compactBattle .statIcon { width:26px; height:26px; }
+#vitals.largeValues .value { width:164px; font-size:24px; }
+.powers .attribute {
+    height:38px; margin:0; padding:0; -unity-text-align:middle-left;
+    color:#fef6e1; font-size:29px;
+}
+.fill { height:100%; border-top-width:2px; border-top-color:rgba(255,255,255,.5); }
+#hero { background-color:#1ec8a0; }
+#rival { background-color:#e95657; }
+#manaFill, #rivalManaFill { background-color:#409af0; }
+#manaTrack, #rivalManaTrack { background-color:#0f1c35; border-color:#899dc7; }
+#battleProgress {
+    height:40px;
+    margin:3px 22px 0;
+    border-top-width:1px;
+    border-top-color:rgba(235,208,148,.3);
+    font-size:24px;
+}
+#battleProgress .resource { width:58px; font-size:24px; }
+#battleExpTrack { height:12px; margin:0 17px; }
+#battleExpFill { background-color:#edb949; }
+#battleExp { min-width:87px; }
+#battleNext { color:#ffe4ad; }
+#battleNext, #battleJobNext { min-width:149px; -unity-text-align:middle-right; }
+#battleTraining { margin:0 22px 4px; height:34px; font-size:24px; }
+#battleJobLevel { color:#91efda; }
+#battleTraining #battleJobPoints { color:#f1fff9; margin-left:23px; min-width:129px; }
+#battleJobTrack { height:12px; margin:0 17px; background-color:#102732; border-color:#6daba3; }
+#battleJobFill { background-color:#59d8b0; }
+#battleJobNext { color:#abf1dc; }
+#battleTraining.jobPromoted #battleJobLevel { color:#ffe082; text-shadow:0 0 5px #bb6014; }
+#arrival {
+    position:absolute; display:none; width:100%; height:134px; align-items:center;
+    justify-content:center; -unity-text-align:middle-center;
+}
+#arrival Label { margin:0; padding:0; }
+#arrivalKind {
+    -unity-font-definition:resource("Cinzel-Regular"); font-size:24px;
+    letter-spacing:5px; color:#a6ecff;
+}
+#arrivalTitle { font-size:64px; letter-spacing:6px; color:#efffff; text-shadow:0 1px 6px #338fda; }
+#arrival.treasure #arrivalKind { color:#ffdc95; }
+#arrival.treasure #arrivalTitle { color:#fff2bd; text-shadow:0 1px 6px #dc6e1c; }
+#hud.compactBattle #arrival { height:100px; }
+#hud.compactBattle #arrivalKind { font-size:24px; }
+#hud.compactBattle #arrivalTitle { font-size:44px; }
+#levelUp {
+    display:none;
+    position:absolute;
+    width:464px;
+    padding:6px 8px 12px;
+    border-width:2px;
+    border-color:#efd396;
+    border-radius:6px;
+    background-color:rgba(10,22,45,.96);
+}
+#rewards {
+    display:none;
+    position:absolute;
+    width:196px;
+    background-color:rgba(9,21,44,.94);
+    border-color:#f7d088;
+    border-width:2px;
+    border-radius:7px;
+    padding:6px 8px 9px;
+    -unity-text-align:middle-center;
+    -unity-font-definition:resource("NotoSansJP-Regular");
+}
+#rewards Label { margin:0; padding:0; }
+#loot { flex-direction:row; align-items:center; justify-content:center; }
+#coin { height:36px; width:36px; margin-right:6px; }
+#rewards #rewardItem { color:#ffebaf; font-size:24px; }
+#rewardGold { color:#ffdf85; font-size:34px; text-shadow:0 1px 4px #ad5913; }
+#rewardExp { color:#a1f1ff; font-size:28px; letter-spacing:1px; }
+#hud.compactBattle #rewards { padding:2px 8px 5px; }
+#hud.compactBattle #rewardGold { font-size:30px; }
+#hud.compactBattle #rewardExp { font-size:24px; }
+#rewards #rewardJob { color:#adffca; font-size:24px; letter-spacing:1px; }
+#hud.compactBattle #rewardJob { font-size:24px; }
+#hud #rewards.bounty #rewardGold { font-size:26px; }
+#hud #rewards.fortune { width:210px; padding-left:3px; padding-right:3px; }
+#hud #rewards.fortune #coin { display:none; }
+#hud #rewards.fortune #rewardGold { font-size:26px; }
+#hud #rewards.bounty #rewardExp { font-size:24px; letter-spacing:0; }
+#jobHeadline, #jobEvolution { flex-direction:row; justify-content:center; align-items:center; }
+#jobPromotion Label { margin:0; padding:0; }
+#jobPromotion #careerCrest { width:54px; height:54px; margin-right:8px; }
+#jobPromotionTitle { color:#ffdf84; font-size:33px; letter-spacing:2px; text-shadow:0 1px 6px #ab5c21; }
+#jobPromotion #jobLevelChange { color:#bcffe6; font-size:27px; margin-left:12px; }
+#oldJobName { color:#e0e7fb; font-size:29px; }
+#jobPromotion #jobArrow { color:#ffcf76; margin:0 13px; font-size:30px; }
+#newJobName { color:#ffe8a4; font-size:40px; letter-spacing:2px; text-shadow:0 1px 6px #b06422; }
+#newJobName.longName { font-size:36px; letter-spacing:1px; }
+#levelUp.dualPromotion #characterPromotion { margin-top:6px; border-top-width:1px; border-top-color:#ab8855; }
+#levelHeadline { flex-direction:row; justify-content:center; align-items:center; margin-bottom:3px; }
+#levelTitle {
+    color:#ffdd81; font-size:40px; letter-spacing:3px;
+    -unity-font-definition:resource("Cinzel-Regular");
+    text-shadow:0 1px 6px #b06422;
+}
+#levelChange { margin-left:16px; color:#fff1c4; font-size:32px; }
+#battleGains {
+    flex-direction:row; flex-wrap:wrap; justify-content:center;
+    -unity-font-definition:resource("NotoSansJP-Regular");
+}
+#battleGains .increase {
+    width:33.33%; flex-shrink:0; font-size:24px;
+    -unity-text-align:middle-center;
+    padding:0; margin:0; color:#fff8de;
+}
+#battleGains.manyGains .increase { font-size:24px; }
+/* Keep both the character and the gains visible in shorter viewports. */
+#hud.compactBattle #round { height:36px; margin-top:4px; border-radius:18px; font-size:24px; }
+#hud.compactBattle #auto, #hud.compactBattle #speed { height:39px; font-size:24px; }
+#hud.compactBattle .name, #hud.compactBattle #rivalName { font-size:30px; }
+#hud.compactBattle .identity { height:38px; font-size:24px; }
+#hud.compactBattle .portrait { width:87px; height:87px; }
+#hud.compactBattle .powers .attribute { height:32px; font-size:26px; }
+#hud.compactBattle .meter { height:32px; font-size:24px; }
+#hud.compactBattle .resource { font-size:24px; }
+#hud.compactBattle #battleProgress { height:34px; margin-top:1px; }
+#hud.compactBattle #battleTraining { height:30px; margin-bottom:2px; font-size:24px; }
+#hud.wideBattle #progressBars {
+    flex-direction:row; border-top-width:1px; border-top-color:rgba(235,208,148,.3);
+}
+#hud.wideBattle #battleProgress, #hud.wideBattle #battleTraining {
+    flex-basis:0; flex-grow:1; height:35px; margin:1px 20px 2px; border-top-width:0;
+}
+#hud.wideBattle #battleJobNext { min-width:119px; }
+/* Keep the actors above the controls when two promotions happen together. */
+#hud.wideBattle #levelUp.dualPromotion { width:880px; flex-direction:row; align-items:center; }
+#hud.wideBattle #levelUp.dualPromotion #jobPromotion { flex-grow:1; flex-basis:0; }
+#hud.wideBattle #levelUp.dualPromotion #characterPromotion {
+    width:434px; margin-top:0; border-top-width:0;
+    padding-left:8px; border-left-width:1px; border-left-color:#ab8855;
+}
+#hud.compactBattle #levelUp { padding:0 6px 4px; }
+#hud.compactBattle #levelHeadline { margin:0; }
+#hud.compactBattle #jobPromotion #careerCrest { width:40px; height:40px; }
+#hud.compactBattle #jobPromotionTitle { font-size:28px; }
+#hud.compactBattle #jobLevelChange, #hud.compactBattle #oldJobName { font-size:24px; }
+#hud.compactBattle #newJobName { font-size:32px; }
+#hud.compactBattle #levelTitle { font-size:28px; }
+#hud.compactBattle #levelChange { font-size:24px; }
+#hud.compactBattle .increase { font-size:24px; }
+#hud.compactBattle #footer { padding-bottom:14px; }
+#hud.compactBattle #info { margin:4px 0 12px; }
+#hud.compactBattle #commands Button, #hud.compactBattle #endActions Button { height:78px; }
+#effects { height: 0; }
+#effects .effect {
+    position: absolute;
+    top: 7px;
+    margin: 0;
+    padding: 5px 13px;
+    background-color: rgba(30, 19, 50, .92);
+    border-left-width: 3px;
+    border-left-color: #d59cff;
+    color: #f1d7ff;
+    font-size: 24px;
+    -unity-font-definition: resource("NotoSansJP-Regular");
+}
+#heroEffect { left: 22px; }
+#rivalEffect { right: 22px; }
+#footer { padding: 0 26px 26px; }
+#footer.guided #gauge, #footer.guided #info, #footer.guided #debuffOdds { opacity:0; }
+#gaugeRow { flex-direction:row; align-items:center; min-height:56px; }
+#gauge { height:40px; flex-grow:1; justify-content:center; margin:0 10px; }
+#gauge.charged { height:56px; }
+#skillStatus {
+    display:none;
+    -unity-text-align:middle-center;
+    margin:0;
+    padding:0;
+    color:#ffbda3;
+    font-size:28px;
+    letter-spacing:3px;
+    text-shadow:0 2px 3px #041129;
+}
+#gauge.charged #skillStatus { display:flex; }
+#hud.compactBattle #gaugeRow { min-height:46px; }
+#gauge.ready #skillStatus { color:#fff5bd; text-shadow:0 1px 5px #0876a7; }
+#hud.compactBattle #gauge.charged { height:44px; }
+#hud.compactBattle #skillStatus { font-size:25px; }
+#info {
+    -unity-text-align:middle-center;
+    letter-spacing:2px;
+    color: #ffe3aa;
+    font-size: 27px;
+    margin: 8px 0 16px;
+}
+#debuffOdds {
+    -unity-text-align: middle-center;
+    color: #f1d7ff;
+    font-size: 24px;
+    margin: -8px 0 12px;
+    -unity-font-definition: resource("NotoSansJP-Regular");
+}
+Button {
+    background-image:none;
+    background-color:rgba(18,30,55,.89);
+    color:#fff2d8;
+    border-width: 2px;
+    border-color:#b79b70;
+    border-radius: 5px;
+    height: 90px;
+    font-size: 33px;
+    letter-spacing:4px;
+    margin: 5px;
+    flex-grow:1;
+    -unity-font-definition: resource("ShipporiMincho-Bold");
+    -unity-text-align:middle-center;
+}
+Button:hover { background-color:#344261; }
+Button:active { background-color:#846040; }
+Button:disabled { opacity:.61; }
+#strongBlow { color:#ffda94; border-color:#d8a454; background-color:#4d3253; }
+#strongBlow:disabled { background-color:#191423; }
+#strongBlow.ready {
+    background-color:#ffd57c;
+    border-color:#fff2ba;
+    border-width:3px;
+    color:#24152b;
+    font-size:32px;
+    letter-spacing:0;
+    text-shadow:0 1px 1px #ffecbb;
+}
+#strongBlow.ready:hover { background-color:#ffe7a2; }
+#strongBlow.ready:active { background-color:#f0b45b; }
+#hud.compactBattle #strongBlow.charged { font-size:26px; }
+/* Fixed-width buttons beside the skill gauge. The gauge takes the rest of the row. */
+#speed, #auto {
+    flex-grow:0;
+    flex-shrink:0;
+    margin:0;
+    height:51px;
+    width:91px;
+    font-size:24px;
+    letter-spacing:1px;
+    -unity-font-definition: resource("NotoSansJP-Regular");
+}
+#auto { width:142px; padding:0 3px 0 28px; font-size:24px; letter-spacing:0; }
+#autoMark { position:absolute; top:50%; translate:0 -50%; left:10px; width:21px; height:23px; color:#e7c58a; }
+#auto.running { background-color:#14504d; border-color:#7bf0ce; color:#ebfff3; }
+#auto.running #autoMark { color:#87ffde; }
+#auto.running:hover { background-color:#206761; }
+#auto.running:active { background-color:#13534e; }
+#hud #endActions #continue.counting { font-size:28px; letter-spacing:1px; border-color:#f4ca84; }
+#autoProgress { display:none; position:absolute; left:0; bottom:0; height:5px; background-color:#ffdb88; }
+#continue.counting #autoProgress { display:flex; }
+#commands Button { flex-basis:0; padding:0; }
+#endActions Button { flex-grow: 1; flex-basis: 0; }
+#endActions #continue { flex-grow: 1.32; color: #ffefd1; background-color: #782b2e; }
+#endActions #continue:hover { background-color: #97412b; }
+#endActions #continue:active { background-color: #af5825; }
+#hud.fieldBattle #info { font-size: 26px; letter-spacing: 1px; }
+#hud .impact, #skill {
+    -unity-font-definition: resource("ShipporiMincho-Bold");
+    -unity-text-outline: 2px #33162e;
+    text-shadow: 0 4px 5px #35132b;
+}
+#branchLabel {
+    position:absolute;
+    left:52%;
+    width:45%;
+    color:#ffdf86;
+    -unity-font-definition:resource("NotoSansJP-Regular");
+    text-shadow:0 2px 3px #2e1008;
+    font-size:28px;
+    letter-spacing:3px;
+    -unity-text-align:middle-center;
+}
+#skill.branched {
+    color:#fff0b1;
+    -unity-text-outline:0.5px #33162e;
+}
+#skill {
+    position:absolute;
+    font-size:64px;
+    letter-spacing:6px;
+    color:#ffe1a0;
+    width:45%;
+    -unity-text-align:middle-center;
+}
+
+/* The job command opens above the field and leaves the turn untouched until selection. */
+#skillMenu { align-items:center; justify-content:center; background-color:rgba(3,9,23,.54); }
+#skillPanel {
+    width:94%; max-width:760px; padding:22px 26px;
+    background-color:rgba(12,24,46,.98);
+}
+#skillHead, #skillLine { flex-direction:row; align-items:center; }
+#skillHead #careerCrest { width:80px; height:80px; margin-right:10px; }
+#skillJob { font-size:36px; color:#ffe2a2; flex-grow:1; }
+#skillJob.longName { font-size:29px; }
+#skillMana { font-size:27px; color:#a8ecff; }
+#skillHelp { font-size:24px; color:#eadfc5; margin:2px 0 16px; -unity-text-align:middle-center; white-space:normal; }
+#skillMenu .skillRow {
+    flex-grow:0; flex-shrink:0; align-items:stretch; justify-content:center; flex-direction:column;
+    height:auto; min-height:108px; margin:4px; padding:10px 17px;
+    background-color:#1d304e; border-color:#8e805f; border-width:1px;
+    border-left-width:4px; border-left-color:#d4b57d; letter-spacing:0;
+}
+#skillMenu .skillRow:hover { background-color:#2d4865; border-color:#ffdc88; }
+#skillMenu .skillRow:active { background-color:#695033; }
+#skillMenu .skillRow:disabled { background-color:#142134; border-color:#52576a; opacity:.76; }
+#skillMenu .skillRow Label { -unity-text-align:middle-left; }
+#skillType { color:#ade6f5; font-size:24px; min-width:87px; }
+#skillTitle { flex-grow:1; font-size:30px; color:#ffedcb; }
+#skillPrice { font-size:24px; color:#9cddff; }
+#skillPrice.shortage { color:#ffac8e; }
+#skillDetail { color:#e6e3dd; font-size:24px; white-space:normal; -unity-font-definition:resource("NotoSansJP-Regular"); }
+#cancelSkills { flex-grow:0; font-size:28px; margin-top:16px; height:72px; }
+#hud.compactBattle #skillPanel { padding:10px 22px; }
+#hud.compactBattle #skillHead #careerCrest { width:62px; height:62px; }
+#hud.compactBattle #skillHelp { margin-bottom:7px; }
+#hud.compactBattle #skillMenu .skillRow { min-height:95px; padding:5px 14px; }
+#hud.compactBattle #cancelSkills { margin-top:9px; height:61px; }
+#effects .effect.guarded { color:#aef7ff; border-left-color:#7bcddb; background-color:rgba(9,35,55,.92); }

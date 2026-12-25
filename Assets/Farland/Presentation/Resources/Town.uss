@@ -1,0 +1,426 @@
+#town {
+    -unity-font-definition: resource("ShipporiMincho-Bold");
+    color: #fff8e7;
+    font-size: 28px;
+    text-shadow: 0 2px 3px #0c142d;
+}
+#townSafe { flex-grow: 1; align-items: center; }
+#town Label { margin: 0; padding: 0; }
+#townHeader {
+    flex-direction: row;
+    align-items: flex-start;
+    justify-content: space-between;
+    width: 100%;
+    padding: 32px 30px 0;
+}
+#place { align-items: center; text-shadow: 0 3px 5px #08102c; }
+#townTitle { font-size: 54px; letter-spacing: 6px; -unity-text-outline: 1px #30251d; }
+#subtitle { color: #ffe1a4; font-size: 24px; letter-spacing: 6px; }
+#rail { width: 273px; height: 24px; }
+#purse {
+    flex-direction: row;
+    align-items: center;
+    background-color: rgba(8,17,42,.87);
+    border-bottom-width: 2px;
+    border-bottom-color: #d6ad68;
+    padding: 5px 14px;
+}
+#wallet {
+    color: #ffe5af;
+    font-size: 31px;
+    letter-spacing: 2px;
+    -unity-font-definition: resource("Cinzel-Regular");
+}
+#townCentre { flex-grow: 1; min-height: 0; width: 100%; align-items: center; }
+#speaker { position: absolute; top: 0; bottom: -4px; left: 0; right: 0; }
+#townCentre.compact #speaker { top: -136px; left: 36%; right: 22%; }
+#town #townMessage {
+    max-width: 96%;
+    white-space: normal;
+    -unity-text-align: middle-center;
+    margin-top: 14px;
+    padding: 15px 32px;
+    color: #fff1cf;
+    background-color: rgba(15,27,55,.95);
+    font-size: 27px;
+}
+#town Button {
+    border-color: #ecd29b;
+    border-radius: 1px;
+    border-width: 1px;
+    background-color: #17294c;
+    color: #fff6df;
+    flex-direction: row;
+    align-items: center;
+    justify-content: center;
+    font-size: 28px;
+    letter-spacing: 2px;
+    padding: 0;
+    margin: 4px;
+    height: 72px;
+    flex-grow: 0;
+    flex-shrink: 0;
+}
+#townMenu #depart { background-color: #7c252c; border-color: #ffda8f; }
+#townPanel #back { background-color: #101c36; color: #e8d1aa; border-color: #897957; }
+#townMenu Button:hover, #townPanel Button:hover { background-color: #2c446d; }
+#townMenu Button:active, #townPanel Button:active, #townMenu #depart:active, #townPanel #back:active {
+    background-color: #925731;
+}
+#town Button:disabled { opacity: .60; }
+
+/* Keep the whole tap area invisible, including when the button has focus. */
+#town #field Button {
+    position: absolute;
+    background-image: none;
+    background-color: rgba(0,0,0,0);
+    border-width: 0;
+    margin: 0;
+}
+#field .townNpc {
+    flex-direction: column;
+    align-items: center;
+    justify-content: flex-start;
+}
+#field #talkMarker { width: 48px; height: 40px; }
+#field Button:hover #talkMarker, #field Button:focus #talkMarker { scale: 1.14 1.14; }
+#field Button:active #talkMarker { scale: 0.94 0.94; }
+#field .store {
+    justify-content: center;
+    align-items: flex-start;
+}
+#field #shopSign {
+    padding: 6px 22px;
+    margin-top: 8%;
+    background-color: rgba(16,26,48,.95);
+    color: #ffe0a0;
+    font-size: 25px;
+    border-color: #edcc88;
+    border-width: 1px;
+}
+#field Button:hover #shopSign, #field Button:focus #shopSign {
+    color: #fff7df;
+    background-color: #2c446d;
+    border-color: #ffe5a0;
+}
+#field Button:active #shopSign { background-color: #75422b; }
+
+#townHome, #townPanel { width: 100%; max-width: 910px; flex-shrink: 0; }
+#townHome { padding: 0 18px 20px; }
+#townStats, #identity, #vitals, #townExp, #townMenu, #answers {
+    flex-direction: row;
+    justify-content: space-between;
+    align-items: center;
+}
+#townStats { height: 137px; margin: 0 12px 9px; }
+#town #heroPortrait {
+    width: 164px;
+    height: 164px;
+    margin: -23px 16px 0 -13px;
+    background-image: none;
+    background-color: rgba(0,0,0,0);
+    border-width: 0;
+}
+#portraitImage { position: absolute; top: 0; bottom: 10px; left: 0; right: 0; }
+#town #statusLink {
+    position: absolute;
+    bottom: 0;
+    left: 5px;
+    right: 5px;
+    padding: 3px 0;
+    color: #ffde97;
+    background-color: rgba(9,23,47,.92);
+    border-top-width: 1px;
+    border-bottom-width: 1px;
+    border-color: #caac70;
+    font-size: 24px;
+    letter-spacing: 2px;
+    -unity-text-align: middle-center;
+}
+#town #heroPortrait:hover #statusLink, #town #heroPortrait:focus #statusLink { color: #fff3ce; background-color: #233f65; }
+#town #heroPortrait:active #statusLink { background-color: #75422b; }
+#details { flex-grow: 1; flex-basis: 0; }
+#playerTitle { font-size: 34px; letter-spacing: 2px; }
+#level { font-size: 27px; color: #ffe1a1; }
+#profession { color: #ffedc6; font-size: 25px; letter-spacing: 1px; }
+#identity.longJob #playerCrest { width: 28px; height: 28px; flex-shrink: 0; }
+#identity.longJob #playerTitle, #identity.longJob #level, #identity.longJob #profession {
+    font-size: 24px;
+    letter-spacing: 0;
+}
+#vitals { margin-top: 3px; font-size: 24px; -unity-font-definition: resource("NotoSansJP-Regular"); }
+#lifeGauge, #manaGauge { width: 48%; }
+#townHP { color: #d4fffb; }
+#townMP { color: #d2e7ff; }
+#healthTrack, #manaBar { height: 7px; margin: 5px 0 6px; background-color: #293d57; }
+#health, #mana { height: 100%; }
+#health { background-color: #65e5de; }
+#mana { background-color: #7dafff; }
+#townExp { color: #ffe3a1; font-size: 24px; -unity-font-definition: resource("NotoSansJP-Regular"); }
+#expTrack { flex-grow: 1; height: 6px; margin: 3px 14px 0; background-color: #594e3f; }
+#expFill { height: 100%; background-color: #ffd482; }
+#townMenu Button, #answers Button { flex-basis: 0; flex-grow: 1; }
+#townMenu Button { height: 85px; margin: 5px; }
+#commandTitle { font-size: 27px; letter-spacing: 1px; -unity-text-align: middle-center; }
+#townIcon { margin-right: 9px; flex-shrink: 0; }
+#innIcon { width: 48px; height: 48px; margin-right: 9px; flex-shrink: 0; }
+#restInfo { align-items:center; }
+#innPrice { font-size:24px; letter-spacing:0; color:#ffe4a2; -unity-font-definition:resource("NotoSansJP-Regular"); }
+#townMenu #innMenu:disabled { opacity: .8; background-color: #121f36; }
+#field #inn #shopSign { padding-left:16px; padding-right:16px; }
+
+#townPanel {
+    background-color: rgba(10,19,40,.97);
+    border-top-width: 3px;
+    border-top-color: #efd298;
+    padding: 14px 24px 22px;
+}
+#town #panelTitle { font-size: 37px; color: #ffde96; letter-spacing: 4px; margin: 0 10px 7px; }
+#town #dialogue { font-size: 30px; white-space: normal; margin: 10px 11px 24px; min-height: 100px; }
+#townPanel .resident {
+    justify-content: flex-start;
+    padding: 0 26px;
+    border-color: #7a776d;
+    height: 135px;
+}
+#bust { width: 130px; height: 130px; margin-right: 38px; }
+#residentName { font-size: 34px; letter-spacing: 3px; }
+#townPanel #back { margin-top: 9px; }
+#answers #back { margin-top: 4px; }
+
+
+#town.wide.conversation #townPanel {
+    position: absolute;
+    max-width: 840px;
+    width: 54%;
+    right: 32px;
+    bottom: 42px;
+}
+#town.wide.conversation #speaker { left: 12px; right: 55%; bottom: 0; }
+
+
+#townTools { align-items: flex-end; }
+#town #travel {
+    min-width: 193px;
+    height: 67px;
+    margin: 12px 0 0;
+    background-color: rgba(15,34,57,.94);
+    border-color: #e8c889;
+}
+#town #travel:hover { background-color: #255169; }
+#town #travel:active { background-color: #7c4826; }
+#compass { width: 41px; height: 41px; margin-right: 7px; }
+#travelLabel { color: #ffdf9d; font-size: 26px; }
+/* Shared scrollbar for gear lists, destinations and story text. */
+#town .unity-scroller { width: 13px; margin: 0; padding: 0; background-color: #0a142a; }
+#town .unity-scroller__low-button, #town .unity-scroller__high-button { display: none; }
+#town .unity-scroller .unity-base-slider { margin: 0; padding: 0; }
+#town .unity-scroller .unity-base-slider__tracker { background-color: #202f47; border-width: 0; }
+#town .unity-scroller .unity-base-slider__dragger { background-color: #cead73; border-color: #ffe09f; border-width: 1px; }
+
+#roster { height: 426px; }
+
+.metric { align-items: center; flex-grow: 1; flex-basis: 0; }
+#metricTitle { font-size: 24px; color: #e6d0a5; }
+#metricValue { font-size: 24px; -unity-font-definition: resource("NotoSansJP-Regular"); }
+
+/* Character details share the town's camera, music and safe area. */
+#town.viewStatus { background-color: rgba(8,15,37,.38); }
+#town.viewStatus #townHeader, #town.viewStatus #townCentre { display: none; }
+#town.viewStatus #townPanel {
+    flex-grow: 1;
+    flex-shrink: 1;
+    min-height: 0;
+    max-width: 920px;
+    background-color: rgba(6,15,36,.38);
+    padding: 0;
+    border-width: 0;
+}
+#statusScroll { flex-grow: 1; min-height: 0; }
+#statusPage { flex-grow: 1; flex-shrink: 0; }
+#statusHead {
+    flex-direction: row;
+    flex-grow: 3;
+    flex-shrink: 0;
+    min-height: 312px;
+    max-height: 440px;
+    align-items: center;
+}
+#statusPortrait { flex-grow: 1; flex-basis: 0; align-self: stretch; }
+#profile { width: 47%; padding: 18px 36px 20px 12px; align-items: stretch; }
+#statusTitle { -unity-text-align: middle-center; font-size: 24px; color: #ffdf9d; letter-spacing: 5px; }
+#statusRail { height: 26px; }
+#statusName { -unity-text-align: middle-center; font-size: 45px; color: #fff6df; letter-spacing: 3px; }
+#town #statusJob { -unity-text-align: middle-center; font-size: 24px; color: #ffdd9f; margin-bottom: 10px; }
+#statusVital, #statusSection, #physicalStats, #mentalStats, #attribute, .wornItem, #statusActions {
+    flex-direction: row;
+    justify-content: space-between;
+    align-items: center;
+}
+#statusVital { font-size: 24px; -unity-font-definition: resource("NotoSansJP-Regular"); }
+#statusTrack { height: 6px; background-color: #303c52; margin: 3px 0 8px; }
+#statusHPFill, #statusMPFill, #statusExpFill { height: 100%; }
+#statusHPFill { background-color: #65e5de; }
+#statusMPFill { background-color: #80adff; }
+#statusExpFill { background-color: #ffd482; }
+#gaugeTitle { color: #e3c890; font-size: 24px; }
+#statusBody, #statusActions { background-color: rgba(9,18,39,.97); }
+#statusBody {
+    padding: 10px 24px 8px;
+    border-top-width: 2px;
+    border-top-color: #e3bd75;
+    flex-shrink: 0;
+    flex-grow: 1;
+}
+#statusSection { height: 57px; padding: 0 6px; flex-grow: 1; }
+#sectionTitle { font-size: 29px; color: #ffdd97; letter-spacing: 3px; }
+#sectionRule { flex-grow: 1; margin: 3px 16px 0; height: 1px; background-color: #826d49; }
+#sectionNote { font-size: 24px; color: #c9d5ea; }
+#physicalStats, #mentalStats { height: 55px; flex-grow: 1; }
+#attribute { flex-grow: 1; flex-basis: 0; padding: 0 24px; font-size: 29px; }
+#attributeTitle { font-size: 24px; color: #c1d5f1; }
+#levelGains { flex-direction: row; flex-wrap: wrap; justify-content: center; color: #ffdc90; font-size: 24px; margin-top: 8px; }
+#town #levelGains Label { margin: 0 7px; flex-shrink: 0; }
+.wornItem { height: 64px; padding: 0 12px; font-size: 24px; flex-grow: 1; }
+#physicalStats, #equippedWeapon, #equippedAccessory, #statusRates, #statusDefense { background-color: #12233e; }
+#mentalStats, #equippedArmor, #statusAttacks { background-color: #0f1d36; }
+#equippedSlot { width: 128px; font-size: 24px; color: #e6d0a5; }
+#equippedIcon { width: 64px; align-items: center; }
+#equippedName { flex-grow: 1; }
+#equippedName.empty { color: #a7b7d0; }
+#equippedElement { width: 87px; color: #bfd9f7; font-size: 24px; }
+#equippedEffect { width: 114px; font-size: 24px; }
+#equippedWeight { width: 90px; font-size: 24px; -unity-text-align: middle-right; }
+#statusRates, #statusAttacks, #statusDefense { flex-direction: row; padding: 8px 0; flex-grow: 1; }
+#statusBody .metric { justify-content: center; }
+#statusVulnerability { flex-grow: 1.2; }
+#statusActions { padding: 12px 22px 20px; flex-shrink: 0; }
+#statusActions Button { flex-grow: 1; flex-basis: 0; height: 76px; }
+.compactStatus #statusHead { min-height: 286px; max-height: 340px; }
+.compactStatus #profile { padding: 2px 34px 4px 12px; }
+.compactStatus #statusTitle { font-size: 24px; }
+.compactStatus #statusRail { height: 17px; }
+.compactStatus #statusName { font-size: 33px; }
+#town .compactStatus #statusJob { font-size: 24px; margin-bottom: 2px; }
+.compactStatus #statusVital { font-size: 24px; }
+.compactStatus #statusTrack { height: 4px; margin: 1px 0 2px; }
+.compactStatus #statusBody { padding: 3px 20px 4px; }
+.compactStatus #statusSection { height: 36px; }
+.compactStatus #sectionTitle { font-size: 25px; }
+#town .compactStatus #levelGains { font-size: 24px; margin-top: 2px; }
+.compactStatus #physicalStats, .compactStatus #mentalStats { height: 41px; }
+.compactStatus #attribute { font-size: 25px; }
+.compactStatus .wornItem { height: 46px; }
+.compactStatus #statusRates, .compactStatus #statusAttacks, .compactStatus #statusDefense { padding: 1px 0; }
+.compactStatus #metricTitle { font-size: 24px; }
+.compactStatus #metricValue { font-size: 24px; }
+.compactStatus #statusActions { padding: 4px 18px 6px; }
+.compactStatus #statusActions Button { height: 64px; }
+#town.wide.viewStatus #townPanel { max-width: 1360px; }
+#town.wide #statusPage { flex-direction: row; }
+#town.wide #statusHead { flex-direction: column; flex-basis: 0; max-height: none; }
+#town.wide #statusPortrait { min-height: 270px; }
+#town.wide #profile { width: 84%; padding: 8px 16px 18px; }
+#town.wide #statusBody { width: 60%; flex-grow: 0; border-top-width: 0; border-left-width: 1px; border-left-color: #826d49; }
+
+/* Job training shares the portrait and navigation of the status screen. */
+#town #statusTraining { font-size:24px; color:#99e8eb; -unity-text-align:middle-center; margin-bottom:6px; }
+#town #statusJob { margin-bottom:0; }
+#town .compactStatus #statusTraining { font-size:24px; margin-bottom:2px; }
+#town #statusActions Button { font-size:25px; }
+#town #statusActions #abilities { border-color:#9ed7cb; color:#c1fff1; background-color:#194454; }
+#trainingPage { flex-grow:1; flex-shrink:0; }
+#jobHead { flex-direction:row; min-height:288px; max-height:480px; flex-grow:2; }
+#jobPortrait { align-self:stretch; flex-grow:1; flex-basis:0; }
+#jobProfile { justify-content:center; align-items:stretch; width:47%; padding:18px 28px 20px 10px; -unity-text-align:middle-center; }
+#jobName { color:#fff6df; font-size:41px; }
+#town #jobLevel { color:#ffdd9f; font-size:29px; margin-top:6px; }
+#town #jobBalance { color:#a5ffe6; font-size:29px; margin-top:13px; }
+#abilityBook, #trainingFoot { background-color:rgba(9,18,39,.97); }
+#abilityBook { border-top-width:1px; border-top-color:#826d49; flex-grow:1; flex-shrink:0; padding:22px 32px 20px; }
+#abilityBook #statusSection { flex-grow:0; }
+#trainingFoot { flex-shrink:0; padding-top:8px; }
+#jobProgress { flex-direction:row; justify-content:space-between; color:#fff3cf; font-size:24px; }
+#jobTotal { color:#a5ffe6; }
+#jobTrack { margin:12px 0 6px; height:10px; background-color:#233856; }
+#jobFill { background-color:#6cdebd; height:100%; }
+#town #jobRule { white-space:normal; color:#c5cfdf; font-size:24px; margin:6px 0 15px; }
+#town #abilityBook Button.abilityRow {
+    flex-grow:1; min-height:94px; height:auto; border-color:#39516a; background-color:#132746;
+    justify-content:space-between; padding:10px 14px 10px 18px; margin:5px 0; max-height:143px;
+}
+#town #abilityBook Button.technique { min-height:160px; max-height:242px; }
+#town .compactStatus #abilityBook Button.technique, #town.wide #abilityBook Button.technique { min-height:140px; }
+#techEmblem { width:79px; height:79px; margin-right:19px; flex-shrink:0; }
+#techInfo { flex-grow:1; flex-basis:0; margin-right:0; }
+#techLine { flex-direction:row; align-items:center; margin-bottom:8px; }
+#techLine #abilityTitle { font-size:35px; color:#fff3cc; flex-grow:0; }
+#town #techType { margin-left:20px; font-size:24px; color:#abe8ff; }
+#town #techDescription { font-size:24px; color:#d7e5f4; white-space:normal; -unity-text-align:middle-left; }
+#town #abilityBook Button.abilityRow:hover { background-color:#213957; }
+#town #abilityBook Button.abilityRow.selected { border-color:#f3d494; background-color:#2c3650; border-left-width:5px; padding-left:14px; }
+#town #abilityBook Button.abilityRow:active { background-color:#614633; }
+#abilityTitle { font-size:29px; flex-grow:1; }
+#abilityCost { width:17%; color:#ffd993; font-size:26px; -unity-text-align:middle-right; }
+.known #abilityCost { color:#9bf6c5; }
+/* Advanced jobs: skills and abilities wait for Strong Blow, the skill of the job below. */
+.locked #abilityCost { color:#e59a86; font-size:24px; }
+#town #abilityBook Button.abilityRow.locked #abilityTitle { color:#9aa4b6; }
+#town #jobInherited { white-space:normal; color:#ffdf98; font-size:24px; margin:0 0 9px; }
+#town #jobNote { -unity-text-align:middle-center; color:#f2dfbf; font-size:24px; padding:2px 18px; white-space:normal; }
+#town #jobNote.acquired { color:#a5ffe6; }
+#town #statusActions #learn { border-color:#eabd77; background-color:#783e23; color:#fff2cf; }
+#town #statusActions #learn:active { background-color:#a7672d; }
+#town #statusActions #learn:disabled { background-color:#172d40; }
+.compactStatus #jobHead { min-height:210px; max-height:299px; }
+.compactStatus #abilityBook { padding:14px 24px 10px; }
+#town .compactStatus #abilityBook Button.abilityRow { min-height:80px; height:auto; padding-top:4px; padding-bottom:6px; }
+.compactStatus #techLine { margin-bottom:0; }
+#town .compactStatus #jobRule { margin-bottom:3px; }
+#town .compactStatus #jobNote { font-size:24px; }
+#town.wide #trainingPage { flex-direction:row; }
+#town.wide #jobHead { flex-direction:column; flex-basis:0; max-height:none; }
+#town.wide #jobPortrait { min-height:230px; }
+#town.wide #jobProfile { width:100%; padding:12px 18px; }
+#town.wide #abilityBook { width:60%; flex-grow:0; border-top-width:0; border-left-width:1px; border-left-color:#826d49; }
+#town.wide #abilityBook Button.abilityRow { min-height:75px; }
+
+/* Stamina: one slim row above the commands, and the herb panel. */
+#town #staminaRow { height:46px; margin:0 5px 4px; padding:0 18px; justify-content:space-between; background-color:rgba(12,26,51,.95); border-color:#8fae7a; }
+#town #staminaRow:hover { background-color:#223d52; }
+#staminaValue { font-size:24px; color:#d9ffc0; letter-spacing:0; -unity-font-definition:resource("NotoSansJP-Regular"); }
+#staminaWait { font-size:24px; color:#cfe0c4; letter-spacing:0; min-width:150px; -unity-text-align:middle-right; -unity-font-definition:resource("NotoSansJP-Regular"); }
+#staminaTrack { flex-grow:1; height:7px; margin:0 18px; background-color:#2c3f38; }
+#staminaFill { height:100%; background-color:#a5e071; }
+#staminaPage { align-items:center; padding:8px 12px 16px; }
+#town #staminaPanelValue { font-size:40px; color:#d9ffc0; }
+#town #staminaPanelWait { font-size:24px; color:#cfe0c4; margin-bottom:12px; }
+#town #herbCount { font-size:32px; color:#ffe5af; margin-top:12px; }
+#town #herbLimit { font-size:24px; margin:4px 0; }
+#town #staminaNote { flex-shrink:0; font-size:24px; color:#c9d5ea; white-space:normal; -unity-text-align:middle-center; }
+#town #staminaNotice { font-size:26px; color:#ffde96; margin-top:12px; white-space:normal; -unity-text-align:middle-center; }
+#town #buyHerb { font-size:25px; letter-spacing:0; }
+#town #useHerb { border-color:#9ed78f; background-color:#234a2c; }
+
+/* Drills: one row per stat with its cap before and after. */
+#town #statusActions #drill { border-color:#9ed7cb; }
+#drillRow { flex-direction:row; align-items:center; flex-grow:1; min-height:44px; max-height:74px; padding:0 14px; border-bottom-width:1px; border-bottom-color:#2b405c; }
+.raised#drillRow { background-color:#1b3550; }
+.drillHeader#drillRow { min-height:34px; max-height:40px; }
+#drillName, #drillNow, #drillCap, #drillNext { font-size:25px; color:#c5cfdf; letter-spacing:0; -unity-font-definition:resource("NotoSansJP-Regular"); }
+#drillName { width:20%; color:#fff3cc; }
+#drillNow, #drillCap { width:22%; -unity-text-align:middle-right; }
+#drillNow.full { color:#ffd993; }
+#drillNext { width:36%; -unity-text-align:middle-right; }
+.raised #drillNext { color:#a5ffe6; }
+.drillHeader #drillName, .drillHeader #drillNow, .drillHeader #drillCap, .drillHeader #drillNext { font-size:24px; color:#96a6bf; }
+
+#expeditionStrip { flex-direction:row; align-items:center; }
+#town #expeditionStrip #staminaRow { flex-grow:1;flex-basis:0;padding:0 12px;margin-right:3px; }
+#town #journal {
+    height:46px; width:135px; flex-shrink:0; margin:0 5px 4px 4px; padding:0;
+    background-color:#192a47; border-width:1px; border-color:#d3b37a; border-radius:6px;
+    color:#ffe0a3; font-size:24px; letter-spacing:2px;
+}
+#town #journal.pending { background-color:#4c3151; color:#fff2b4; border-color:#f1d386; }
+#town #journal:hover { background-color:#304469; }

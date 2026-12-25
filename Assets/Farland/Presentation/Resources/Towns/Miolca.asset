@@ -1,0 +1,174 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 4268bc98b7d340a9af46ead487da1013, type: 3}
+  m_Name: Miolca
+  title: ミオルカ
+  subtitle: 潮路の港
+  guide:
+    background: 沖の小島でかがり火を守る一家のもとへ、浅瀬を歩いて薪を運ぶ人々がいた。舟と人の集まる岸に、やがて港ができた。
+    features: 潮が引くと、砕けた貝殻の白い道が灯台まで続く。道沿いの六本の杭が一本ずつ顔を出すたび、浜で鐘が鳴る。
+    residents: 灯台守のオルソは夜明けに灯りを消し、水先人のネレアに沖の様子を伝える。砂州は一晩で姿を変えるので、海図には炭で線を引く。
+    specialty: 浜の小鍋で煮る貝と香草のスープ。旅人が空の器を返すと、底に残った貝殻でその日の潮を占ってくれる。
+    products: 真珠色の貝細工と海水をはじく貝油。二枚貝で作る潮騒の耳飾りは、旅に出る人と帰りを待つ人が片方ずつ持つ。
+  music: {fileID: 8300000, guid: 39f5e7326a5948088958672275eb1aaf, type: 3}
+  volume: 0.42
+  field: {fileID: 11400000, guid: ab44c0a0c8e741bb9b37fb283cbcf90e, type: 2}
+  quests: {fileID: 11400000, guid: c113636a4e634cc48c921d318214762d, type: 2}
+  additionalFields:
+  - {fileID: 11400000, guid: a7d587ae44f2445e8b31aaf606f67854, type: 2}
+  development: 415
+  victoryGold: 100
+  victoryExp: 25
+  rivalElement: 1
+  rivalSpeed: 12
+  rivalMystery: 10
+  initialPan: 0.5
+  fountain: {x: 0.502, y: 0.515}
+  fountainRadius: 0.085
+  brazier: {x: 0, y: 0}
+  originalLight: 2
+  scenery: {fileID: 2800000, guid: fa9a90ca9d234edda82e784b5dc753d0, type: 3}
+  facilities:
+  - id: storefront
+    caption: 武具店
+    service: 1
+    greetings:
+      morning: おはよう。船が出る前に選んでいきな。
+      evening: 夕凪ね。ゆっくり見ていって。
+      night: 夜の磯には、長い槍が一本あるといいわ。
+    greeting: 潮が満ちる前に、ゆっくり選んでね。
+    stock: []
+    keeper: {fileID: 2800000, guid: cf52e6e93d444a06aa08c81d76a05167, type: 3}
+    area: {serializedVersion: 2, x: 0.144, y: 0.228, width: 0.2, height: 0.22}
+  - id: inn
+    caption: 宿屋
+    service: 3
+    area: {serializedVersion: 2, x: 0.674, y: 0.233, width: 0.2, height: 0.22}
+  residents:
+  - caption: 水先人のネレア
+    portrait: {fileID: 2800000, guid: cf52e6e93d444a06aa08c81d76a05167, type: 3}
+    poses: {fileID: 2800000, guid: e116f24454c14d48a95a3693892fa6f0, type: 3}
+    feet: {x: 0.262, y: 0.552}
+    height: 0.112
+    columnX: {x: 237, y: 638, z: 1041}
+    rowY: {x: 408, y: 826, z: 1244}
+    greetings:
+      morning: 朝一番の仕事は砂州の測り直し。昨日まっすぐだった道が、今日はほら、少し右。
+      evening: 夕日はきれいだけど、波の影で杭が見えにくいでしょ。鐘の音をよく聞いてね。
+      night: 灯台が海に金色の道を描いてる。歩いて渡れるのは貝殻の白い道のほうよ。
+    dialogue:
+    - ほら、沖の灯台まで歩けそうでしょう。あの白い道、朝は海の底にあったのよ。
+    - 錫杖の輪が六つ鳴ったら出発。帰りは五つ目で引き返して。靴を濡らすわよ。
+    frameSize: 404
+    waist: 0.5
+    breathSeconds: 3.50
+    eyeA: {x: 242, y: 66}
+    eyeB: {x: 262, y: 66}
+    initialDelay: 2.00
+    gestures:
+    - name: 海図を広げる
+      sequence:
+      - frame: 1
+        seconds: 0.34
+      - frame: 2
+        seconds: 1.24
+      - frame: 1
+        seconds: 0.35
+    - name: 旅人に手を振る
+      sequence:
+      - frame: 3
+        seconds: 0.31
+      - frame: 4
+        seconds: 0.32
+      - frame: 5
+        seconds: 0.29
+      - frame: 4
+        seconds: 0.31
+      - frame: 5
+        seconds: 0.26
+      - frame: 4
+        seconds: 0.36
+      - frame: 3
+        seconds: 0.23
+    - name: 会釈する
+      sequence:
+      - frame: 6
+        seconds: 0.28
+      - frame: 7
+        seconds: 0.24
+      - frame: 8
+        seconds: 0.61
+      - frame: 7
+        seconds: 0.23
+      - frame: 6
+        seconds: 0.28
+    - name: ひと息つく
+      sequence:
+      - frame: 6
+        seconds: 0.59
+      - frame: 7
+        seconds: 0.76
+      - frame: 6
+        seconds: 0.66
+  - caption: 灯台守のオルソ
+    portrait: {fileID: 2800000, guid: 0605716bca8d4594ba67e232d99a397e, type: 3}
+    poses: {fileID: 2800000, guid: e4726c11d648480ca7078bba05eabb10, type: 3}
+    feet: {x: 0.715, y: 0.606}
+    height: 0.092
+    columnX: {x: 213, y: 606, z: 999}
+    rowY: {x: 415, y: 833, z: 1251}
+    greetings:
+      morning: ふう、沖の灯りを消してきたところだ。今朝は潮がえらく速かったぞ。
+      evening: 影が灯台まで伸びたら、灯を入れに行く。道が出てるか、ここからでもわかるんだ。
+      night: ほら、沖の灯りが二つに見えるだろ。下の方は波に映った光だ。潮が上がってきたな。
+    dialogue:
+    - 灯台へ渡るのかい。足もとばかり見てると、潮に帰り道をさらわれるぞ。
+    - ほれ、あの白い杭だ。先っぽまで濡れていたら、今日は浜から灯りを眺めておいで。
+    frameSize: 413
+    waist: 0.35
+    breathSeconds: 4.8
+    eyeA: {x: 205, y: 49}
+    eyeB: {x: 223, y: 47}
+    initialDelay: 5.3
+    gestures:
+    - name: 灯りを点検する
+      sequence:
+      - frame: 1
+        seconds: 0.46
+      - frame: 2
+        seconds: 1.06
+      - frame: 1
+        seconds: 0.59
+    - name: 沖を見渡す
+      sequence:
+      - frame: 3
+        seconds: 0.34
+      - frame: 4
+        seconds: 0.26
+      - frame: 5
+        seconds: 1.42
+      - frame: 4
+        seconds: 0.34
+      - frame: 3
+        seconds: 0.38
+    - name: 芯を繰り出す
+      sequence:
+      - frame: 6
+        seconds: 0.38
+      - frame: 7
+        seconds: 0.93
+      - frame: 8
+        seconds: 0.36
+      - frame: 6
+        seconds: 0.34
+    - name: 帽子を直す
+      sequence:
+      - frame: 3
+        seconds: 0.46
+      - frame: 4
+        seconds: 0.55
+      - frame: 3
+        seconds: 0.36
