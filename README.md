@@ -24,6 +24,8 @@
 
 [蒼晶の坑道での10戦と宿泊（約1分37秒）](docs/mine.mp4) ・ [装備別の攻略目安と坑道の敵](docs/mine.md) ・ [酒場の討伐依頼](docs/hunts/offer.png) ・ [討伐報酬](docs/hunts/win.png)
 
+[暁鐘の神殿の攻略と報酬](docs/sanctuary.md) ・ [鎮鐘の獅子](docs/sanctuary/BellLion.png) ・ [暁光竜との戦闘](docs/sanctuary/SolarDragon.png) ・ [神殿の図鑑](docs/sanctuary/book.png)
+
 [ジョブLvアップ・習得・再出撃の動画](docs/jobs.mp4) ・ [ジョブPTと全18アビリティ](docs/jobs.md) ・ [ミミックと星冠の霊鹿の動画](docs/rare.mp4) ・ [槌と杖の戦闘動画](docs/weapons.mp4)
 
 [特殊遭遇5か所の動画（音声付き、約53秒）](docs/exploration/encounters.mp4) ・ [修行者の塔の分かれ道](docs/exploration/fork.png) ・ [大量のGold](docs/exploration/treasure.png) ・ [ジュエル](docs/exploration/jewels.png)
@@ -48,12 +50,13 @@ Unity 6000.4.9f1 でプロジェクトを開き、[Battle.unity](Assets/Farland/
 - **そよ風の草原（目安 Lv.1〜20）** は全8街の「出撃」から選べます。通常の報酬は16〜60 G、10〜30 EXP、ジョブPT +1です。
 - **酒場の討伐依頼** で「坑口を塞ぐ黒角獣」を受注し、討伐すると[蒼晶の坑道](docs/mine.md)が全街で解放されます。依頼報酬は3,000 Gのみで、戦闘分の45 EXPとジョブPT +1も入ります。所持金が20,000 Gに達すると[武器の買い替え](docs/hunts/weapon-advice.png)や防具の新調を案内し、戦力に応じて[宿泊](docs/tutorial/hunt-rest.png)や草原での育成を勧めます。先に挑むこともできます。
 - **蒼晶の坑道** は通常戦で435〜890 G、30〜45 EXP、特殊な魔物も含めて1勝ごとに **ジョブPT +2** です。初期装備では坑道はLv.20、黒角獣はLv.25が目安です。白花の剣と歩兵の胸甲を装備し、強打を使うならどちらもLv.10が目安です。
-- 通常の敵抽選では、草原と坑道の各10種がそれぞれ9.4%、[ミミック](docs/field/mimic-intro.png)が4%、[星冠の霊鹿](docs/field/stag-intro.png)が2%です。ミミックは25,000〜50,000G・100EXP、霊鹿は各地の通常敵の平均Goldの5倍（草原140G、坑道3,368G）・1,000EXPです。
-- **[モンスター図鑑](docs/bestiary.md)** は街の「探索録」とステータス画面から開けます。各フィールド固有の10種を倒して図鑑で報酬を受け取ると、所属国の王から草原では滋養草（スタミナ＋20）、坑道では霊気の丹（＋50）がもらえます。ミミックと星冠の霊鹿は共通の希少種です。
-- **街の「探索録」** から[特殊な場所23か所と幻の遭遇20種](docs/encounters.md)の記録、出現率と予兆、レア装備の強化・奉納・交換、フリマ、オート設定を開けます。特殊な場所は草原・坑道での連戦中に現れます。酒場の討伐は対象外です。
+- **[暁鐘の神殿](docs/sanctuary.md)** は坑道解放後に、酒場の「暁を閉ざす獅子」を達成すると全街から出撃できます。通常戦は2,600〜4,300 G、45〜60 EXP、ジョブPT +3です。残り火の剣と歩兵の胸甲で強打を使うならLv.35、初期装備なら通常戦はLv.45、獅子はLv.55が目安です。
+- 通常の敵抽選では、草原・坑道・神殿の各10種がそれぞれ9.4%、[ミミック](docs/field/mimic-intro.png)が4%、[星冠の霊鹿](docs/field/stag-intro.png)が2%です。ミミックは25,000〜50,000G・100EXP、霊鹿は各地の通常敵の平均Goldの5倍（草原140G、坑道3,368G、神殿17,350G）・1,000EXPです。
+- **[モンスター図鑑](docs/bestiary.md)** は街の「探索録」とステータス画面から開けます。各フィールド固有の10種を倒して図鑑で報酬を受け取ると、所属国の王から草原では滋養草（スタミナ＋20）、坑道では霊気の丹1個、神殿では霊気の丹2個（1個につき＋50）がもらえます。ミミックと星冠の霊鹿は共通の希少種です。
+- **街の「探索録」** から[特殊な場所23か所と幻の遭遇20種](docs/encounters.md)の記録、出現率と予兆、レア装備の強化・奉納・交換、フリマ、オート設定を開けます。特殊な場所は草原・坑道・神殿での連戦中に現れます。酒場の討伐は対象外です。
 - 特殊な場所に到着すると、[場所の全景とレア度、報酬の目安](docs/exploration/forest.png)を表示してから[現地での戦闘](docs/exploration/forest-fight.png)に移ります。[修行者の塔](docs/exploration/tower-arrival.png)では[塔内の修練場](docs/exploration/tower.png)で戦います。勝利後は[分かれ道の絵](docs/exploration/fork.png)の左半分か右半分をタップすると、[上り階段](docs/exploration/stairs.png)か[行き止まり](docs/exploration/dead-end.png)が分かります。
 - 戦闘上部にはプレイヤーと敵のHP・MP、剣の横に攻撃、盾の横に防御を表示します。[縦画面](docs/exploration/forest-fight.png)・[横画面](docs/exploration/wide.png)・[探索録](docs/exploration/journal.png)・[星図](docs/exploration/atlas.png)
-- 草原や坑道で勝つと左の「戦闘を続ける」で次の相手を抽選します。通常戦では[オート](#オート戦闘)がオンなら3秒後に次の相手に進みます。特殊な場所で戦った後や、ミミック・星冠の霊鹿との決着時にはオートが止まります。同じ魔物が続けて出ることもあります。残りHP・MPは連戦と帰還のどちらでも引き継ぎます。レベルアップすると最大値が上がります。右の「街に戻る」で出撃元の街に戻り、連戦の合計を確認できます。途中で負けたり逃げたりしても、それまでの勝利報酬は残ります。
+- 草原・坑道・神殿で勝つと左の「戦闘を続ける」で次の相手を抽選します。通常戦では[オート](#オート戦闘)がオンなら3秒後に次の相手に進みます。特殊な場所で戦った後や、ミミック・星冠の霊鹿との決着時にはオートが止まります。同じ魔物が続けて出ることもあります。残りHP・MPは連戦と帰還のどちらでも引き継ぎます。レベルアップすると最大値が上がります。右の「街に戻る」で出撃元の街に戻り、連戦の合計を確認できます。途中で負けたり逃げたりしても、それまでの勝利報酬は残ります。
 - **[スタミナ不足](docs/stamina/exhausted.png)** のときは「戦闘を続ける」を押せません。ボタンに次の回復までの時間を表示し、オートを解除します。スタミナが1回復すると[手動で連戦できます](docs/stamina/restored.png)。回復を待たずに「街に戻る」こともできます。[横画面の表示](docs/stamina/wide.png)
 - 街のBGMは出撃先を選ぶまで流れ、草原や坑道では各地の曲に切り替わります。帰還すると街のBGMに戻ります。
 
@@ -84,7 +87,7 @@ Unity 6000.4.9f1 でプロジェクトを開き、[Battle.unity](Assets/Farland/
 
 ### オート戦闘
 
-スキルゲージ左の **「オート」** を押すと、緑色の「オート中」に切り替わります。草原と坑道の通常戦では、勝利後に **「戦闘を続ける」の残り時間を3秒から数え、次の敵と戦います。** 倍速設定を変えても待ち時間は3秒です。
+スキルゲージ左の **「オート」** を押すと、緑色の「オート中」に切り替わります。草原・坑道・神殿の通常戦では、勝利後に **「戦闘を続ける」の残り時間を3秒から数え、次の敵と戦います。** 倍速設定を変えても待ち時間は3秒です。
 
 [<img src="docs/auto/on.png" alt="オート中" width="203">](docs/auto/on.png) [<img src="docs/auto/wait.png" alt="勝利後の3秒待機" width="203">](docs/auto/wait.png) [<img src="docs/auto/last.png" alt="倍速でも残り1秒まで表示" width="203">](docs/auto/last.png)
 
@@ -129,7 +132,7 @@ Unity 6000.4.9f1 でプロジェクトを開き、[Battle.unity](Assets/Farland/
 
 ## ジョブとアビリティ
 
-現在の職業で1勝するごとに **蒼晶の坑道ではジョブPT +2、草原・討伐依頼では+1** です。職業ごとの累計が **100、500、3,000、15,000 PT** に達すると、順にジョブLv.2〜5に上がります。見習い戦士以外は[職業名も進化](docs/jobs.md#職業名の進化)します。街の **キャラ画像 → アビリティ** で習得する能力を選び、必要なPTを使います。見習い戦士の技は2つです。**強打（10 PT）** は最大MPの25%で使う物理スキル（戦闘開始時から使え、使用後は3ターンで再使用）、**パリィ（100 PT）** は命中した敵の攻撃を5%で防ぐ自動効果です。PTを消費してもジョブLvと累計獲得PTは維持されます。
+現在の職業で1勝するごとに **暁鐘の神殿ではジョブPT +3、蒼晶の坑道では+2、草原・討伐依頼では+1** です。職業ごとの累計が **100、500、3,000、15,000 PT** に達すると、順にジョブLv.2〜5に上がります。見習い戦士以外は[職業名も進化](docs/jobs.md#職業名の進化)します。街の **キャラ画像 → アビリティ** で習得する能力を選び、必要なPTを使います。見習い戦士の技は2つです。**強打（10 PT）** は最大MPの25%で使う物理スキル（戦闘開始時から使え、使用後は3ターンで再使用）、**パリィ（100 PT）** は命中した敵の攻撃を5%で防ぐ自動効果です。PTを消費してもジョブLvと累計獲得PTは維持されます。
 
 [<img src="docs/jobs/promotion.png" alt="100勝してジョブLv.2" width="210">](docs/jobs/promotion.png)
 [<img src="docs/jobs/all.png" alt="累計110 PTで強打とパリィを習得し、残り0 PT" width="210">](docs/jobs/all.png)
@@ -201,8 +204,8 @@ Unity の **Farland → ハーレナから新しい街を作成** で [Haarlen.a
 | [BattleCloud.cs](Assets/Farland/Presentation/BattleCloud.cs) ・ [BattleExploration.cs](Assets/Farland/Presentation/BattleExploration.cs) | サーバーが決定した敵・予兆・報酬の表示、出撃と精算、分岐の選択 |
 | [BattleBestiary.cs](Assets/Farland/Presentation/BattleBestiary.cs) ・ [TownStamina.cs](Assets/Farland/Presentation/TownStamina.cs) | モンスター図鑑、国王からの報酬、スタミナ回復 |
 | [BattleJournal.cs](Assets/Farland/Presentation/BattleJournal.cs) ・ [BattleAtlas.cs](Assets/Farland/Presentation/BattleAtlas.cs) ・ [BattleRelics.cs](Assets/Farland/Presentation/BattleRelics.cs) | 探索録、星図、幻の回想、レア装備、フリマ |
-| [Opponent.cs](Assets/Farland/Core/Opponent.cs) | 草原と坑道の通常20種、特殊2種、黒角獣の能力、技名、報酬 |
-| [FieldStage.cs](Assets/Farland/Presentation/FieldStage.cs) と [MonsterArt.cs](Assets/Farland/Presentation/Combat/MonsterArt.cs) | 草原と坑道の描画、魔物の姿勢・移動・攻撃演出 |
+| [Opponent.cs](Assets/Farland/Core/Opponent.cs) | 草原・坑道・神殿の通常30種、特殊2種、黒角獣、鎮鐘の獅子の能力、技名、報酬 |
+| [FieldStage.cs](Assets/Farland/Presentation/FieldStage.cs) と [MonsterArt.cs](Assets/Farland/Presentation/Combat/MonsterArt.cs) | 草原・坑道・神殿の描画、魔物の姿勢・移動・攻撃演出 |
 | [BattleRolls.cs](Assets/Farland/Core/BattleRolls.cs) | 前作の乱数、物理・魔法のダメージ、命中と会心の判定 |
 | [Duel.cs](Assets/Farland/Core/Duel.cs) | オート時の行動選択と各ターンの処理、実ダメージと残りHPの記録、MP・弱体・勝敗の管理 |
 | [JobProgress.cs](Assets/Farland/Core/JobProgress.cs) ・ [TownAbilities.cs](Assets/Farland/Presentation/TownAbilities.cs) | ジョブ成長とアビリティの効果、習得画面 |
@@ -228,7 +231,7 @@ Unity の **Farland → ハーレナから新しい街を作成** で [Haarlen.a
 
 探索画面は `-checkEncounters` で確認できます。テスト用の空のPostgreSQLで `psql -X -v fixtures=1 -f Tests/PlayerData/verify.sql` を実行すると、架空のプレイヤーで取得した応答を `Logs/encounters.json` に出力します。Unityに `-checkEncounters -withEncounterFixtures` を指定すると、43か所の応答と2,842件の戦闘計算を照合し、夜空への出撃、6回の攻撃、精算、宝箱の開封、帰還を再生します。実プレイヤーのデータや認証トークンは使用しません。
 
-同じ `-v fixtures=1` で `Logs/bestiary.json` と `Logs/settings.json` も作成されます。`-checkBestiary -withEncounterFixtures` で図鑑、両フィールドの報酬受け取り、アイテム回復、[戦闘・遭遇・連鎖のデバッグ倍率](docs/player-data.md#デバッグ用の倍率)の表示と戦闘精算を検証できます。
+同じ `-v fixtures=1` で `Logs/bestiary.json`、`Logs/sanctuary.json`、`Logs/settings.json` も作成されます。`-checkBestiary -checkSanctuary -withEncounterFixtures` で図鑑、3フィールドの報酬受け取り、アイテム回復、[戦闘・遭遇・連鎖のデバッグ倍率](docs/player-data.md#デバッグ用の倍率)の表示と戦闘精算を検証できます。
 
 戦闘前のテロップ、戦闘用の背景、出現から戦闘開始までの時間は `-checkEncounterArt -withEncounterFixtures -screenshots` で43か所すべてを検査します。`-captureEncounters -withEncounterFixtures` では森、塔、夜空、魔境、前作の勇者の順に録画します。`-checkStamina` では最後の1戦、連戦の停止と回復、帰還までを検査します。
 
@@ -259,6 +262,7 @@ mkdir -p Logs
 | `-checkTutorial` | `-captureTutorial` | 三国の国王と案内役、50 Gでの初期装備購入、若葉竜からの逃走、草原10勝、武器種比較、隣の街の限定品、強打、レア遭遇、防具、酒場、討伐と坑道解放、スキップと再開 | `tutorial-replay/` |
 | `-checkHunts` | `-capturePreparation` | 400条件での討伐準備、武器と防具の購入・装備、回復と再戦、複数依頼、報酬の重複防止。録画は初期武器から討伐まで | `preparation-replay/` |
 | `-checkMine` | `-captureMine` | レベル別の勝率、通常10種の戦闘、特殊2種、ジョブPT +2、装備・宿泊・帰還、SQL照合用の出力 | `mine-replay/` |
+| `-checkSanctuary` | — | 8街からの出撃、依頼の順序、獅子の討伐、解放案内、装備別勝率、神殿10連戦、ジョブPT +3、SQL照合用の出力。`-withEncounterFixtures` で霊気の丹2個の受け取りも確認 | — |
 | `-checkResume` | — | 旧セーブの読み込み、広場の描画と操作、ホームへの往復 | — |
 | `-checkPlayers` | `-capturePlayers` | 9人それぞれの初戦、5武器で地上と空中の敵に攻撃、変更の保存と草原での再開確認 | `players-replay/` |
 | `-checkWorld` | `-captureWorld` | 登録、9種の顔、属性の補正、三国の国庫、8街の経路、再開と引き継ぎ | `world-replay/` |

@@ -60,9 +60,13 @@
 
 Goldは前作の `farland/supabase/seed.sql` と `farland/supabase/scripts/production_seed.sql` の `cave` の5種を参考にしました。ストームバットの435 G、雷狼の670 G、シャドウサーペントの635 G、アイスゴーレムの855 G、岩の巨人の890 Gが目安です。今作の通常10種を1体ずつ倒すと合計6,735 G、373 EXP、20ジョブPTです。
 
+## 次の出撃先
+
+黒角獣を倒すと酒場に「暁を閉ざす獅子」の依頼が加わります。鎮鐘の獅子を倒すと全街で[暁鐘の神殿](sanctuary.md)に出撃できます。通常の報酬は2,600〜4,300 G、45〜60 EXP、ジョブPT +3です。
+
 ## 依頼を追加する
 
-- [QuestCatalog.asset](../Assets/Farland/Presentation/Resources/QuestCatalog.asset) の `hunts` に依頼を追加します。保存に使う `id` は重複や再利用を避け、`title`、`brief`、`completed`、討伐先の `routeId`、対象の `target` を設定します。任意の `starterLevel` は初期装備での目安です。依頼が複数なら酒場に[一覧](hunts/test-board.png)が現れます。
+- [QuestCatalog.asset](../Assets/Farland/Presentation/Resources/QuestCatalog.asset) の `hunts` に依頼を追加します。保存に使う `id` は重複や再利用を避け、`title`、`brief`、`completed`、討伐先の `routeId`、対象の `target` を設定します。前提の依頼がある場合は `prerequisite` にそのIDを設定します。任意の `starterLevel` は初期装備での目安です。受注できる依頼や達成済みの依頼が合わせて複数なら酒場に[一覧](hunts/test-board.png)が現れます。
 - `gold` と `rewardItem` で報酬を指定します。Goldのみは `None`（−1）、[装備1点のみ](hunts/test-item.png)は0 G、[両方](hunts/test-both.png)も設定できます。装備は武器、防具、アクセサリから選べます。所持済みの品は重複しません。一覧の追加依頼と装備報酬は検証用です。
 - 新しい出撃先を解放する場合は [CrystalMine.asset](../Assets/Farland/Presentation/Resources/Fields/CrystalMine.asset) のように `requiredQuest` に依頼IDを設定し、街の `additionalFields` と `quests` に割り当てます。通常戦のレベル目安、装備例、1勝分の `jobPoints` は出撃先ごとに変えられます。
 - [再生テスト](../README.md#再生テスト)の `-checkHunts` は8街・5属性・5レベルと強打の有無を組み合わせた400条件、武器交換、回復、旧データでの再挑戦、未解放、受注、逃走、敗北、再開、複数依頼の報酬と再受注の防止を確認します。`-checkMine` は上の勝率と抽選、通常10種の連戦・宿泊、特殊2種、ジョブPT、[SQLとの比較用データ](player-data.md)を確認します。`-captureMine` の動画は全種を見られるように遭遇順だけを固定し、5戦後に一度宿泊しています。
