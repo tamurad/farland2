@@ -256,13 +256,8 @@ public static partial class BattleCheck
             ReadLabel("statusName") != name
             || !ReadLabel("statusCountry").Contains(Country.Fire.Name())
             || !ReadLabel("statusCountry").Contains("闇")
-            || ReadLabel("power")
-                != Mathf.RoundToInt(
-                        (bag.Stats.Attack + 5)
-                            * TownLayout.Load(screen.CurrentTown).TerrainFor(bag.Stats)
-                            / 100f
-                    )
-                    .ToString()
+            || ReadLabel("power") != (bag.Stats.Attack + 5).ToString()
+            || ReadLabel("powerGear") != "(+5)"
         )
             throw new Exception("Status differs from registered profile or attack");
         Press("changeIcon");

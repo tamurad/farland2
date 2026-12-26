@@ -102,11 +102,12 @@ namespace Farland.Presentation
             destination
             && (field == destination || Array.IndexOf(additionalFields, destination) >= 0);
 
-        // A stable, named opponent makes shop and status percentages comparable.
+        // Shop and status share an opponent and compare the same gear in every town.
+        // Battles and hunt simulations pass TerrainFor explicitly.
         public Opponent PreviewFoe => Opponent.Find(Species.Drake);
 
         public CombatStats Preview(PlayerStats player, Loadout equipment) =>
-            new(player, equipment, PreviewFoe, terrain: TerrainFor(player));
+            new(player, equipment, PreviewFoe);
 
         // The town's own element, whichever country controls it.
         public Element Element => MarketCatalog.Shared.Find(name)?.element ?? Element.Neutral;

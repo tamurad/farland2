@@ -683,9 +683,7 @@ namespace Farland.Presentation
                 string source = gear.Kind == WeaponKind.Staff ? "知力" : "基礎攻撃";
                 string extra = after.AttackBonus == 0 ? "" : $" ＋ 補正 {after.AttackBonus}";
                 info =
-                    after.Terrain == 100
-                        ? $"{source} {after.BaseAttack} ＋ 威力 {gear.PowerFor(personal)}{extra} ＝ {after.Attack}"
-                        : $"（{source} {after.BaseAttack} ＋ 威力 {gear.PowerFor(personal)}{extra}）× 街 {after.Terrain}% ＝ {after.Attack}";
+                    $"{source} {after.BaseAttack} ＋ 威力 {gear.PowerFor(personal)}{extra} ＝ {after.Attack}";
             }
             else if (
                 gear.Slot == EquipmentSlot.Accessory

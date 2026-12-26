@@ -816,6 +816,7 @@ public static partial class BattleCheck
             for (int i = 0; i < 6; i++)
                 yield return null;
             CheckBattleExperience();
+            CheckRewardAudio(true);
             if (
                 screen.Player.Training.Earned != points
                 || screen.Player.JobName != name

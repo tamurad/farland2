@@ -980,14 +980,10 @@ public static partial class BattleCheck
         yield return null;
         Capture("shop");
         string hint = doc.rootVisualElement.Q<Label>("gearHint").text;
-        int home = TownLayout.Load(screen.CurrentTown).TerrainFor(screen.Player);
         if (
             doc.rootVisualElement.Q<Label>("gearEffect").text != "威力 18"
-            || !hint.Contains(
-                home == 100 ? "14 ＋ 威力 18 ＝ 32"
-                    : home == 105 ? "14 ＋ 威力 18）× 街 105% ＝ 34"
-                    : "14 ＋ 威力 18）× 街 90% ＝ 29"
-            )
+            || !hint.Contains("14 ＋ 威力 18 ＝ 32")
+            || hint.Contains("× 街")
         )
             throw new Exception($"Shop is not showing flat power: {hint}");
         if (

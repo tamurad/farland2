@@ -27,7 +27,7 @@
 
 塔では[室内の床の上で戦う](exploration/tower-strike.png)。分かれ道の絵は左半分が左の道、右半分が右の道に対応する。矢印、アーチ、足元の床、階段の文字のどこをタップしても、その側の道に進む。サーバーからヒントが届いたとき（1/3）は最初から階段の方向が分かる。ヒントがないときは選んだ後に階段と行き止まりが現れる。次の出撃先はサーバーが確定する。
 
-勝利時は敵の上に獲得額・EXP・ジョブPTを実数で表示する。10万G以上、通常のミミック、黄金ラッシュの「大量」「超大量」では[宝箱から金貨が飛び出す](exploration/treasure.png)。ジュエルを得ると[赤い宝石が弾け](exploration/jewels.png)、[両方を獲得した場合](exploration/prize.png)は同時に表示する。レベルアップ時には[前作のレベルアップ音](../Assets/Farland/Presentation/Resources/lvup.mp3)が鳴る。
+勝利時は敵の上に獲得額・EXP・ジョブPTを実数で表示する。10万G以上、通常のミミック、黄金ラッシュの「大量」「超大量」では[宝箱から金貨が飛び出す](exploration/treasure.png)。ジュエルを得ると[赤い宝石が弾け](exploration/jewels.png)、[両方を獲得した場合](exploration/prize.png)は同時に表示する。レベルアップ時には[レベルアップのファンファーレ](../Assets/Farland/Presentation/Resources/lvup.wav)が鳴る。
 
 以降の頻度と日数は [Tests/Balance/encounters.py](../Tests/Balance/encounters.py) を使った設計上の試算。坑道だけを周回し、全戦勝利する前提なので、日数は最短側に出る。プレイヤーの実績は `game.reward` で確認する。
 

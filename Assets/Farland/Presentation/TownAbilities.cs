@@ -322,7 +322,6 @@ namespace Farland.Presentation
             var feedback = Text(foot, "", "jobNote");
             var actions = Box(foot, "statusActions");
             Choice(actions, "back", "ステータスへ", OpenStatus);
-            Choice(actions, "drill", "鍛錬", () => OpenDrill());
             var learn = Choice(actions, "learn", "", null);
             learn.clicked += () =>
             {

@@ -83,7 +83,7 @@ Unity 6000.4.9f1 でプロジェクトを開き、[Battle.unity](Assets/Farland/
 
 敵を倒した一撃は、残りHPを超えた分も含めて[実際のダメージ](docs/finishing-hit.png)を表示します。[撃破音](Assets/Farland/Presentation/Resources/Victory.wav)とともにコインが跳ね、敵の頭上に[獲得したGold・EXP・ジョブPT](docs/coins.png)が表示されます。大きな報酬には[宝箱とジュエルの演出](docs/exploration/prize.png)が加わります。戦闘前の[テロップ](docs/encounters.md#戦闘前のテロップ)には報酬の目安だけが出ます。
 
-[草原の動画](docs/field.mp4)では最初の撃破が約9秒、レベルアップが約62秒です。[前作のレベルアップ音](Assets/Farland/Presentation/Resources/lvup.mp3)に合わせて主人公の上に[レベルと上昇した能力値](docs/field/promotion.png)が表示されます。
+レベルアップ時には[1.8秒のファンファーレ](Assets/Farland/Presentation/Resources/lvup.wav)とともに、主人公の上に[レベルと上昇した能力値](docs/field/promotion.png)が表示されます。キャラLvとジョブLvが同時に上がっても1回だけ鳴ります。[草原の動画](docs/field.mp4)の約62秒にあるレベルアップの場面は音源変更前のものです。
 
 ### オート戦闘
 
@@ -136,6 +136,7 @@ Unity 6000.4.9f1 でプロジェクトを開き、[Battle.unity](Assets/Farland/
 
 - **メイン** は職業とジョブLvで自動的に決まります。見習い戦士のEXPアップは＋5%から始まり、ジョブLv.5で＋25%です。
 - **習得** は街のキャラ画像 →「アビリティ」から。各系統をLv.1から順に習得し、スキルは最上位の技を使えます。見習い戦士の強打は10 PT、パリィは100 PTです。
+- **[鍛錬](docs/jobs.md#鍛錬と能力の上限)** は、ステータス画面下の「アビリティ」の右隣から開きます。8つの基礎能力と現在の上限を確認し、ジョブPTで職業ごとに得意な能力の上限を上げられます。
 - **サブ設定** では習得済みのアビリティを1つ選べます。メインも熟練度で習得すると転職後にサブで使えます。現在のメインと同系統の効果は重複しません。
 
 [<img src="docs/jobs/mastery-status.png" alt="メインとサブの確認" width="210">](docs/jobs/mastery-status.png)
@@ -196,7 +197,7 @@ Unity の **Farland → ハーレナから新しい街を作成** で [Haarlen.a
 | [TownInventory.cs](Assets/Farland/Presentation/TownInventory.cs) | 戦闘結果と残りHP・MPの記録、宿泊、野宿、購入品、プロフィールと国庫の管理 |
 | [Equipment.cs](Assets/Farland/Core/Equipment.cs) | 装備マスタ、武器種別の補正、3枠の組み合わせ |
 | [CombatStats.cs](Assets/Farland/Core/CombatStats.cs) | 敵味方共通の8能力、装備・重量・属性相性を反映した戦闘計算 |
-| [TownStatus.cs](Assets/Farland/Presentation/TownStatus.cs) | キャラ画像から開くステータス画面、現在の装備と戦闘予測 |
+| [TownStatus.cs](Assets/Farland/Presentation/TownStatus.cs) | キャラ画像から開くステータス画面、基礎値・上限・装備補正と戦闘予測 |
 | [TownClock.cs](Assets/Farland/Presentation/TownClock.cs) と [TownStage.cs](Assets/Farland/Presentation/TownStage.cs) | 時間の区切り、街の背景や光の切り替え、住民の影と仕草 |
 | [TownGuide.cs](Assets/Farland/Presentation/TownGuide.cs) | 街名から開く街の説明 |
 | [TownTravel.cs](Assets/Farland/Presentation/TownTravel.cs) | 行き先、得意な武器、限定品の案内 |
@@ -274,6 +275,7 @@ mkdir -p Logs
 | `-checkWorld` | `-captureWorld` | 登録、9種の顔、属性の補正、三国の国庫、8街の経路、再開と引き継ぎ | `world-replay/` |
 | `-checkMastery` | — | 5段階の習得、サブの変更、EXP、4,620戦をSQLと照合するための出力。`-withEncounterFixtures` で購入・変更・再転職のDB応答も検証 | — |
 | `-checkJobs` | `-captureJobs` | 1勝目、10 PTと100 PTの判定、100勝目、110勝目、習得と再出撃、習得状態別のSQL照合用データ | `jobs-replay/` |
+| `-checkDrill` | — | 鍛錬の入口と上限の更新、装備補正、街の属性が有利・不利なときの表示 | — |
 | `-checkCareer` | `-captureCareer` | 坑道から転職へ、ジョブLv.1でのキャラLv.50到達、割合抽選と再転職 | `career-replay/` |
 | `-checkTechniques` | `-captureTechniques` | 4職の技とアビリティ、最大MPに対する使用回数、戦闘のSQL照合用データ | `techniques-replay/` |
 | `-checkSales` | `-captureSales` | 購入、売却の確認とキャンセル、装備中の売却拒否と変更後の売却。テストでは全119品を所持した状態も確認 | `sales-replay/` |

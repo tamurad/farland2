@@ -38,6 +38,8 @@ namespace Farland.Presentation
             Show(false);
             AddToClassList("viewStatus");
             var stats = bag.Stats;
+            var natural = stats.Natural;
+            var caps = stats.Caps;
             var equipment = bag.Equipment;
             var combat = map.Preview(stats, equipment);
 
@@ -77,14 +79,16 @@ namespace Farland.Presentation
                 "HP",
                 $"{bag.CurrentHp} / {stats.MaxHp}",
                 "statusHP",
-                100f * bag.CurrentHp / stats.MaxHp
+                100f * bag.CurrentHp / stats.MaxHp,
+                (natural.MaxHp, caps.MaxHp)
             );
             Gauge(
                 profile,
                 "MP",
                 $"{bag.CurrentMp} / {stats.MaxMp}",
                 "statusMP",
-                100f * bag.CurrentMp / stats.MaxMp
+                100f * bag.CurrentMp / stats.MaxMp,
+                (natural.MaxMp, caps.MaxMp)
             );
             Gauge(
                 profile,
@@ -95,20 +99,55 @@ namespace Farland.Presentation
             );
 
             var body = Box(page, "statusBody");
-            // The attack and defense below already include the town's element.
-            string terrain =
-                combat.Terrain == 100
-                    ? ""
-                    : $"　{map.Element.Name()}の街 攻防{combat.Terrain - 100:+0;−0}%";
-            Section(body, "能力値", $"経験値　{stats.Experience} EXP{terrain}");
+            string staff = equipment.Weapon.Kind == WeaponKind.Staff ? "杖は知力基準　" : "";
+            Section(body, "能力値", $"{staff}括弧内は装備補正　{stats.Experience} EXP");
             var physical = Box(body, "physicalStats");
-            Attribute(physical, "攻撃", combat.Attack, "power");
-            Attribute(physical, "防御", combat.Defense, "defense");
-            Attribute(physical, "速さ", combat.Speed, "townSpeed");
+            Attribute(
+                physical,
+                "攻撃",
+                combat.Attack,
+                natural.Attack,
+                caps.Attack,
+                "power",
+                combat.Attack - combat.BaseAttack
+            );
+            Attribute(
+                physical,
+                "防御",
+                combat.Defense,
+                natural.Defense,
+                caps.Defense,
+                "defense",
+                combat.Defense - stats.Defense
+            );
+            Attribute(
+                physical,
+                "速さ",
+                combat.Speed,
+                natural.Speed,
+                caps.Speed,
+                "townSpeed",
+                combat.Speed - stats.Speed
+            );
             var mental = Box(body, "mentalStats");
-            Attribute(mental, "知力", stats.Intelligence, "intelligence");
-            Attribute(mental, "信仰", combat.Faith, "faith");
-            Attribute(mental, "神秘", stats.Mystery, "mystery");
+            Attribute(
+                mental,
+                "知力",
+                stats.Intelligence,
+                natural.Intelligence,
+                caps.Intelligence,
+                "intelligence"
+            );
+            Attribute(
+                mental,
+                "信仰",
+                combat.Faith,
+                natural.Faith,
+                caps.Faith,
+                "faith",
+                combat.Faith - stats.Faith
+            );
+            Attribute(mental, "神秘", stats.Mystery, natural.Mystery, caps.Mystery, "mystery");
             if (beforeLevelUp is PlayerStats before)
                 LevelGains(
                     body,
@@ -197,10 +236,12 @@ namespace Farland.Presentation
             }
 
             var actions = Box(options, "statusActions");
+            actions.AddToClassList("profileActions");
             Choice(actions, "back", "広場に戻る", () => Home());
             Choice(actions, "changeJob", "転職", OpenJobChange)
                 .EnableInClassList("available", bag.CanChangeJob);
             Choice(actions, "abilities", "アビリティ", () => OpenAbilities());
+            Choice(actions, "drill", "鍛錬", () => OpenDrill());
             Choice(
                 actions,
                 "statusEquipment",
@@ -232,11 +273,14 @@ namespace Farland.Presentation
             string title,
             string value,
             string id,
-            float percent
+            float percent,
+            (int value, int cap)? growth = null
         )
         {
             var row = Box(parent, "statusVital");
             Text(row, title, "gaugeTitle");
+            if (growth is { } stat)
+                StatCap(row, id, stat.value, stat.cap);
             Text(row, value, id);
             Box(Box(parent, "statusTrack"), id + "Fill").style.width = Length.Percent(percent);
         }
@@ -249,11 +293,39 @@ namespace Farland.Presentation
             Text(header, note, "sectionNote");
         }
 
-        static void Attribute(VisualElement parent, string title, int value, string id)
+        // Equipment and abilities can push the displayed value
+        // past the growth cap. Only compare the underlying stat with its cap.
+        static void Attribute(
+            VisualElement parent,
+            string title,
+            int value,
+            int natural,
+            int cap,
+            string id,
+            int gearDelta = 0
+        )
         {
             var cell = Box(parent, "attribute");
-            Text(cell, title, "attributeTitle");
-            Text(cell, value.ToString(), id);
+            cell.EnableInClassList("divided", parent.childCount > 1);
+            var total = Box(cell, "attributeLine");
+            Text(total, title, "attributeTitle");
+            Text(total, value.ToString(), id);
+            if (gearDelta != 0)
+            {
+                var delta = Text(total, $"({gearDelta:+0;-0})", id + "Gear");
+                delta.AddToClassList("gearDelta");
+                delta.EnableInClassList("penalty", gearDelta < 0);
+            }
+            var growth = Box(cell, "attributeGrowth");
+            Text(growth, $"基礎 {natural}", id + "Base");
+            StatCap(growth, id, natural, cap);
+        }
+
+        static void StatCap(VisualElement parent, string id, int natural, int cap)
+        {
+            var label = Text(parent, $"上限 {cap:N0}", id + "Cap");
+            label.AddToClassList("statCap");
+            label.EnableInClassList("full", natural >= cap);
         }
 
         void WornItem(VisualElement parent, EquipmentSlot slot, Gear item)

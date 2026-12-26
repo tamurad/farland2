@@ -108,7 +108,7 @@ namespace Farland.Presentation
             );
             note.EnableInClassList("acquired", drilled);
             var actions = Box(foot, "statusActions");
-            Choice(actions, "back", "アビリティへ", OpenAbilities);
+            Choice(actions, "back", "ステータスへ", OpenStatus);
             var learn = Choice(
                 actions,
                 "learn",

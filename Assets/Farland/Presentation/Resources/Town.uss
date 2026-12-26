@@ -247,13 +247,13 @@
     align-items: center;
 }
 #statusPortrait { flex-grow: 1; flex-basis: 0; align-self: stretch; }
-#profile { width: 47%; padding: 8px 36px 10px 12px; align-items: stretch; }
+#profile { width: 50%; padding: 8px 24px 10px 10px; align-items: stretch; }
 #statusTitle { -unity-text-align: middle-center; font-size: 24px; color: #ffdf9d; letter-spacing: 5px; }
 #statusRail { height: 26px; }
 #profile #statusRail { height: 18px; }
 #statusName { -unity-text-align: middle-center; font-size: 45px; color: #fff6df; letter-spacing: 3px; }
 #town #statusJob { -unity-text-align: middle-center; font-size: 24px; color: #ffdd9f; margin-bottom: 10px; }
-#statusVital, #statusSection, #physicalStats, #mentalStats, #attribute, .wornItem, #statusActions {
+#statusVital, #statusSection, #physicalStats, #mentalStats, #attributeLine, #attributeGrowth, .wornItem, #statusActions {
     flex-direction: row;
     justify-content: space-between;
     align-items: center;
@@ -264,7 +264,8 @@
 #statusHPFill { background-color: #65e5de; }
 #statusMPFill { background-color: #80adff; }
 #statusExpFill { background-color: #ffd482; }
-#gaugeTitle { color: #e3c890; font-size: 24px; }
+#town #statusVital .statCap { margin-left: 12px; flex-grow: 1; }
+#gaugeTitle { min-width: 40px; color: #e3c890; font-size: 24px; }
 #statusBody, #statusActions { background-color: rgba(9,18,39,.97); }
 #statusBody {
     padding: 10px 24px 8px;
@@ -277,9 +278,15 @@
 #sectionTitle { font-size: 29px; color: #ffdd97; letter-spacing: 3px; }
 #sectionRule { flex-grow: 1; margin: 3px 16px 0; height: 1px; background-color: #826d49; }
 #sectionNote { font-size: 24px; color: #c9d5ea; }
-#physicalStats, #mentalStats { height: 55px; flex-grow: 1; }
-#attribute { flex-grow: 1; flex-basis: 0; padding: 0 24px; font-size: 29px; }
-#attributeTitle { font-size: 24px; color: #c1d5f1; }
+#physicalStats, #mentalStats { height: 82px; flex-grow: 1; }
+#attribute { flex-grow: 1; flex-basis: 0; padding: 0 12px; font-size: 29px; }
+#attribute.divided { border-left-width: 1px; border-left-color: #38516f; }
+#attributeTitle { flex-grow: 1; font-size: 24px; color: #e0ebff; }
+#town .gearDelta { margin-left: 6px; font-size: 24px; color: #89f5b2; -unity-font-definition: resource("NotoSansJP-Regular"); }
+#town .gearDelta.penalty { color: #ffab94; }
+#attributeGrowth { font-size: 24px; color: #afc5e2; -unity-font-definition: resource("NotoSansJP-Regular"); }
+#town .statCap { font-size: 24px; color: #94e1d2; }
+#town .statCap.full { color: #ffda8d; }
 #levelGains { flex-direction: row; flex-wrap: wrap; justify-content: center; color: #ffdc90; font-size: 24px; margin-top: 8px; }
 #town #levelGains Label { margin: 0 7px; flex-shrink: 0; }
 .wornItem { height: 56px; padding: 0 12px; font-size: 24px; flex-grow: 1; }
@@ -305,20 +312,20 @@
 #statusActions Button { flex-grow: 1; flex-basis: 0; height: 76px; }
 .compactStatus #statusHead { min-height: 268px; max-height: 296px; }
 .compactStatus #profile #statusTitle, .compactStatus #profile #statusRail { display: none; }
-.compactStatus #profile { padding: 2px 34px 4px 12px; }
+.compactStatus #profile { padding: 0 20px 0 10px; }
 .compactStatus #statusTitle { font-size: 24px; }
 .compactStatus #statusRail { height: 17px; }
 .compactStatus #statusName { font-size: 33px; }
 #town .compactStatus #statusJob { font-size: 24px; margin-bottom: 2px; }
 .compactStatus #statusVital { font-size: 24px; }
 .compactStatus #statusTrack { height: 4px; margin: 1px 0 2px; }
-.compactStatus #statusBody { padding: 3px 20px 4px; }
-.compactStatus #statusSection { height: 36px; }
+.compactStatus #statusBody { padding: 0 20px; }
+.compactStatus #statusSection { height: 34px; }
 .compactStatus #sectionTitle { font-size: 25px; }
 #town .compactStatus #levelGains { font-size: 24px; margin-top: 2px; }
-.compactStatus #physicalStats, .compactStatus #mentalStats { height: 41px; }
+.compactStatus #physicalStats, .compactStatus #mentalStats { height: 67px; }
 .compactStatus #attribute { font-size: 25px; }
-.compactStatus .wornItem { height: 46px; }
+.compactStatus .wornItem { height: 41px; }
 .compactStatus #statusRates, .compactStatus #statusAttacks, .compactStatus #statusDefense { padding: 1px 0; }
 .compactStatus #metricTitle { font-size: 24px; }
 .compactStatus #metricValue { font-size: 24px; }
@@ -336,7 +343,10 @@
 #town #statusJob { margin-bottom:0; }
 #town .compactStatus #statusTraining { font-size:24px; margin-bottom:2px; }
 #town #statusActions Button { font-size:25px; }
-#town #statusActions #abilities { border-color:#9ed7cb; color:#c1fff1; background-color:#194454; }
+#town #statusActions.profileActions Button { margin:4px; letter-spacing:0; }
+#town #statusActions.profileActions #changeJob, #town #statusActions.profileActions #drill { flex-grow:.6; }
+#town #statusActions #statusEquipment { flex-grow:1.2; }
+#town #statusActions #abilities, #town #statusActions #drill { border-color:#9ed7cb; color:#c1fff1; background-color:#194454; }
 #trainingPage { flex-grow:1; flex-shrink:0; }
 #jobHead { flex-direction:row; min-height:222px; max-height:338px; flex-grow:2; }
 #jobPortrait { align-self:stretch; flex-grow:1; flex-basis:0; }
@@ -400,7 +410,7 @@
 #town #previousAbility { font-size:24px; color:#a8e4d5; white-space:normal; -unity-text-align:middle-left; }
 #town .locked #previousAbility { color:#edbe97; }
 #town .compactStatus #abilitySlots { min-height:74px; padding:5px 11px; }
-#town .compactStatus #statusBody #abilitySlots { margin:2px 0 4px; padding:2px 11px; }
+#town .compactStatus #statusBody #abilitySlots { min-height:74px; margin:2px 0; padding:2px 11px; }
 #town #jobNote.acquired { color:#a5ffe6; }
 #town #statusActions #learn { border-color:#eabd77; background-color:#783e23; color:#fff2cf; }
 #town #statusActions #learn:active { background-color:#a7672d; }
@@ -441,7 +451,6 @@
 #town #usePill { border-color:#adbdf7; background-color:#303e70; }
 
 /* Drills: one row per stat with its cap before and after. */
-#town #statusActions #drill { border-color:#9ed7cb; }
 #drillRow { flex-direction:row; align-items:center; flex-grow:1; min-height:44px; max-height:74px; padding:0 14px; border-bottom-width:1px; border-bottom-color:#2b405c; }
 .raised#drillRow { background-color:#1b3550; }
 .drillHeader#drillRow { min-height:34px; max-height:40px; }

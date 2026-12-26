@@ -63,6 +63,7 @@ public static partial class BattleCheck
             !source || !source.clip || source.loop || source.clip != Resources.Load<AudioClip>(name)
             || source.clip.channels != 2
             || source.clip.length < 1.2f
+            || (promoted && source.clip.length >= 3f) // Finish before the next auto battle.
             || source.pitch != 1f
             || source.volume <= 0
             || source.mute
