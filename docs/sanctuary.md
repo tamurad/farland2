@@ -1,5 +1,7 @@
 # 暁鐘の神殿
 
+このページのEXPは基本値です。[EXPアップ](jobs.md#アビリティの効果)が有効な場合は、戦闘ごとに加算して四捨五入します。
+
 [蒼晶の坑道](mine.md)の先にある山頂の神殿。雲海の向こうから陽が昇ると、朝を告げる大鐘の下に古い衛兵たちが集まる。通常戦の報酬は **2,600〜4,300 G、45〜60 EXP、ジョブPT +3**。全8街から出撃できる。
 
 [<img src="sanctuary/depart.png" width="200" alt="3つの出撃先">](sanctuary/depart.png) [<img src="sanctuary/BellLion.png" width="200" alt="鎮鐘の獅子との討伐戦">](sanctuary/BellLion.png) [<img src="sanctuary/SolarDragon.png" width="200" alt="神殿で暁光竜と対峙">](sanctuary/SolarDragon.png)

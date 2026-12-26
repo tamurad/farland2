@@ -132,19 +132,23 @@ Unity 6000.4.9f1 でプロジェクトを開き、[Battle.unity](Assets/Farland/
 
 ## ジョブとアビリティ
 
-現在の職業で1勝するごとに **暁鐘の神殿ではジョブPT +3、蒼晶の坑道では+2、草原・討伐依頼では+1** です。職業ごとの累計が **100、500、3,000、15,000 PT** に達すると、順にジョブLv.2〜5に上がります。見習い戦士以外は[職業名も進化](docs/jobs.md#職業名の進化)します。街の **キャラ画像 → アビリティ** で習得する能力を選び、必要なPTを使います。見習い戦士の技は2つです。**強打（10 PT）** は最大MPの25%で使う物理スキル（戦闘開始時から使え、使用後は3ターンで再使用）、**パリィ（100 PT）** は命中した敵の攻撃を5%で防ぐ自動効果です。PTを消費してもジョブLvと累計獲得PTは維持されます。
+1勝の基本ジョブPTは **暁鐘の神殿で3、蒼晶の坑道で2、草原・討伐依頼で1** です。職業ごとの累計が **100、500、3,000、15,000 PT** に達するとジョブLv.2〜5に進み、見習い戦士以外は[職業名も進化](docs/jobs.md#職業名の進化)します。熟練度としてPTを使っても、累計PTとジョブLvは維持されます。
 
-[<img src="docs/jobs/promotion.png" alt="100勝してジョブLv.2" width="210">](docs/jobs/promotion.png)
-[<img src="docs/jobs/all.png" alt="累計110 PTで強打とパリィを習得し、残り0 PT" width="210">](docs/jobs/all.png)
-[<img src="docs/jobs/evolution.png" alt="シーフから熟練シーフに進化" width="210">](docs/jobs/evolution.png)
+- **メイン** は職業とジョブLvで自動的に決まります。見習い戦士のEXPアップは＋5%から始まり、ジョブLv.5で＋25%です。
+- **習得** は街のキャラ画像 →「アビリティ」から。各系統をLv.1から順に習得し、スキルは最上位の技を使えます。見習い戦士の強打は10 PT、パリィは100 PTです。
+- **サブ設定** では習得済みのアビリティを1つ選べます。メインも熟練度で習得すると転職後にサブで使えます。現在のメインと同系統の効果は重複しません。
+
+[<img src="docs/jobs/mastery-status.png" alt="メインとサブの確認" width="210">](docs/jobs/mastery-status.png)
+[<img src="docs/jobs/mastery-locked.png" alt="前提となるスキルと習得費用" width="210">](docs/jobs/mastery-locked.png)
+[<img src="docs/jobs/bonus-preview.png" alt="最上位職の転職ボーナス" width="210">](docs/jobs/bonus-preview.png)
 
 [職業別の習得費用と効果](docs/jobs.md) ・ [見習い戦士のジョブLvアップと習得動画](docs/jobs.mp4) ・ [4職の進化演出（0:45から）](docs/jobs.mp4#t=45)
 
-**[転職](docs/career.md)** は街のキャラ画像から開きます。坑道の解放後はキャラLv.50を目指し、見習い戦士のジョブLv.2と両方を満たすと、剣士・シーフ・僧侶・魔術師を選べます。Lv.100まで鍛えると転職後の能力は高くなりやすいですが、序盤は解放後すぐの転職がおすすめです。
+**[転職](docs/career.md)** は街のキャラ画像から開きます。坑道の解放後はキャラLv.50を目指し、見習い戦士のジョブLv.2と両方を満たすと、剣士・シーフ・僧侶・魔術師を選べます。Lv.100まで鍛えると転職後の能力は高くなりやすいですが、序盤は解放後すぐの転職がおすすめです。 転職先のジョブLvが上がると[職業補正](docs/career.md#ジョブlvと転職ボーナス)が増え、Lv.5では前作の天上職と同じ値になります。同じ職での鍛え直しも対象です。
 
-[転職前の引き継ぎ幅](docs/career/warrior.png) ・ [抽選後の結果](docs/career/done.png) ・ [開戦時から使える職業スキル](docs/career/magic.png)
+[転職前の引き継ぎ幅](docs/jobs/bonus-preview.png) ・ [抽選後の結果](docs/jobs/bonus-result.png) ・ [開戦時から使える職業スキル](docs/jobs/mastery-battle.png)
 
-スキルの条件は全職業で共通です。戦闘開始時（1ターン目）から使え、使用後は3ターンで再び選択できます。消費は最大MPの25%、29%、39%の3段階で、回復や消費軽減がなければ満タンから順に4回、3回、2回使えます。剣士の闘気充填はMPを回復します。
+スキルの条件は全職業で共通です。戦闘開始時（1ターン目）から使え、使用後は3ターンで再び選択できます。消費は最大MP・技の段階・詠唱集中の効果に応じて決まり、回復なしで満タンから2〜4回使えます。剣士の闘気充填はMPを回復します。
 
 ## プレイヤーの成長
 
@@ -208,7 +212,7 @@ Unity の **Farland → ハーレナから新しい街を作成** で [Haarlen.a
 | [FieldStage.cs](Assets/Farland/Presentation/FieldStage.cs) と [MonsterArt.cs](Assets/Farland/Presentation/Combat/MonsterArt.cs) | 草原・坑道・神殿の描画、魔物の姿勢・移動・攻撃演出 |
 | [BattleRolls.cs](Assets/Farland/Core/BattleRolls.cs) | 前作の乱数、物理・魔法のダメージ、命中と会心の判定 |
 | [Duel.cs](Assets/Farland/Core/Duel.cs) | オート時の行動選択と各ターンの処理、実ダメージと残りHPの記録、MP・弱体・勝敗の管理 |
-| [JobProgress.cs](Assets/Farland/Core/JobProgress.cs) ・ [TownAbilities.cs](Assets/Farland/Presentation/TownAbilities.cs) | ジョブ成長とアビリティの効果、習得画面 |
+| [JobProgress.cs](Assets/Farland/Core/JobProgress.cs) ・ [JobAbility.cs](Assets/Farland/Core/JobAbility.cs) ・ [TownAbilities.cs](Assets/Farland/Presentation/TownAbilities.cs) | ジョブ成長とアビリティの効果、習得画面 |
 | [Arena.Arrival.cs](Assets/Farland/Presentation/Arena.Arrival.cs) | ミミックと星冠の霊鹿の登場演出 |
 | [BattleScreen.cs](Assets/Farland/Presentation/BattleScreen.cs) | コマンド、HP・MP・EXP、ジョブLv・ジョブPT、レベルアップ表示、ターン進行、効果音 |
 | [BattleAuto.cs](Assets/Farland/Presentation/BattleAuto.cs) | オート切り替え、勝利後3秒の連戦、スタミナ不足と回復の表示、手動操作・一時停止・帰還時の制御 |
@@ -266,6 +270,7 @@ mkdir -p Logs
 | `-checkResume` | — | 旧セーブの読み込み、広場の描画と操作、ホームへの往復 | — |
 | `-checkPlayers` | `-capturePlayers` | 9人それぞれの初戦、5武器で地上と空中の敵に攻撃、変更の保存と草原での再開確認 | `players-replay/` |
 | `-checkWorld` | `-captureWorld` | 登録、9種の顔、属性の補正、三国の国庫、8街の経路、再開と引き継ぎ | `world-replay/` |
+| `-checkMastery` | — | 5段階の習得、サブの変更、EXP、4,620戦をSQLと照合するための出力。`-withEncounterFixtures` で購入・変更・再転職のDB応答も検証 | — |
 | `-checkJobs` | `-captureJobs` | 1勝目、10 PTと100 PTの判定、100勝目、110勝目、習得と再出撃、習得状態別のSQL照合用データ | `jobs-replay/` |
 | `-checkCareer` | `-captureCareer` | 坑道から転職へ、Lv.50と累計100 PT、割合抽選と再転職 | `career-replay/` |
 | `-checkTechniques` | `-captureTechniques` | 4職の技とアビリティ、最大MPに対する使用回数、戦闘のSQL照合用データ | `techniques-replay/` |
