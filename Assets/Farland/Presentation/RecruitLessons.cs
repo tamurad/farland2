@@ -18,27 +18,24 @@ namespace Farland.Presentation
             && (bag.CurrentHp < bag.Stats.MaxHp || bag.Gold > 0);
         static string MimicPrize =>
             $"{Opponent.MimicMinGold:N0}〜{Opponent.MimicMaxGold:N0} Gと{Opponent.Find(Species.Mimic).Experience} EXP";
-        bool AtCareerLevel => bag.Stats.Level >= JobChange.MinimumLevel;
-        bool Eligible => AtCareerLevel && bag.JobsUnlocked;
+        // Town return builds the tip before the deployment flag clears.
+        bool AtCareerLevel => bag.ExperienceToJobChange == 0;
 
         bool PreparingCareer(TownLayout map) =>
             bag.Needs(RecruitLesson.CareerGoal)
             && map.HuntField
             && bag.Unlocked(map.HuntField)
-            && !Eligible;
+            && !AtCareerLevel;
 
         bool ExplainFifty(VisualElement target, System.Action resume)
         {
             if (!AtCareerLevel || !bag.Needs(RecruitLesson.LevelFifty))
                 return false;
-            var title = bag.JobsUnlocked
-                ? "Lv.50　転職できます"
-                : "Lv.50　あと" + bag.ToJobUnlock + " PT";
             Tip(
                 RecruitLesson.LevelFifty,
                 target,
-                title,
-                $"Lv.{PlayerStats.LevelCap}まで育てると、転職後の能力は高くなりやすいですよ。でも序盤は、新しい職が解放されたらすぐに転職するのがおすすめです。",
+                $"Lv.{JobChange.MinimumLevel}　転職できます",
+                $"序盤はLv.{JobChange.MinimumLevel}で転職して、新しい職の技を覚えるのがおすすめです。能力を重視するなら、Lv.{PlayerStats.LevelCap}まで育てると引き継ぎに有利ですよ。",
                 resume,
                 mood: Mood.Celebration
             );
@@ -162,7 +159,7 @@ namespace Farland.Presentation
             }
             if (ExplainFifty(town.Q("heroPortrait"), () => Plaza(town, map)))
                 return;
-            if (Eligible && bag.Needs(RecruitLesson.JobChange))
+            if (AtCareerLevel && bag.Needs(RecruitLesson.JobChange))
             {
                 Tip(
                     RecruitLesson.JobChange,
@@ -178,12 +175,8 @@ namespace Farland.Presentation
                 Tip(
                     RecruitLesson.CareerGoal,
                     town.Q("depart"),
-                    AtCareerLevel ? "次はジョブLv.2へ" : "次の目標　キャラLv.50",
-                    AtCareerLevel
-                            ? $"見習い戦士のジョブLv.2まであと{bag.ToJobUnlock} PT。{map.HuntField.title}で戦いを重ねましょうね。"
-                        : bag.JobsUnlocked
-                            ? $"4つの職が解放されましたね。{map.HuntField.title}で戦いを重ねて、転職できるLv.50を目指しましょう。"
-                        : $"{map.HuntField.title}で戦いを重ねましょう。キャラLv.50と見習い戦士のジョブLv.2で、4つの職に転職できますよ。",
+                    $"次の目標　キャラLv.{JobChange.MinimumLevel}",
+                    $"{map.HuntField.title}で経験を積みましょう。キャラLv.{JobChange.MinimumLevel}になったら、剣士・シーフ・僧侶・魔術師に転職できますよ。",
                     mood: Mood.Welcome
                 );
                 return;
@@ -383,19 +376,11 @@ namespace Farland.Presentation
             if (PreparingCareer(map))
             {
                 var mine = map.HuntField;
-                string progress = bag.JobsUnlocked
-                    ? $"転職できるキャラLv.{JobChange.MinimumLevel}まであと{bag.ToJobLevel:N0} EXPです。"
-                    : $"見習い戦士のジョブLv.2まであと{JobProgress.WinsFor(bag.ToJobUnlock, mine.jobPoints)}勝。"
-                        + (
-                            AtCareerLevel
-                                ? "達成したら転職できますよ。"
-                                : $"転職にはキャラLv.{JobChange.MinimumLevel}も必要です。"
-                        );
                 Tip(
                     RecruitLesson.CareerGoal,
                     panel.Q(mine.routeId),
                     "坑道で腕を磨きましょう",
-                    $"通常戦は1勝で{mine.jobPoints}ジョブPT。{progress}",
+                    $"転職できるキャラLv.{JobChange.MinimumLevel}まであと{bag.ExperienceToJobChange:N0} EXPです。坑道の通常戦では、1勝で{mine.jobPoints}ジョブPTも得られますよ。",
                     atTop: true
                 );
             }
@@ -419,14 +404,14 @@ namespace Farland.Presentation
 
         public void Status(VisualElement panel)
         {
-            if (Eligible && bag.Needs(RecruitLesson.JobChange))
+            if (AtCareerLevel && bag.Needs(RecruitLesson.JobChange))
             {
                 bag.Complete(RecruitLesson.LevelFifty);
                 Tip(
                     RecruitLesson.JobChange,
                     panel.Q("changeJob"),
                     "新たな道を選ぶ",
-                    "「転職」から4つの職と能力の引き継ぎを確認できますよ。決める前に、ゆっくり見比べてくださいね。"
+                    "「転職」から職業ごとに引き継げる能力を確認できますよ。決める前に、ゆっくり見比べてくださいね。"
                 );
             }
             else if (CanLearn)
@@ -705,13 +690,7 @@ namespace Farland.Presentation
 
         public void LeaveResult()
         {
-            if (
-                topic
-                is RecruitLesson.Level
-                    or RecruitLesson.Training
-                    or RecruitLesson.LevelFifty
-                    or RecruitLesson.JobUnlocked
-            )
+            if (topic is RecruitLesson.Level or RecruitLesson.Training or RecruitLesson.LevelFifty)
                 bag.Complete(topic);
             usedSkill = false;
             Hide();
@@ -784,28 +763,6 @@ namespace Farland.Presentation
             bool victory = battle.Rival == 0;
             if (battle.Finished && victory && ExplainFifty(back, Resume))
                 return;
-            if (
-                battle.Finished
-                && victory
-                && bag.JobsUnlocked
-                && bag.Needs(RecruitLesson.JobUnlocked)
-                && battle.Player.Profession == Job.Apprentice
-                && !JobChange.Unlocked(battle.Player.Training)
-            )
-            {
-                bool more = inField && !AtCareerLevel;
-                Tip(
-                    RecruitLesson.JobUnlocked,
-                    more ? hud.Q("continue") : back,
-                    "4つの職業を解放！",
-                    AtCareerLevel
-                        ? "転職できますよ！　街に戻って、ステータスの「転職」から新しい職を選びましょう。"
-                        : "剣士・シーフ・僧侶・魔術師が解放されましたよ。転職できるキャラLv.50まで、もうひと頑張りしましょう。",
-                    Resume,
-                    mood: Mood.Celebration
-                );
-                return;
-            }
             if (battle.Finished && ExplainLevel(back, Resume))
                 return;
             if (usedSkill)

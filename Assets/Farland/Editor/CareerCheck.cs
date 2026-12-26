@@ -10,17 +10,17 @@ using UnityEngine.UIElements;
 public static partial class BattleCheck
 {
     // Use real receipts and per-job costs. No experience or PT is injected between
-    // the departure, final blow, two requirements being met, and changing jobs.
+    // the departure, final blow, reaching Lv.50, and changing jobs.
     static string CareerSave(int xp, int earned, int pending = 0) =>
         "{\"gold\":17554,\"weapon\":28,\"armor\":90,\"accessory\":11,"
         + "\"holdings\":[{\"item\":0,\"price\":50},{\"item\":28,\"price\":520},{\"item\":90,\"price\":7500},{\"item\":11,\"price\":20}],"
-        + $"\"experience\":{xp},\"training\":[{{\"job\":0,\"earned\":{earned},\"learned\":16,\"recordedCosts\":true}}],"
+        + $"\"experience\":{xp},\"training\":[{{\"job\":0,\"earned\":{earned},\"learned\":{(earned >= JobAbility.StrongBlow.Cost ? 16 : 0)},\"recordedCosts\":true}}],"
         + $"\"pendingLessons\":{pending},\"guideVersion\":4,"
         + "\"clearedHunts\":[\"blackhorn\"],\"playerName\":\"フィオナ\",\"currentTown\":\"Haarlen\",\"personalElement\":4,\"iconId\":2,\"allegiance\":1,\"treasuries\":[37,0,8040]}";
 
     static void CheckCareerRules()
     {
-        foreach (var pair in new[] { (4899, 100), (4900, 99), (9899, 70), (10000, 99) })
+        foreach (var pair in new[] { (0, 0), (4899, 99), (4899, 100), (4899, 15000) })
         {
             var locked = TownInventory.Restore(CareerSave(pair.Item1, pair.Item2));
             var before = JsonUtility.ToJson(locked);
@@ -29,7 +29,20 @@ public static partial class BattleCheck
                 || locked.TryChangeJob(Job.Mage)
                 || before != JsonUtility.ToJson(locked)
             )
-                throw new Exception("Only one job requirement passed " + pair);
+                throw new Exception("Career changed before Lv.50 " + pair);
+        }
+        foreach (var option in JobChange.Choices)
+        foreach (int earned in new[] { 0, 1, 99 })
+        {
+            var bag = TownInventory.Restore(CareerSave(4900, earned));
+            if (
+                !bag.CanChangeJob
+                || !bag.TryChangeJob(option.Job)
+                || bag.Stats.Profession != option.Job
+                || bag.CanChangeJob
+                || bag.Training(Job.Apprentice).Earned != earned
+            )
+                throw new Exception($"Invalid Lv.50 transfer into {option.Job} at {earned} PT");
         }
         var tested = 0;
         foreach (var option in JobChange.Advanced)
@@ -445,7 +458,8 @@ public static partial class BattleCheck
                     "careerTitle",
                     "careerFrom",
                     "careerLevel",
-                    "careerApprentice",
+                    "careerGoalName",
+                    "careerNeed",
                     "careerSkills",
                     "careerAbilities",
                     "careerAdvice",
@@ -459,6 +473,13 @@ public static partial class BattleCheck
                 )
             )
                 yield return f;
+            if (
+                root.Q<Label>("careerGoalName").text != "転職条件　キャラLv.50以上"
+                || root.Q<Label>("careerNeed").text
+                    != (shot == "locked" ? "あと10 EXP" : "条件達成")
+                || root.Q("careerApprentice") != null
+            )
+                throw new Exception("Wrong character level requirement " + shot);
             if (root.Query<VisualElement>("careerAfter").ToList().Count != 9)
                 throw new Exception("Incomplete job preview");
             if (
@@ -478,15 +499,16 @@ public static partial class BattleCheck
         {
             foreach (var f in ReloadFromSnapshot(CareerSave(4900, 99, 1966080)))
                 yield return f;
-            if (!Title().Contains("あと1 PT"))
-                throw new Exception("Missing Lv.50 advice while short of points");
+            if (!Title().Contains("転職できます") || !Bag().CanChangeJob)
+                throw new Exception("Missing Lv.50 advice with a rank 1 apprentice");
             foreach (var f in Act("dismissLesson"))
                 yield return f;
-            if (!Title().Contains("ジョブLv.2"))
-                throw new Exception("No advice on missing training");
-            foreach (var f in ReloadFromSnapshot(CareerSave(4900, 100)))
+            if (!Title().Contains("転職の準備"))
+                throw new Exception("Lv.50 guidance still required apprentice training");
+            // Only the retired job rank tip was pending in this older save.
+            foreach (var f in ReloadFromSnapshot(CareerSave(4900, 0, 1048576)))
                 yield return f;
-            if (Title() != "" || !Bag().CanChangeJob)
+            if (Title() != "" || Bag().HasTutorial || !Bag().CanChangeJob)
                 throw new Exception("Skipped career guide gated jobs or showed again");
             foreach (var f in Act("depart"))
                 yield return f;
@@ -496,7 +518,7 @@ public static partial class BattleCheck
             if (Bag().TryChangeJob(Job.Warrior))
                 throw new Exception("Career changed while deployed");
         }
-        foreach (var f in ReloadFromSnapshot(CareerSave(4890, 98, 1966080)))
+        foreach (var f in ReloadFromSnapshot(CareerSave(4890, 10, 1966080)))
             yield return f;
         if (film)
             recorder = new ReplayCapture("Logs/career-replay");
@@ -534,14 +556,13 @@ public static partial class BattleCheck
         if (
             !Rival.StartsWith("0 /")
             || screen.Player.Level != 50
-            || screen.Player.Training.Earned != 100
+            || screen.Player.Training.Earned != 12
+            || screen.Player.Training.Level != 1
             || !Title().Contains("Lv.50")
             || !root.Q<Label>("lessonText").text.Contains("Lv.100")
             || !root.Q<Label>("lessonText").text.Contains("序盤")
         )
-            throw new Exception(
-                "Did not reach both requirements or explain early and late transfer: " + Title()
-            );
+            throw new Exception("Did not explain Lv.50 transfer at job rank 1: " + Title());
         foreach (var f in Guide("fifty", "next", 132))
             yield return f;
         foreach (var f in Act("dismissLesson", 35))
@@ -619,8 +640,8 @@ public static partial class BattleCheck
         if (
             screen.Player.Profession != Job.Mage
             || screen.Player.Experience != 0
-            || !Bag().JobsUnlocked
-            || Bag().Training(Job.Apprentice).Available != 90
+            || Bag().CanChangeJob
+            || Bag().Training(Job.Apprentice).Available != 2
         )
             throw new Exception("Transfer lost the original job record");
         Press("back");
@@ -749,7 +770,7 @@ public static partial class BattleCheck
             recorder = null;
         }
         Debug.Log(
-            "Career screen checks passed: mine, Lv.50, 100 PT, five destinations, confirmation, equipped Mage, first cast"
+            "Career screen checks passed: mine, Lv.50 at job rank 1, five destinations, confirmation, equipped Mage, first cast"
         );
     }
 }

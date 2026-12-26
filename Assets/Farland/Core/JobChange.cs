@@ -9,8 +9,6 @@ namespace Farland.Core
     public sealed class JobChange
     {
         public const int MinimumLevel = 50;
-        public const int MinimumApprenticeLevel = 2;
-        public static int RequiredPoints => JobRank.All[MinimumApprenticeLevel - 1].RequiredPoints;
         public const int RequiredExperience = (MinimumLevel - 1) * PlayerStats.ExpPerLevel;
         public readonly Job Job;
         public readonly string Specialty;
@@ -126,9 +124,6 @@ namespace Farland.Core
                     return Choices[i];
             return null;
         }
-
-        public static bool Unlocked(JobProgress apprentice) =>
-            apprentice.Profession == Job.Apprentice && apprentice.Level >= MinimumApprenticeLevel;
 
         public JobSkill FindSkill(Move move)
         {

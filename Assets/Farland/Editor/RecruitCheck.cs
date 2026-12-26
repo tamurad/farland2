@@ -784,7 +784,8 @@ public static partial class BattleCheck
             yield return f;
         if (
             !Title().Contains("キャラLv.50")
-            || !root.Q<Label>("lessonText").text.Contains("ジョブLv.2")
+            || !root.Q<Label>("lessonText").text.Contains("転職")
+            || root.Q<Label>("lessonText").text.Contains("ジョブLv")
         )
             throw new Exception("Missing career target after the hunt");
         CheckLessonBounds("hunt-goal", "depart");
@@ -831,7 +832,8 @@ public static partial class BattleCheck
             || !Title().Contains("坑道で腕を")
             || !goal.Contains($"{mine.jobPoints}ジョブPT")
             || !goal.Contains("キャラLv.50")
-            || !goal.Contains("ジョブLv.2")
+            || !goal.Contains($"あと{Bag().ExperienceToJobChange:N0} EXP")
+            || goal.Contains("ジョブLv")
         )
             throw new Exception("Missing unlocked route or mine guidance");
         CheckLessonBounds("hunt-unlocked", "mine");

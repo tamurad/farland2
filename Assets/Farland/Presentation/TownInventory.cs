@@ -135,8 +135,8 @@ namespace Farland.Presentation
                 return;
             if (lesson == RecruitLesson.Shop && Needs(RecruitLesson.MarketTour))
                 marketOrigin ??= currentTown ?? TownLayout.Start;
-            if ((lesson & RecruitLesson.LevelFifty) != 0 && JobsUnlocked)
-                lesson |= RecruitLesson.JobUnlocked | RecruitLesson.CareerGoal;
+            if ((lesson & RecruitLesson.LevelFifty) != 0)
+                lesson |= RecruitLesson.CareerGoal;
             pendingLessons &= ~lesson;
             Save();
         }

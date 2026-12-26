@@ -1,4 +1,3 @@
-using System;
 using System.Collections.Generic;
 using Farland.Core;
 using UnityEngine;
@@ -71,24 +70,14 @@ namespace Farland.Presentation
             Text(heading, "転職", "careerTitle");
             Text(heading, $"現在　{current.JobName}　Lv. {current.Level}", "careerFrom");
             Box(left, "careerRail").generateVisualContent += TownArt.Rail;
-            var goals = Box(left, "careerGoals");
-            Requirement(
-                goals,
-                "キャラLv",
-                current.Level,
-                JobChange.MinimumLevel,
-                bag.ToJobLevel,
-                "EXP",
-                "careerLevel"
-            );
-            Requirement(
-                goals,
-                "見習い戦士 ジョブLv",
-                bag.Training(Job.Apprentice).Level,
-                JobChange.MinimumApprenticeLevel,
-                bag.ToJobUnlock,
-                "PT",
-                "careerApprentice"
+            int remaining = bag.ExperienceToJobChange;
+            var condition = Box(left, "careerLevel");
+            condition.EnableInClassList("met", remaining == 0);
+            var line = Box(condition, "careerGoalLine");
+            Text(line, $"転職条件　キャラLv.{JobChange.MinimumLevel}以上", "careerGoalName");
+            Text(line, remaining == 0 ? "条件達成" : $"あと{remaining:N0} EXP", "careerNeed");
+            Box(Box(condition, "careerTrack"), "careerFill").style.width = Length.Percent(
+                100f * (JobChange.RequiredExperience - remaining) / JobChange.RequiredExperience
             );
             var tabs = Box(left, "careerTabs");
             var advanced = Box(tabs, "advancedJobs");
@@ -126,15 +115,13 @@ namespace Farland.Presentation
                 selected = target;
                 for (int i = 0; i < buttons.Count; i++)
                     buttons[i].EnableInClassList("chosen", JobChange.Choices[i] == target);
-                decide.text =
-                    bag.CanChangeJob
-                        ? (
-                            target.Job == current.Profession
-                                ? "同じ職で鍛え直す"
-                                : bag.Training(target.Job).Name + "に転職"
-                        )
-                    : !bag.JobsUnlocked ? "ジョブLv.2で解放"
-                    : "Lv.50から転職可";
+                decide.text = bag.CanChangeJob
+                    ? (
+                        target.Job == current.Profession
+                            ? "同じ職で鍛え直す"
+                            : bag.Training(target.Job).Name + "に転職"
+                    )
+                    : $"Lv.{JobChange.MinimumLevel}から転職可";
                 details.Clear();
                 Text(details, target.Specialty, "careerRole");
                 Text(details, SkillSummary(target), "careerSkills");
@@ -181,28 +168,6 @@ namespace Farland.Presentation
                     && skill != JobSkill.StrongBlow
                 )
                     yield return $"<nobr>{skill.Name} {ability.Cost}PT</nobr>";
-        }
-
-        static void Requirement(
-            VisualElement parent,
-            string caption,
-            int value,
-            int required,
-            int remaining,
-            string unit,
-            string id
-        )
-        {
-            var pane = Box(parent, id);
-            pane.AddToClassList("careerGoal");
-            pane.EnableInClassList("met", remaining == 0);
-            Text(pane, caption, "careerGoalName");
-            var row = Box(pane, "careerGoalLine");
-            Text(row, $"{value} / {required}", "careerRatio");
-            Text(row, remaining == 0 ? "達成" : $"あと{remaining:N0} {unit}", "careerNeed");
-            Box(Box(pane, "careerTrack"), "careerFill").style.width = Length.Percent(
-                Math.Min(100, 100f * value / required)
-            );
         }
 
         void StatTable(

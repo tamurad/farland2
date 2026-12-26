@@ -6,14 +6,12 @@
 #town #statusActions #chooseJob:disabled { background-color:#253046; color:#b4c5da; border-color:#5d7591; opacity:1; }
 #careerBook { flex-grow:1; flex-shrink:0; justify-content:center; }
 #careerChoice, #careerSuccess, #careerPreview { flex-shrink:0; padding:9px 28px 7px; justify-content:center; }
-#careerHead, #advancedJobs, #careerGoals, #careerGoalLine, .careerRow { flex-direction:row; align-items:center; justify-content:space-between; }
+#careerHead, #advancedJobs, #careerGoalLine, .careerRow { flex-direction:row; align-items:center; justify-content:space-between; }
 #town #careerTitle { font-size:42px; letter-spacing:6px; color:#ffdda1; }
 #town #careerFrom { color:#d4e6ff; font-size:25px; }
 #careerRail { height:22px; margin-bottom:8px; }
-.careerGoal { flex-grow:1; flex-basis:0; padding:7px 15px 12px; background-color:#172846; }
-#careerLevel { margin-right:10px; }
+#careerLevel { padding:7px 15px 12px; background-color:#172846; }
 #town #careerGoalName { font-size:24px; color:#b4c8e1; }
-#town #careerRatio { font-size:28px; color:#ffdf9f; }
 #town #careerNeed { font-size:24px; color:#ffdf9f; }
 #town .met #careerNeed { color:#89f5d1; }
 #careerTrack { height:6px; background-color:#061022; margin-top:4px; }
@@ -72,7 +70,7 @@
 #town .compactStatus #careerTitle { font-size:31px; }
 #town .compactStatus #careerRole, #town .compactStatus #careerSkills, #town .compactStatus #careerAbilities { font-size:24px; }
 #town .compactStatus #careerRail { display:none; }
-#town .compactStatus .careerGoal { padding:3px 12px 7px; }
+#town .compactStatus #careerLevel { padding:3px 12px 7px; }
 #town .compactStatus #careerDetails { padding:2px 4px; }
 #town .compactStatus #careerRule, #town .compactStatus #careerAdvice { font-size:24px; }
 #town.wide #careerBook { flex-direction:row; align-items:stretch; }
@@ -82,8 +80,6 @@
 #town.wide #careerCrest { width:81px; height:81px; }
 #town.wide #careerDialog #careerCrest,#town.wide #careerSuccess #careerCrest { width:153px; height:153px; }
 #town.wide .careerRow { height:41px; }
-#town.wide #careerGoalName { font-size:24px; }
-#town.wide #careerNeed { font-size:24px; }
 #town.wide #careerRole,#town.wide #careerSkills { font-size:24px; }
 #town.wide #careerDetails { min-height:174px; }
 #town.wide #careerDialog { padding:8px 5%; }

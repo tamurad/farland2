@@ -144,7 +144,9 @@ Unity 6000.4.9f1 でプロジェクトを開き、[Battle.unity](Assets/Farland/
 
 [職業別の習得費用と効果](docs/jobs.md) ・ [見習い戦士のジョブLvアップと習得動画](docs/jobs.mp4) ・ [4職の進化演出（0:45から）](docs/jobs.mp4#t=45)
 
-**[転職](docs/career.md)** は街のキャラ画像から開きます。坑道の解放後はキャラLv.50を目指し、見習い戦士のジョブLv.2と両方を満たすと、剣士・シーフ・僧侶・魔術師に転職できます。[見習い戦士に戻る](docs/career.md#見習い戦士に戻る)には4職の下にある「見習い戦士」を選びます。Lv.100まで鍛えると転職後の能力は高くなりやすいですが、序盤は解放後すぐの転職がおすすめです。 転職先のジョブLvが上がると[職業補正](docs/career.md#ジョブlvと転職ボーナス)が増え、Lv.5では前作の天上職と同じ値になります。同じ職での鍛え直しも対象です。見習い戦士の転職補正は剣士系と共通です。
+**[転職](docs/career.md)** はキャラLv.50以上で、街のキャラ画像から選べます。ジョブLv.1・累計0 PTでも、見習い戦士・剣士・シーフ・僧侶・魔術師の5職を選べます。[見習い戦士に戻る](docs/career.md#見習い戦士に戻る)ときや、同じ職で鍛え直すときも条件は共通です。序盤はLv.50での転職がおすすめです。能力を重視するなら、Lv.100まで鍛えると引き継ぎに有利です。
+
+転職先のジョブLvが上がると[職業補正](docs/career.md#ジョブlvと転職ボーナス)が増え、ジョブLv.5では前作の天上職と同じ値になります。見習い戦士の職業補正は剣士系と共通です。
 
 [転職前の引き継ぎ幅](docs/jobs/bonus-preview.png) ・ [抽選後の結果](docs/jobs/bonus-result.png) ・ [開戦時から使える職業スキル](docs/jobs/mastery-battle.png)
 
@@ -272,7 +274,7 @@ mkdir -p Logs
 | `-checkWorld` | `-captureWorld` | 登録、9種の顔、属性の補正、三国の国庫、8街の経路、再開と引き継ぎ | `world-replay/` |
 | `-checkMastery` | — | 5段階の習得、サブの変更、EXP、4,620戦をSQLと照合するための出力。`-withEncounterFixtures` で購入・変更・再転職のDB応答も検証 | — |
 | `-checkJobs` | `-captureJobs` | 1勝目、10 PTと100 PTの判定、100勝目、110勝目、習得と再出撃、習得状態別のSQL照合用データ | `jobs-replay/` |
-| `-checkCareer` | `-captureCareer` | 坑道から転職へ、Lv.50と累計100 PT、割合抽選と再転職 | `career-replay/` |
+| `-checkCareer` | `-captureCareer` | 坑道から転職へ、ジョブLv.1でのキャラLv.50到達、割合抽選と再転職 | `career-replay/` |
 | `-checkTechniques` | `-captureTechniques` | 4職の技とアビリティ、最大MPに対する使用回数、戦闘のSQL照合用データ | `techniques-replay/` |
 | `-checkSales` | `-captureSales` | 購入、売却の確認とキャンセル、装備中の売却拒否と変更後の売却。テストでは全119品を所持した状態も確認 | `sales-replay/` |
 | `-checkRare` | `-captureRare` | 特殊2種の演出と報酬、即時逃走 | `rare-replay/` |

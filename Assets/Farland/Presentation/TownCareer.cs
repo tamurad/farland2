@@ -60,12 +60,8 @@ namespace Farland.Presentation
         [SerializeField]
         StartingValues careerStart;
         internal bool Deployed { get; set; }
-        public bool JobsUnlocked => JobChange.Unlocked(Training(Job.Apprentice));
-        public bool CanChangeJob =>
-            !Deployed && experience >= JobChange.RequiredExperience && JobsUnlocked;
-        public int ToJobUnlock =>
-            Math.Max(0, JobChange.RequiredPoints - Training(Job.Apprentice).Earned);
-        public int ToJobLevel => Math.Max(0, JobChange.RequiredExperience - experience);
+        public int ExperienceToJobChange => Math.Max(0, JobChange.RequiredExperience - experience);
+        public bool CanChangeJob => !Deployed && ExperienceToJobChange == 0;
 
         [Serializable]
         sealed class CareerReply

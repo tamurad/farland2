@@ -30,10 +30,11 @@ namespace Farland.Presentation
         CareerGoal = 131072,
         LevelFifty = 262144,
         JobChange = 524288,
-        JobUnlocked = 1048576,
+
+        // Bit 1048576 was the retired apprentice rank tip. Keep the later save bits stable.
         StarterKit = 2097152,
         DoubleBlow = 4194304,
-        Career = CareerGoal | LevelFifty | JobChange | JobUnlocked,
+        Career = CareerGoal | LevelFifty | JobChange,
         HuntTips = Outfit | Tavern,
         EncounterTips = Retreat | StarStag,
         All =

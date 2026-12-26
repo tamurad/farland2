@@ -91,9 +91,9 @@
 
 討伐から戻ると、解放したエリアの名前と、そこで狙える報酬を案内します。敵の強いエリアほど獲得EXPとGoldが多くなり、出会える特殊エリアの種類も増えます。蒼晶の坑道では「黄金の宮殿」で大金を、「古戦場跡」で貴重なジュエルを狙えます。「確認」を押すと次の目標が表示されます。そのまま「出撃」から坑道を選ぶこともできます。
 
-[<img src="hunts/recruit-return.png" alt="坑道解放と特殊エリアの報酬" width="203">](hunts/recruit-return.png) [<img src="tutorial/hunt-goal.png" alt="次の目標はキャラLv.50と見習い戦士のジョブLv.2" width="203">](tutorial/hunt-goal.png) [<img src="tutorial/hunt-unlocked.png" alt="出撃先で坑道のジョブPTを確認" width="203">](tutorial/hunt-unlocked.png)
+[<img src="hunts/recruit-return.png" alt="坑道解放と特殊エリアの報酬" width="203">](hunts/recruit-return.png) [<img src="career/level-goal.png" alt="次の目標はキャラLv.50" width="203">](career/level-goal.png) [<img src="career/level-route.png" alt="出撃先で転職までの残りEXPを確認" width="203">](career/level-route.png)
 
-坑道を開いたら、次は[転職](career.md)を目指します。キャラLv.50と見習い戦士のジョブLv.2がそろうと、街のキャラ画像から「転職」を開いて4つの上位職を選べます。転職後にキャラLv.50へ到達すれば、[見習い戦士に戻って育成を続ける](career.md#見習い戦士に戻る)こともできます。
+坑道を開いたら、次は[転職](career.md)を目指します。キャラLv.50になると、ジョブLv.1でも街のキャラ画像から「転職」を開いて剣士・シーフ・僧侶・魔術師を選べます。転職後にキャラLv.50へ到達すれば、[見習い戦士に戻って育成を続ける](career.md#見習い戦士に戻る)こともできます。
 
 ## スキップと再開
 

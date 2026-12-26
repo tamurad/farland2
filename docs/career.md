@@ -4,13 +4,13 @@
 
 ## 転職のタイミング
 
-[黒角獣を倒して坑道を解放](mine.md)したら、戦闘を重ねてキャラLv.50を目指します。**キャラLv.50以上かつ見習い戦士のジョブLv.2以上**で、街のキャラ画像 →「転職」から見習い戦士・剣士・シーフ・僧侶・魔術師を選べます。転職の条件に坑道の踏破は含まれません。
+**キャラLv.50以上**で、街のキャラ画像 →「転職」から見習い戦士・剣士・シーフ・僧侶・魔術師を選べます。ジョブLv.1、累計0 PTでも転職でき、[坑道の解放](mine.md)も不要です。戦闘中にLv.50になったら街に戻りましょう。
 
 - キャラLvは100 EXPごとに1上がり、4,900 EXPでLv.50、9,900 EXPで上限のLv.100です。
-- 見習い戦士のジョブLv.2には累計100 PTが必要です。草原で1勝につき1 PT、坑道で2 PT、神殿で3 PTです。アビリティを取って残高が減ってもジョブLvは下がりません。
-- 早くから新しい職業の技を使えるので、序盤は条件がそろった時点での転職がおすすめです。能力を重視するなら、Lv.100まで育ててから転職する方が高い値になりやすいです。
+- 転職画面には、Lv.50までの残りEXPが表示されます。各職のジョブLvは[転職ボーナス](#ジョブlvと転職ボーナス)に影響します。
+- 早くから新しい職業の技を使えるので、序盤はLv.50での転職がおすすめです。能力を重視するなら、Lv.100まで育ててから転職する方が高い値になりやすいです。
 
-[<img src="career/goal.png" alt="坑道解放後の目標" width="203">](career/goal.png) [<img src="career/fifty.png" alt="Lv.50到達の案内" width="203">](career/fifty.png) [<img src="career/status.png" alt="ステータス画面の転職ボタン" width="203">](career/status.png)
+[<img src="career/level-goal.png" alt="坑道解放後の目標" width="203">](career/level-goal.png) [<img src="career/level-fifty.png" alt="ジョブLv.1でキャラLv.50に到達" width="203">](career/level-fifty.png) [<img src="career/level-status.png" alt="ステータス画面の転職ボタン" width="203">](career/level-status.png)
 
 ## 見習い戦士に戻る
 
@@ -24,9 +24,9 @@
 
 ## 転職前に比べる
 
-[<img src="career/locked.png" alt="Lv.50未満での試算" width="203">](career/locked.png) [<img src="career/warrior.png" alt="剣士の引き継ぎ幅" width="203">](career/warrior.png) [<img src="career/thief.png" alt="シーフの引き継ぎ幅" width="203">](career/thief.png)
+[<img src="career/level-locked.png" alt="Lv.49で残り10 EXPの表示と転職後の試算" width="203">](career/level-locked.png) [<img src="career/level-warrior.png" alt="剣士の引き継ぎ幅" width="203">](career/level-warrior.png) [<img src="career/level-thief.png" alt="シーフの引き継ぎ幅" width="203">](career/level-thief.png)
 
-[<img src="career/priest.png" alt="僧侶の引き継ぎ幅" width="203">](career/priest.png) [<img src="career/mage.png" alt="魔術師の引き継ぎ幅" width="203">](career/mage.png) [<img src="career/done.png" alt="転職後に今回の抽選率を確認" width="203">](career/done.png)
+[<img src="career/level-priest.png" alt="僧侶の引き継ぎ幅" width="203">](career/level-priest.png) [<img src="career/level-mage.png" alt="魔術師の引き継ぎ幅" width="203">](career/level-mage.png) [<img src="career/level-done.png" alt="転職後に今回の抽選率を確認" width="203">](career/level-done.png)
 
 **引き継ぎ分 ＋ 職業補正 ＝ 転職後のLv.1の能力値**です。HP・MPは最大値を使います。装備や習得アビリティの上昇分は除きます。Lv.50未満なら最初に転職できるLv.50まで成長した値で試算します。Lv.50以降は現在の基礎能力が対象です。
 
@@ -140,5 +140,5 @@ Lv.1・2・4・5は前作の下級職・単独上級職・上位職・天上職�
 ## 実装と確認
 
 - [転職の計算](../Assets/Farland/Core/JobChange.cs)と[成長](../Assets/Farland/Core/PlayerStats.cs)を分けています。前作の転職時の割合・最低値・職業補正を参考に、今作の神秘にも引き継ぎを設定しました。
-- [転職画面](../Assets/Farland/Presentation/TownJobChange.cs)と[転職処理](../Assets/Farland/Presentation/TownCareer.cs)は[サーバー側の抽選](../supabase/migrations/20261226050000_apprentice_return.sql)を使います。補正の全25行は `game.job_change_bonus` で確認できます。操作の再送で再抽選されません。
-- [再生テスト](../README.md#再生テスト)の `-checkCareer` は転職の解放、割合と上限、再開と再転職を検証します。`-checkTechniques` はスキルの消費、チャージ、状態変化を確認し、`Logs/career.tsv` に照合用の戦闘結果を出します。
+- [転職画面](../Assets/Farland/Presentation/TownJobChange.cs)と[転職処理](../Assets/Farland/Presentation/TownCareer.cs)は[サーバー側の判定と抽選](../supabase/migrations/20261226060000_level_only_job_change.sql)を使います。補正の全25行は `game.job_change_bonus` で確認できます。操作の再送で再抽選されません。
+- [再生テスト](../README.md#再生テスト)の `-checkCareer` はキャラLv.49での制限、Lv.50での全5職への転職、割合と上限、再開と再転職を検証します。`-checkTechniques` はスキルの消費、チャージ、状態変化を確認し、`Logs/career.tsv` に照合用の戦闘結果を出します。

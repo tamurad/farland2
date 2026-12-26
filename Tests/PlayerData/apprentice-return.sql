@@ -4,16 +4,16 @@ set local request.jwt.claim.sub='00000000-0000-0000-0000-00000000bc19';
 set local role authenticated;
 select public.register(gen_random_uuid(),0,'ノエル',1,1,2,true) is not null;
 reset role;
-update game.account set experience=4900,pending_lessons=0,guide_version=5 where user_id=game.uid();
-insert into game.training(user_id,job,earned) values(game.uid(),0,99),(game.uid(),1,300);
+update game.account set experience=4899,pending_lessons=0,guide_version=5 where user_id=game.uid();
+insert into game.training(user_id,job,earned) values(game.uid(),0,500),(game.uid(),1,300);
 set local role authenticated;
 do $$
 begin
- begin perform public.change_job(gen_random_uuid(),1,0); raise exception 'no apprentice rank check';
+ begin perform public.change_job(gen_random_uuid(),1,0); raise exception 'Lv.49 retraining accepted';
  exception when others then if sqlerrm<>'job locked' then raise; end if; end;
 end $$;
 reset role;
-update game.training set earned=500 where user_id=game.uid() and job=0;
+update game.account set experience=4900 where user_id=game.uid();
 set local role authenticated;
 do $$
 begin
