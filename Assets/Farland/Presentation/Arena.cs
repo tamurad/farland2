@@ -8,8 +8,6 @@ using static UnityEngine.Mathf;
 // The HUD and hit effects use projected world positions from the same frame as the camera.
 public sealed partial class Arena : VisualElement
 {
-    // Elapsed storm time and normalized bounds of the uncovered battlefield.
-    public Vector4 Storm { get; internal set; }
     public float Clock,
         Time;
     public bool Active,

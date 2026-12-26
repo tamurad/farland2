@@ -186,8 +186,9 @@ public static partial class BattleCheck
         }
         if (film && cursor <= introPosition)
             throw new Exception("Special encounter paused the boost track");
-        if (arena.Storm.z <= 0 || !root.Q("boostRibbon").ClassListContains("super"))
-            throw new Exception("Super boost lightning lost on entering the forest");
+        var ribbon = root.Q("boostRibbon");
+        if (!ribbon.ClassListContains("super") || ribbon.ClassListContains("held"))
+            throw new Exception("Super boost frame lost on entering the forest");
         Capture("boost-forest");
         for (int i = 0; i < 720 && !root.Q("auto").ClassListContains("paused"); i++)
         {
@@ -236,8 +237,8 @@ public static partial class BattleCheck
         )
             throw new Exception("Normal boost did not resume");
         CheckMusic(false);
-        if (arena.Storm.z > 0)
-            throw new Exception("Lightning remained after the super boost ended");
+        if (root.Q("boostRibbon").ClassListContains("super"))
+            throw new Exception("Super boost frame remained after the super boost ended");
         Capture("boost-normal-again");
         foreach (var step in Start(12))
             yield return step;

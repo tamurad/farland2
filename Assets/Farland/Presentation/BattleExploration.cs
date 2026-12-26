@@ -406,7 +406,6 @@ public sealed partial class BattleScreen
 
     void TickExploration(float dt)
     {
-        arena.Storm = default;
         if (card == null || !InField || duel.Foe.QuestId != null)
             return;
         float header = SceneTop;
@@ -414,15 +413,7 @@ public sealed partial class BattleScreen
             return;
         skyLayer.style.top = vitals.layout.yMax;
         var footer = hud.Q("footer");
-        float fieldHeight = Mathf.Max(0, footer.layout.yMin - vitals.layout.yMax);
-        skyLayer.style.height = fieldHeight;
-        if (SuperBoosting && fieldHeight > 0 && arena.layout.height > 0 && arena.layout.width > 0)
-            arena.Storm = new Vector4(
-                boostTime,
-                (hud.layout.y + vitals.layout.yMax) / arena.layout.height,
-                fieldHeight / arena.layout.height,
-                fieldHeight / arena.layout.width
-            );
+        skyLayer.style.height = Mathf.Max(0, footer.layout.yMin - vitals.layout.yMax);
         // The charge bar is vacant at the end of a fight. Keep the route message between
         // Auto and Speed, clear of prize drops, promotions, and the two result commands.
         if (hasResult)
