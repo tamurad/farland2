@@ -726,9 +726,11 @@ public static partial class BattleCheck
                 yield return step;
             yield break;
         }
-        if (Array.IndexOf(flags, "-checkSiteMusic") >= 0)
+        bool songFilm = Array.IndexOf(flags, "-captureSiteMusic") >= 0;
+        if (songFilm || Array.IndexOf(flags, "-checkSiteMusic") >= 0)
         {
-            foreach (var step in CheckSiteMusic())
+            frameLimit = 6500;
+            foreach (var step in CheckSiteMusic(songFilm))
                 yield return step;
             yield break;
         }

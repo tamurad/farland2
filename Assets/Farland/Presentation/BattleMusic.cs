@@ -20,7 +20,9 @@ public sealed partial class BattleScreen
     float siteBlend,
         siteVolume;
 
+#if UNITY_EDITOR
     public AudioSource ReplaySiteAudio => siteMusic;
+#endif
 
     // Runs after TickFieldMusic has set the volumes of the tracks underneath.
     void TickSiteMusic()
@@ -32,7 +34,12 @@ public sealed partial class BattleScreen
             card?.site != null
             && duel.Foe.QuestId == null
             && SiteThemes.TryGetValue(card.site, out theme);
-        if (wanted && siteBlend == 0 && (!siteMusic || siteTheme != theme.clip))
+        if (!wanted && siteBlend == 0)
+            return;
+
+        // A direct jump between two themed areas must not expose the field
+        // or boost track between them. Sky and Izayoi share one cursor.
+        if (wanted && (!siteMusic || siteTheme != theme.clip))
         {
             if (!siteMusic)
             {
@@ -40,19 +47,23 @@ public sealed partial class BattleScreen
                 siteMusic.playOnAwake = false;
                 siteMusic.loop = true;
             }
+            else
+                siteMusic.Stop();
+            siteStarted = false;
             siteMusic.clip = Resources.Load<AudioClip>(theme.clip);
             siteTheme = theme.clip;
             siteVolume = theme.volume;
         }
-        bool ready = wanted && siteTheme == theme.clip && siteMusic && siteMusic.clip;
+        bool ready = wanted && siteMusic && siteMusic.clip;
         siteBlend = Mathf.MoveTowards(siteBlend, ready ? 1 : 0, RevealDelta / CrossfadeSeconds);
-        // "空気が変わった…" is silent. The theme enters with the site itself.
-        if (ready && !siteStarted && !intro.Foreboding)
+        // Silence all three tracks during the warning, even on a repeat visit.
+        bool warning = ready && intro.Foreboding;
+        if (ready && !siteStarted && !warning)
         {
             siteMusic.Play();
             siteStarted = true;
         }
-        float under = Mathf.Sqrt(1 - siteBlend);
+        float under = warning ? 0 : Mathf.Sqrt(1 - siteBlend);
         music.volume *= under;
         if (boostMusic)
             boostMusic.volume *= under;
@@ -61,7 +72,8 @@ public sealed partial class BattleScreen
         if (siteBlend == 0)
             StopSiteMusic();
         else
-            siteMusic.volume = siteStarted && !largePrize ? siteVolume * Mathf.Sqrt(siteBlend) : 0;
+            siteMusic.volume =
+                siteStarted && !warning && !largePrize ? siteVolume * Mathf.Sqrt(siteBlend) : 0;
     }
 
     void StopSiteMusic()
