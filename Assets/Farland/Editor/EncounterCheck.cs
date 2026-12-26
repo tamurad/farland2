@@ -158,10 +158,15 @@ public static partial class BattleCheck
                 Capture("exploration-prize");
                 if (!film)
                 {
-                    Resize(1280, 720);
-                    for (int i = 0; i < 6; i++)
-                        yield return null;
-                    Capture("exploration-prize-wide");
+                    foreach (var (w, h) in new[] { (1280, 720), (768, 1024), (1024, 768) })
+                    {
+                        Resize(w, h);
+                        for (int i = 0; i < 6; i++)
+                            yield return null;
+                        Capture(
+                            w == 1280 ? "exploration-prize-wide" : $"exploration-prize-{w}x{h}"
+                        );
+                    }
                     Resize(720, 1280);
                 }
                 for (int i = 0; i < 100; i++)

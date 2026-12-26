@@ -62,10 +62,10 @@ namespace Farland.Presentation
                 label.style.top = h * fraction - height * .5f;
                 label.style.fontSize = fontSize;
             }
-            Place(rank, Wide ? .17f : .082f, Clamp(size * .57f, 22, 29));
+            Place(rank, Wide ? .17f : .082f, Clamp(size * .57f, 24, 29));
             Place(title, Wide ? .38f : .194f, size);
-            Place(stats, Wide ? .61f : .812f, Clamp(span / 23, 20, 26));
-            Place(story, Wide ? .815f : .918f, Clamp(span / 26, 19, 24), 2);
+            Place(stats, Wide ? .61f : .812f, Clamp(span / 23, 24, 26));
+            Place(story, Wide ? .815f : .918f, 24, 2);
         }
 
         // Use the reveal clock so battle speed cannot shorten the drop.
