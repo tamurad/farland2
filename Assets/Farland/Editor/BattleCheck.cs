@@ -726,6 +726,12 @@ public static partial class BattleCheck
                 yield return step;
             yield break;
         }
+        if (Array.IndexOf(flags, "-checkSiteMusic") >= 0)
+        {
+            foreach (var step in CheckSiteMusic())
+                yield return step;
+            yield break;
+        }
         if (Array.IndexOf(flags, "-checkEncounters") >= 0)
         {
             // Screenshot runs also play the full titles for visits and phantom battles.

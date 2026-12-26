@@ -25,6 +25,7 @@ namespace Farland.Presentation
         Color accent;
 
         public bool Showing => card != null;
+        public bool Foreboding => Showing && clock <= lead && lead > 0;
         public bool Fading => clock >= lead + duration - .38f;
         public bool Finished => clock >= lead + duration;
 

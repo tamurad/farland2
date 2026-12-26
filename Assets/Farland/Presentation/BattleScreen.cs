@@ -456,6 +456,9 @@ public sealed partial class BattleScreen : MonoBehaviour
             Destroy(autoStopSound);
         if (boostMusic)
             Destroy(boostMusic);
+        StopSiteMusic();
+        if (siteMusic)
+            Destroy(siteMusic);
         if (music)
             Destroy(music);
         town?.Dispose();
@@ -1056,6 +1059,7 @@ public sealed partial class BattleScreen : MonoBehaviour
             RefreshBattleStamina();
         TickExploration(dt);
         TickFieldMusic();
+        TickSiteMusic();
         TickOpening();
         TickAuto();
         TickAutoStopSound();
