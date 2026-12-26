@@ -507,8 +507,48 @@ namespace Farland.Presentation
                     t = 0;
                 else
                     at.y += Sin(t * 2) * 6;
-                Draw(ctx, guise, at, size, t + i, Color.white, id == "inverted");
+                if (id == "moons" && i == 0)
+                    DeerSign(p, at, t, false);
+                else
+                    Draw(ctx, guise, at, size, t + i, Color.white, id == "inverted");
             }
+        }
+
+        // White deer are route signs. Keep them distinct from the field-only
+        // star stag, even when an omen passes directly over the guardian.
+        static void DeerSign(Painter2D p, Vector2 at, float t, bool golden)
+        {
+            Color horn = golden ? Gold : Color.white;
+            Color ink = new Color32(32, 45, 74, 255);
+            Dot(p, at, 33, Fade(golden ? Gold : Aqua, .16f + .04f * Cos(t * 6)));
+            Dot(p, at, 28, Fade(ink, .8f));
+            for (int side = -1; side <= 1; side += 2)
+            {
+                Vector2 Point(float x, float y) => at + new Vector2(side * x, y);
+                p.strokeColor = horn;
+                p.lineWidth = 3;
+                p.BeginPath();
+                p.MoveTo(Point(6, -2));
+                p.BezierCurveTo(Point(9, -15), Point(22, -9), Point(22, -26));
+                p.Stroke();
+                Line(p, Point(12, -11), Point(11, -22), horn, 2.5f);
+                Line(p, Point(19, -15), Point(28, -19), horn, 2);
+                if (golden)
+                    Spark(p, Point(22, -26), 7 + 2 * Cos(t * 9), Gold);
+                p.fillColor = side < 0 ? Color.white : new Color32(201, 229, 250, 255);
+                p.BeginPath();
+                p.MoveTo(Point(0, -6));
+                p.LineTo(Point(10, -2));
+                p.LineTo(Point(24, -7));
+                p.BezierCurveTo(Point(21, 1), Point(17, 4), Point(11, 4));
+                p.LineTo(Point(5, 19));
+                p.LineTo(Point(0, 23));
+                p.ClosePath();
+                p.Fill();
+                Line(p, Point(8, 5), Point(5, 8), ink, 2.5f);
+            }
+            Dot(p, at + new Vector2(0, 18), 2.5f, ink);
+            Spark(p, at + new Vector2(0, -16), 5 + Sin(t * 7), horn);
         }
 
         static void Guide(MeshGenerationContext ctx, string key, Vector2 at, float t)
@@ -518,8 +558,7 @@ namespace Farland.Presentation
                 "knight" => 21,
                 "wyvern" => 10,
                 "snake" => 18,
-                "rabbit" => 2,
-                _ => 12,
+                _ => 2,
             };
             Color c =
                 key is "snake" or "horn" ? Gold
@@ -533,10 +572,10 @@ namespace Farland.Presentation
                     5 - i * .45f,
                     Fade(c, 1 - i * .13f)
                 );
-            Draw(ctx, id, at, 64, t, c);
-            if (key == "horn")
-                for (int i = 0; i < 5; i++)
-                    Spark(p, at + new Vector2((i - 3) * 9, -27 + 4 * Sin(t * 6 + i)), 11, Gold);
+            if (key is "deer" or "horn")
+                DeerSign(p, at, t, key == "horn");
+            else
+                Draw(ctx, id, at, 64, t, c);
         }
 
         static void Moon(Painter2D p, Vector2 center, float radius, float t)
