@@ -23,6 +23,12 @@ namespace Farland.Presentation
         // The atlas follows menu order (priest before mage), independently of saved numeric IDs.
         internal static void Crest(VisualElement parent, JobChange career)
         {
+            var crest = Box(parent, "careerCrest");
+            if (career.Job == Job.Apprentice)
+            {
+                crest.generateVisualContent += ctx => TechniqueEmblem(ctx, true);
+                return;
+            }
             int i = career.Job switch
             {
                 Job.Warrior => 0,
@@ -31,7 +37,6 @@ namespace Farland.Presentation
                 _ => 3,
             };
             var image = Resources.Load<Texture2D>("Art/JobCrests");
-            var crest = Box(parent, "careerCrest");
             var crop = new Rect((i % 2) * .5f, (i / 2) * .5f, .5f, .5f);
             crest.generateVisualContent += ctx => TownArt.Portrait(ctx, image, crop);
         }
@@ -86,6 +91,7 @@ namespace Farland.Presentation
                 "careerApprentice"
             );
             var tabs = Box(left, "careerTabs");
+            var advanced = Box(tabs, "advancedJobs");
             var buttons = new List<Button>();
             var details = Box(left, "careerDetails");
             var preview = Box(book, "careerPreview");
@@ -96,13 +102,21 @@ namespace Farland.Presentation
             decide.SetEnabled(bag.CanChangeJob);
             foreach (var option in JobChange.Choices)
             {
-                var tab = Choice(tabs, "job" + (int)option.Job, "", () => Select(option));
+                bool apprentice = option.Job == Job.Apprentice;
+                var tab = Choice(
+                    apprentice ? tabs : advanced,
+                    "job" + (int)option.Job,
+                    "",
+                    () => Select(option)
+                );
                 tab.AddToClassList("careerTab");
                 Crest(tab, option);
                 var training = bag.Training(option.Job);
                 tab.EnableInClassList("longName", training.Name.Length > 5);
                 Text(tab, training.Name, "careerName");
                 Text(tab, $"ジョブLv.{training.Level}", "careerRank");
+                if (apprentice)
+                    Text(tab, $"EXP {EffectValue(training.Main)}", "careerExp");
                 buttons.Add(tab);
             }
             Select(initial);
@@ -123,8 +137,7 @@ namespace Farland.Presentation
                     : "Lv.50から転職可";
                 details.Clear();
                 Text(details, target.Specialty, "careerRole");
-                Text(details, "ジョブLv.1の習得スキル", "careerSub");
-                Text(details, string.Join("　", Names(target)), "careerSkills");
+                Text(details, SkillSummary(target), "careerSkills");
                 var main = bag.Training(target.Job).Main;
                 string extra =
                     target.Job == Job.Thief ? "　サブ用　見切り"
@@ -140,11 +153,22 @@ namespace Farland.Presentation
                 Text(
                     preview,
                     current.IsMaxLevel
-                        ? "キャラLvは上限です。転職後はLv.1から新たに成長します。"
-                        : "Lv.100に近いほど高い能力を引き継ぎやすくなります。序盤は解放後すぐの転職がおすすめです。",
+                        ? "Lv.100に到達。転職後はLv.1に戻ります。"
+                        : "Lv.100に近いほど有利。序盤は早めの転職を。",
                     "careerAdvice"
                 );
             }
+        }
+
+        string SkillSummary(JobChange job)
+        {
+            if (job.Job != Job.Apprentice)
+                return "Lv.1の技　" + string.Join("　", Names(job));
+
+            var progress = bag.Training(Job.Apprentice);
+            string Price(JobAbility ability) =>
+                progress.Has(ability) ? "習得済" : $"{ability.Cost} PT";
+            return $"強打　{Price(JobAbility.StrongBlow)}　　パリィ（サブ）　{Price(JobAbility.Parry)}";
         }
 
         static IEnumerable<string> Names(JobChange job)
@@ -220,11 +244,10 @@ namespace Farland.Presentation
                 );
             }
             string note = predicting
-                ? (projected ? $"Lv.{JobChange.MinimumLevel}時の基礎能力" : "現在の基礎能力")
-                    + $"の38%〜2/3を抽選。転職先のジョブLv.{rank}に応じた職補正を加えます。"
+                ? $"継承率38%〜2/3 ＋ 職補正（ジョブLv.{rank}）"
                 : $"最低値を保証した引き継ぎ分に、ジョブLv.{rank}の職補正を加えました。";
             if (capped)
-                note += " 上限を超えた分は反映されません。";
+                note += predicting ? " ※上限適用" : " 上限を超えた分は反映されません。";
             Text(parent, note, "careerRule");
 
             static string Range(int lo, int hi) => lo == hi ? lo.ToString() : $"{lo}〜{hi}";
@@ -270,6 +293,12 @@ namespace Farland.Presentation
                 "装備と所持品、各職業のジョブLv・PT・習得した技は残ります。次の転職はキャラLv.50からです。",
                 "careerWarning"
             );
+            if (before.SubAbility is { } sub && sub.Root == JobAbility.MainOf(target.Job))
+                Text(
+                    sheet,
+                    $"「{sub.Name}」は転職先のメインと同系統のため、サブから外れます。",
+                    "careerWarning"
+                );
             var actions = Box(options, "statusActions");
             Choice(actions, "cancelJob", "キャンセル", () => BrowseJobs(target));
             Button confirm = null;
@@ -316,12 +345,14 @@ namespace Farland.Presentation
             );
             var right = Box(book, "careerPreview");
             StatTable(right, before, target, transfer);
-            Text(right, "習得できるスキル　" + string.Join("・", Names(target)), "careerSkills");
+            Text(right, SkillSummary(target), "careerSkills");
             var stats = bag.Stats;
             Text(
                 right,
-                stats.KnowsStrongBlow
-                    ? $"見習い戦士の「{JobAbility.StrongBlow.Name}」はそのまま使えます。スキルはステータスの「アビリティ」でジョブPTを使って習得します。"
+                target.Job == Job.Apprentice
+                        ? $"メインの「{stats.MainAbility.Name}」で獲得EXPが{stats.ExperienceBonus}%増えます。見習い戦士の熟練度は残り{stats.Training.Available:N0} PTです。"
+                    : stats.KnowsStrongBlow
+                        ? $"見習い戦士の「{JobAbility.StrongBlow.Name}」はそのまま使えます。スキルはステータスの「アビリティ」でジョブPTを使って習得します。"
                     : $"まず「アビリティ」で「{JobAbility.StrongBlow.Name}」を{JobAbility.StrongBlow.Cost} PTで習得すると、ほかのスキルとアビリティを習得できます。",
                 "careerAdvice"
             );

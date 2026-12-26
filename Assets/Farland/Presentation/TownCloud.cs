@@ -194,7 +194,7 @@ namespace Farland.Presentation
             }
             foreach (var h in s.hunts ?? Array.Empty<CloudState.Hunt>())
                 (h.cleared ? bag.clearedHunts : bag.acceptedHunts).Add(h.id);
-            if (bag.profession != Job.Apprentice && s.origin != null)
+            if (s.origin != null)
                 bag.careerStart = new StartingValues(s.origin.Value);
             if (s.caps is { hp: > 0 })
                 bag.caps = new StartingValues(s.caps.Value);
@@ -287,6 +287,8 @@ namespace Farland.Presentation
             text.Append(string.Join(",", acceptedHunts.OrderBy(h => h, StringComparer.Ordinal)));
             text.Append('|');
             text.Append(string.Join(",", clearedHunts.OrderBy(h => h, StringComparer.Ordinal)));
+            text.Append('|');
+            text.Append(JsonUtility.ToJson(new StartingValues(Stats.LevelOne)));
             text.Append('|');
             text.Append(JsonUtility.ToJson(new StartingValues(Caps)));
             return text.ToString();

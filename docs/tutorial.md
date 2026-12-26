@@ -93,7 +93,7 @@
 
 [<img src="hunts/recruit-return.png" alt="坑道解放と特殊エリアの報酬" width="203">](hunts/recruit-return.png) [<img src="tutorial/hunt-goal.png" alt="次の目標はキャラLv.50と見習い戦士のジョブLv.2" width="203">](tutorial/hunt-goal.png) [<img src="tutorial/hunt-unlocked.png" alt="出撃先で坑道のジョブPTを確認" width="203">](tutorial/hunt-unlocked.png)
 
-坑道を開いたら、次は[転職](career.md)を目指します。キャラLv.50と見習い戦士のジョブLv.2がそろうと、街のキャラ画像から「転職」を開いて4職を選べます。
+坑道を開いたら、次は[転職](career.md)を目指します。キャラLv.50と見習い戦士のジョブLv.2がそろうと、街のキャラ画像から「転職」を開いて4つの上位職を選べます。転職後にキャラLv.50へ到達すれば、[見習い戦士に戻って育成を続ける](career.md#見習い戦士に戻る)こともできます。
 
 ## スキップと再開
 

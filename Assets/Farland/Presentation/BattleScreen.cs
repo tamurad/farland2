@@ -636,7 +636,7 @@ public sealed partial class BattleScreen : MonoBehaviour
     {
         var label = Label(rival ? "rivalEffect" : "heroEffect");
         label.EnableInClassList("guarded", !rival && duel.GuardTurns > 0);
-        if (duel.Career != null && !resisted)
+        if (duel.Career.HasJobSkills && !resisted)
         {
             var effects = new List<string>();
             if (turns > 0)
@@ -795,7 +795,7 @@ public sealed partial class BattleScreen : MonoBehaviour
             return fleeFailed ? "逃走失敗　パリィで攻撃を防いだ！" : "パリィ成功！　攻撃を防いだ";
         if (fleeFailed)
             return "逃げられなかった！";
-        if (duel.Career != null)
+        if (duel.Career.HasJobSkills)
             return !duel.HasSkills ? "スキルは街のアビリティ画面でジョブPTを使って習得"
                 : duel.SkillReady ? $"{duel.Player.JobName}のスキルを選べます"
                 : duel.Charge < Duel.StrongBlowCharges

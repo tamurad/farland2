@@ -38,7 +38,10 @@ namespace Farland.Presentation
 
             public UnitStats Get(Job job)
             {
-                if (job == Job.Apprentice || hp <= 0)
+                // The original recruit starts at 90 HP and 14 attack, below
+                // the minimum of every transfer. Returning apprentices have
+                // a rolled origin just like any other job.
+                if (hp <= 0 || (job == Job.Apprentice && hp == JobChange.Initial.MaxHp))
                     return default;
                 var limit = Drill.Highest;
                 return new UnitStats(

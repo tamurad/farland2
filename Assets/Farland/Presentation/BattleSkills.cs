@@ -19,7 +19,7 @@ public sealed partial class BattleScreen
         )
             return;
         StopAuto();
-        if (duel.Career == null)
+        if (!duel.Career.HasJobSkills)
         {
             Play(Move.StrongBlow);
             return;

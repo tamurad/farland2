@@ -156,7 +156,7 @@ namespace Farland.Presentation
                 );
             else
                 Metric(defenses, "自動回避率", $"{combat.DodgeRate}%");
-            if (JobChange.For(stats.Profession) is { } career)
+            if (JobChange.For(stats.Profession) is { HasJobSkills: true } career)
             {
                 // Learned techniques, including Strong Blow kept from the apprentice.
                 Metric(

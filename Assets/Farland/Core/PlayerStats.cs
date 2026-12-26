@@ -128,8 +128,8 @@ namespace Farland.Core
                 || (ability.Skill == JobSkill.StrongBlow ? !KnowsStrongBlow : KnowsStrongBlow)
             );
 
-        // There is no job change back to Apprentice. Former apprentices can
-        // spend that record's remaining points on the portable EXP line only.
+        // Former apprentices can still buy the portable EXP line from their
+        // apprentice balance without changing the active job.
         public JobProgress PurchaseRecord(JobAbility ability) =>
             Profession != Job.Apprentice && ability?.Root == JobAbility.Experience
                 ? Foundation

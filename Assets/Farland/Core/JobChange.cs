@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Linq;
 
 namespace Farland.Core
 {
@@ -25,20 +26,24 @@ namespace Farland.Core
         // The caps before any drill.
         public static readonly UnitStats Limits = new(1500, 800, 200, 200, 200, 200, 200, 200);
 
+        // The apprentice and warrior share the sword line's bonuses and drills.
+        // New characters still start from Initial, without a transfer roll.
+        static readonly UnitStats[] SwordBonuses = new[]
+        {
+            new UnitStats(185, 0, 52, 52, 10, 0, 10, 0),
+            new UnitStats(306, 0, 76, 76, 30, 10, 26, 0),
+            new UnitStats(336, 50, 103, 93, 65, 35, 48, 0),
+            new UnitStats(365, 100, 130, 110, 100, 60, 70, 0),
+            new UnitStats(480, 160, 170, 150, 130, 80, 100, 0),
+        };
+
         public static readonly IReadOnlyList<JobChange> Choices = Array.AsReadOnly(
             new[]
             {
                 new JobChange(
                     Job.Warrior,
                     "高いHPと攻防を生かし、敵の一撃に耐えて反撃する。",
-                    new[]
-                    {
-                        new UnitStats(185, 0, 52, 52, 10, 0, 10, 0),
-                        new UnitStats(306, 0, 76, 76, 30, 10, 26, 0),
-                        new UnitStats(336, 50, 103, 93, 65, 35, 48, 0),
-                        new UnitStats(365, 100, 130, 110, 100, 60, 70, 0),
-                        new UnitStats(480, 160, 170, 150, 130, 80, 100, 0),
-                    },
+                    SwordBonuses,
                     JobSkill.PowerAttack,
                     JobSkill.ShieldBash,
                     JobSkill.Guard,
@@ -87,7 +92,19 @@ namespace Farland.Core
                     JobSkill.Fireball,
                     JobSkill.Blizzard
                 ),
+                new JobChange(
+                    Job.Apprentice,
+                    "強打とパリィを磨き、EXPアップで成長を早める。",
+                    SwordBonuses
+                ),
             }
+        );
+
+        // The apprentice uses the single Strong Blow command. Only advanced
+        // careers have dedicated techniques and a choice of battle skills.
+        public bool HasJobSkills => Skills.Count > 0;
+        public static readonly IReadOnlyList<JobChange> Advanced = Array.AsReadOnly(
+            Choices.Where(c => c.HasJobSkills).ToArray()
         );
 
         JobChange(Job job, string specialty, UnitStats[] bonuses, params JobSkill[] skills)

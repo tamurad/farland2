@@ -57,7 +57,7 @@ public static partial class BattleCheck
         {
             int xp = 100 * (level - 1);
             Cost(Trained(xp), JobSkill.StrongBlow);
-            foreach (var job in JobChange.Choices)
+            foreach (var job in JobChange.Advanced)
             {
                 // Exercise every value of inherited MP, including legacy and capped origins.
                 for (int mp = 50; mp <= JobChange.Limits.MaxMp; mp++)
@@ -100,7 +100,7 @@ public static partial class BattleCheck
             sawBreak = false,
             combo = false;
         var triggers = new HashSet<Trigger>();
-        foreach (var career in JobChange.Choices)
+        foreach (var career in JobChange.Advanced)
         {
             var start = career.Roll(Trained(4900), 1, (lo, hi) => lo).LevelOne;
             var profile = new PlayerStats(career.Job, 0, Mastered(career.Job), Element.Fire, start);
@@ -305,7 +305,7 @@ public static partial class BattleCheck
             samples.Add(key + "SSSSS");
             samples.Add(key + "" + key);
         }
-        foreach (var job in JobChange.Choices)
+        foreach (var job in JobChange.Advanced)
         foreach (bool learned in new[] { false, true })
         foreach (int xp in new[] { 0, 700, 4900, 9900 })
         foreach (int weapon in new[] { 0, 1, 2, 3, 4 })
@@ -416,7 +416,7 @@ public static partial class BattleCheck
         }
         if (film)
             recorder = new ReplayCapture("Logs/techniques-replay") { Paused = true };
-        foreach (var job in JobChange.Choices)
+        foreach (var job in JobChange.Advanced)
         {
             if (film)
                 recorder.Paused = true;

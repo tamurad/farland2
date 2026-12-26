@@ -160,7 +160,7 @@ begin
 end $$;
 reset role;
 
--- The original job cannot be reselected. Purchasing the XP line later consumes
+-- Purchasing the XP line without returning to the apprentice still consumes
 -- only the remaining apprentice points, never the active profession's balance.
 set local role authenticated;
 do $$begin

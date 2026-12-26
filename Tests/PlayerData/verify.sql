@@ -60,8 +60,10 @@ rollback to classic;
 create temp table old_loadout as select game.bonuses(0,array[5,6]) boost;
 \ir ../../supabase/migrations/20261226030000_job_mastery.sql
 \ir ../../supabase/migrations/20261226040000_job_change_bonus.sql
+\ir ../../supabase/migrations/20261226050000_apprentice_return.sql
 \ir job-mastery.sql
 \ir job-change-bonus.sql
+\ir apprentice-return.sql
 \ir encounters.sql
 \ir bestiary.sql
 \ir game-settings.sql

@@ -51,17 +51,17 @@ public sealed partial class Arena
         strongBlow.style.display = DisplayStyle.Flex;
         gauge.EnableInClassList("charged", full);
         gauge.EnableInClassList("ready", ready);
-        string skillName = duel.Career != null ? "スキル" : JobAbility.StrongBlow.Name;
+        string skillName = duel.Career.HasJobSkills ? "スキル" : JobAbility.StrongBlow.Name;
         skillStatus.text =
             ready ? $"{skillName}　発動可能"
             : full ? $"{skillName}　MP不足"
             : "";
         strongBlow.EnableInClassList("charged", full);
         strongBlow.EnableInClassList("ready", ready);
-        strongBlow.SetEnabled(ready || (duel.Career != null && learned && !duel.Finished));
+        strongBlow.SetEnabled(ready || (duel.Career.HasJobSkills && learned && !duel.Finished));
         strongBlow.text =
             !learned ? $"{skillName}\n<size=24>未習得</size>"
-            : duel.Career != null
+            : duel.Career.HasJobSkills
                 ? skillName
                     + "\n<size=24>"
                     + (

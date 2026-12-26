@@ -303,7 +303,7 @@ namespace Farland.Core
         {
             if (Finished)
                 throw new InvalidOperationException("Battle already ended");
-            if (Career == null)
+            if (!Career.HasJobSkills)
                 return CanStrongBlow ? Move.StrongBlow : Move.Slash;
             if (Charge < StrongBlowCharges)
                 return Move.Slash;

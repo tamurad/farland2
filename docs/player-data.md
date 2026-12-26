@@ -85,7 +85,7 @@
 
 `public.change_job(op_id, rev, target)` は本人の行をロックし、職業・経験値・前回の初期値から転職前の素の能力を求めます。装備・アビリティの効果は加えません。抽選は能力ごとに1回です。各割合は1,140〜2,000の整数を3,000で割った値で、[転職の最低値と職業補正](career.md#転職前に比べる)を適用します。新しい `origin` と全快したHP・MP、EXP 0、職業IDを同じ取引で記録し、元の職業の累計PT・習得履歴は保持します。
 
-再送には同じ結果と8つの抽選率を返します。別の職への差し替え、古い更新番号、未精算の出撃中の転職を拒否します。出撃時の `origin` も固定し、連戦の成長・技の消費・宿泊で同じ値を使います。職補正の正本は [game.job_change_bonus](../supabase/migrations/20261226040000_job_change_bonus.sql) です。転職先の職業ごとの累計PTでジョブLvを決め、同じ職での鍛え直しも同じ式を使います。応答には `job_level` と `job_bonus` を含めます。
+再送には同じ結果と8つの抽選率を返します。別の職への差し替え、古い更新番号、未精算の出撃中の転職を拒否します。出撃時の `origin` も固定し、連戦の成長・技の消費・宿泊で同じ値を使います。職補正の正本は [game.job_change_bonus](../supabase/migrations/20261226050000_apprentice_return.sql) です。転職先の職業ごとの累計PTでジョブLvを決め、同じ職での鍛え直しも同じ式を使います。応答には `job_level` と `job_bonus` を含めます。見習い戦士への転職は `target=0` を指定し、剣士系と共通の補正を使います。転職後は見習い戦士でも `origin` を復元します。新規登録で使う初期値は別に保持します。
 
 [ジョブLvと職名](jobs.md#職業名の進化) は、職業別の累計 `training.earned` から求める。`game.job_rank.required_points` は Lv.1〜5 の順に 0、100、500、3,000、15,000 PT。`game.job_title` に上位4職の進化後の職名を定義する。Lv.1と見習い戦士は `game.job.name` を使う。読み込みと操作結果には `job_level`、`job_name`、次の昇格までの残りPT `job_next`（上限は0）を含める。既存の職業IDや習得内容はそのまま利用する。
 
@@ -260,7 +260,7 @@ order by kind, source, percent desc;
 | `game.job` ／ `game.skill` ／ `game.job_skill` | 5職の名前・特徴・転職時の補正、スキル11種の名前・説明・種類・属性・消費MP・威力、職ごとのスキルと並び順 |
 | `game.ability` | 96件の職業・費用・段階・前提ID・メイン区分・効果・名前・説明。メインは5職×5段階 |
 | `game.skill_rank` | 10系統の上位4段階。威力、消費MP、毒の基本付与率 |
-| `game.job_change_bonus` | `game.job` の初期補正と `game.job_title.bonus` をまとめた4職×5段階の職補正 |
+| `game.job_change_bonus` | `game.job` の初期補正と `game.job_title.bonus` をまとめた5職×5段階の職補正。見習い戦士は剣士系と同じ値を参照 |
 | `game.hunt` ／ `game.destination` | 依頼の題名・依頼文・達成文・目安Lv・対象・報酬・前提依頼、出撃先と出撃条件 |
 | `game.field_pool` | 図鑑のフィールドごとに通常種を種ID順にまとめたビュー。抽選順と霊鹿の基準Goldを取得する |
 | `game.account` ／ `game.owned` ／ `game.training` ほか | プレイヤーの名前・所属国・属性・顔・所持金・現在地・装備・職業・経験値・HP・MP・手引きの進行、購入品、職業別のジョブPTと習得済みの技、出撃と精算の記録 |
@@ -326,7 +326,8 @@ psql -X --dbname="${LOCAL_TEST_DATABASE_URL:?}" -v masters=1 -v world=1 -v marke
 | [神殿と獅子](../Tests/PlayerData/sanctuary.sql) | 依頼順、再送、通常10種の精算、希少種、塔の強さ、国王の霊気の丹2個の受け取りを確認 |
 | [酒場と坑道](../Tests/PlayerData/mine.sql) | 未受注や未達成での出撃制限、逃走・敗北後の再戦、黒角獣の討伐・解放、報酬の再送、装備報酬、坑道のジョブPT +2を確認 |
 | [段階習得とサブ](../Tests/PlayerData/job-mastery.sql) | 前提・二重習得・連戦中の変更の拒否、サブの切替、転職、EXP上限、連戦中のジョブLvアップ。Unityの全4,620件の戦闘結果を照合 |
-| [ジョブLv別の転職補正](../Tests/PlayerData/job-change-bonus.sql) | 全20段階の補正、残高0での再転職、8能力の確定値、再送と再読込を40回検証 |
+| [ジョブLv別の転職補正](../Tests/PlayerData/job-change-bonus.sql) | 全25段階の補正を比較。上位4職は残高0での再転職、8能力の確定値、再送と再読込を40回検証 |
+| [見習い戦士への転職](../Tests/PlayerData/apprentice-return.sql) | 解放条件、重複サブの解除、同職での鍛え直し、強打とEXP補正、再転職、新規登録を検証。`-v fixtures=1` と `-checkCareer -withEncounterFixtures` で実際の応答を再生 |
 | [新規登録と転職](../Tests/PlayerData/career.sql) | 50 Gで防具と指輪を購入。転職の条件と割合、二重抽選の拒否、職業ごとの履歴、転職先の技とMP、再転職を確認 |
 | 先攻・行動回数・街の属性補正・速さの下限（`-v rules=1`） | 5職業 × 速さ3種 × 敵の速さ3種 × 補正3種の5,400戦と補正36通りがUnityと一致。開幕だけで決着した戦闘の精算も確認 |
 | 転職後の4職 × 習得前後 × 4レベル × 5武器 × 12シード × 82行動列 | 157,440件でUnityと一致。HP・MP、状態異常、チャージ、選択不可の技を照合 |

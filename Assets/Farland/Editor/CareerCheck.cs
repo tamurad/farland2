@@ -1,6 +1,7 @@
 using System;
 using System.Collections;
 using System.Collections.Generic;
+using System.IO;
 using Farland.Core;
 using Farland.Presentation;
 using UnityEngine;
@@ -31,7 +32,7 @@ public static partial class BattleCheck
                 throw new Exception("Only one job requirement passed " + pair);
         }
         var tested = 0;
-        foreach (var option in JobChange.Choices)
+        foreach (var option in JobChange.Advanced)
         foreach (int xp in new[] { 4900, 9900 })
         {
             var bag = TownInventory.Restore(CareerSave(xp, 110));
@@ -39,7 +40,7 @@ public static partial class BattleCheck
                 !bag.TryLearn(JobAbility.Parry.Id)
                 || bag.Stats.Training.Available != 0
                 || !bag.CanChangeJob
-                || bag.TryChangeJob(Job.Apprentice)
+                || bag.TryChangeJob((Job)(-1))
                 || bag.TryChangeJob((Job)99)
             )
                 throw new Exception("Job unlock used remaining points or trusted an unknown job");
@@ -170,7 +171,7 @@ public static partial class BattleCheck
                         }
                     }
                 }
-        foreach (var change in JobChange.Choices)
+        foreach (var change in JobChange.Advanced)
         {
             UnitStats expected = change.Job switch
             {
@@ -208,6 +209,44 @@ public static partial class BattleCheck
                 lastHp = low.Parts[0].Bonus;
             }
         }
+        var novice = JobChange.For(Job.Apprentice);
+        if (novice == null || novice.HasJobSkills || JobChange.Choices.Count != 5)
+            throw new Exception("Apprentice is missing or has a skill menu");
+        foreach (var option in JobChange.Advanced)
+        foreach (int earned in new[] { 100, 500, 3000, 15000 })
+        {
+            var bag = TownInventory.Restore(CareerSave(4900, earned));
+            int rank = bag.Stats.Training.Level;
+            if (
+                !bag.TryLearn(JobAbility.Experience.Id)
+                || !bag.TryChangeJob(option.Job)
+                || !bag.TryEquipSub(JobAbility.Experience.Id)
+                || bag.TryChangeJob(Job.Apprentice)
+            )
+                throw new Exception("Missing level requirement on apprentice return");
+            JsonUtility.FromJsonOverwrite("{\"experience\":4900}", bag);
+            var (lo, hi) = novice.Preview(bag.Stats, rank);
+            if (
+                !novice.BonusAt(rank).Equals(warrior.BonusAt(rank))
+                || !bag.TryChangeJob(Job.Apprentice)
+                || !Within(bag.Stats.LevelOne, lo.LevelOne, hi.LevelOne)
+            )
+                throw new Exception("Apprentice transfer outside bounds " + option.Name);
+            var restored = TownInventory.Restore(JsonUtility.ToJson(bag));
+            var profile = restored.Stats;
+            if (
+                profile.Profession != Job.Apprentice
+                || profile.Level != 1
+                || !profile.LevelOne.Equals(bag.Stats.LevelOne)
+                || profile.Training.Available != earned - 60
+                || !profile.KnowsStrongBlow
+                || profile.ExperienceBonus != rank * 5
+                || profile.SubAbility != null
+                || restored.CurrentHp != profile.MaxHp
+                || restored.CurrentMp != profile.MaxMp
+            )
+                throw new Exception("Apprentice reload failed " + option.Name);
+        }
         Debug.Log(
             "Career checks passed: "
                 + tested
@@ -237,9 +276,133 @@ public static partial class BattleCheck
         }
     }
 
+    [Serializable]
+    sealed class ApprenticeFixture
+    {
+        public string before,
+            changed,
+            after;
+    }
+
+    // Exercise the live menu with a real authenticated transfer receipt. The
+    // fixture also lets us check all eight fields after a completely fresh load.
+    static IEnumerable CheckApprenticeReturn()
+    {
+        var data = JsonUtility.FromJson<ApprenticeFixture>(
+            File.ReadAllText("Logs/apprentice-return.json")
+        );
+        var state = JsonUtility.FromJson<CloudState>(data.before);
+        var after = JsonUtility.FromJson<CloudState>(data.after);
+        foreach (var f in ReloadFromSnapshot(JsonUtility.ToJson(TownInventory.FromCloud(state))))
+            yield return f;
+        int changes = 0,
+            loads = 0;
+        string Transport(string path, string body)
+        {
+            if (
+                path == "rest/v1/rpc/change_job"
+                && body.Contains("\"target\":0")
+                && body.Contains("\"rev\":7")
+                && !body.Contains("level")
+                && !body.Contains("origin")
+                && !body.Contains("bonus")
+            )
+            {
+                changes++;
+                return data.changed;
+            }
+            if (path == "rest/v1/rpc/load")
+            {
+                loads++;
+                return data.after;
+            }
+            throw new Exception("Unexpected apprentice transfer RPC " + path);
+        }
+        var session = CloudSession.BeginReplay(state, Transport);
+        try
+        {
+            screen.AttachReplay(session);
+            var root = doc.rootVisualElement;
+            foreach (var action in new[] { "heroPortrait", "changeJob", "job0" })
+            {
+                Press(action);
+                for (int i = 0; i < 5; i++)
+                    yield return null;
+            }
+            foreach (
+                var f in WorldViews(
+                    false,
+                    "apprentice-preview",
+                    0,
+                    "job0",
+                    "careerSkills",
+                    "careerAbilities",
+                    "careerRule",
+                    "careerAdvice",
+                    "chooseJob"
+                )
+            )
+                yield return f;
+            if (
+                !root.Q<Button>("chooseJob").text.Contains("見習い戦士")
+                || !root.Q<Label>("careerSkills").text.Contains("強打　習得済")
+                || !root.Q<Label>("careerSkills").text.Contains("パリィ（サブ）　習得済")
+                || !root.Q<Label>("careerAbilities").text.Contains("+15%")
+                || root.Q("careerStat0").Q<Label>("careerBonus").text != "+336"
+            )
+                throw new Exception("Incomplete apprentice preview");
+            foreach (string action in new[] { "chooseJob", "cancelJob", "chooseJob", "confirmJob" })
+            {
+                if (changes != 0)
+                    throw new Exception("Viewing apprentice bonuses caused a roll");
+                if (action == "confirmJob")
+                {
+                    var notices = root.Query<Label>("careerWarning").ToList();
+                    if (!notices.Exists(n => n.text.Contains("サブから外れます")))
+                        throw new Exception("No notice of duplicate XP effect");
+                    Capture("apprentice-confirm");
+                }
+                Press(action);
+                for (int i = 0; i < 5; i++)
+                    yield return null;
+            }
+            for (int i = 0; i < 40 && (loads < 1 || session.Busy); i++)
+                yield return null;
+            var profile = screen.Player;
+            var restored = TownInventory.FromCloud(after);
+            if (
+                session.Busy
+                || changes != 1
+                || loads != 1
+                || profile.Profession != Job.Apprentice
+                || profile.Training.Available != 340
+                || profile.Level != 1
+                || profile.SubAbility != null
+                || profile.ExperienceBonus != 15
+                || !profile.KnowsStrongBlow
+                || !profile.LevelOne.Equals(after.origin.Value)
+                || !restored.Stats.LevelOne.Equals(after.origin.Value)
+                || screen.ReplayInventory.Fingerprint() != restored.Fingerprint()
+                || root.Q("careerStat0")?.Q<Label>("careerAfter").text != after.hp.ToString()
+                || !root.Q<Label>("careerPrompt").text.Contains("見習い戦士")
+            )
+                throw new Exception(
+                    "Apprentice receipt, active effects, rolled origin or reload mismatch"
+                );
+            Capture("apprentice-return");
+        }
+        finally
+        {
+            session.EndReplay();
+        }
+    }
+
     static IEnumerable CheckCareer(bool film)
     {
         CheckCareerRules();
+        if (!film && Array.IndexOf(Environment.GetCommandLineArgs(), "-withEncounterFixtures") >= 0)
+            foreach (var f in CheckApprenticeReturn())
+                yield return f;
         var root = doc.rootVisualElement;
         TownInventory Bag() => screen.ReplayInventory;
         string Title() => root.Q<Label>("lessonTitle")?.text ?? "";
@@ -271,6 +434,14 @@ public static partial class BattleCheck
                     film,
                     "career-" + shot,
                     frames,
+                    key =>
+                    {
+                        if (
+                            root.Q("careerAdvice").worldBound.yMax
+                            > root.Q("statusActions").worldBound.yMin + 1
+                        )
+                            throw new Exception("Career advice obscured by footer " + key);
+                    },
                     "careerTitle",
                     "careerFrom",
                     "careerLevel",
@@ -282,6 +453,7 @@ public static partial class BattleCheck
                     "job2",
                     "job3",
                     "job4",
+                    "job0",
                     "chooseJob",
                     "back"
                 )
@@ -386,7 +558,7 @@ public static partial class BattleCheck
         if (!root.Q<Button>("chooseJob").enabledSelf || !Bag().CanChangeJob)
             throw new Exception("Job transfer not enabled");
         var before = TownInventory.TestSnapshot;
-        foreach (var option in JobChange.Choices)
+        foreach (var option in JobChange.Advanced)
         {
             if (option.Job == Job.Warrior)
                 continue;
@@ -577,7 +749,7 @@ public static partial class BattleCheck
             recorder = null;
         }
         Debug.Log(
-            "Career screen checks passed: mine, Lv.50, 100 PT, four previews, confirmation, equipped Mage, first cast"
+            "Career screen checks passed: mine, Lv.50, 100 PT, five destinations, confirmation, equipped Mage, first cast"
         );
     }
 }

@@ -13,7 +13,9 @@ declare
  j int; e record; b game.stats; a game.account; original game.stats; receipt jsonb;
  rates int[]; op uuid; expected game.stats;
 begin
- assert (select count(*)=20 from game.job_change_bonus);
+ assert (select count(*)=25 from game.job_change_bonus);
+ assert not exists(select from game.job_change_bonus novice join game.job_change_bonus w using(level)
+    where novice.job=0 and w.job=1 and (to_jsonb(novice)-'job')<>(to_jsonb(w)-'job'));
  assert not has_table_privilege('authenticated','game.job_change_bonus','select');
  assert not has_column_privilege('authenticated','game.job_title','bonus','update');
  for j in 1..4 loop

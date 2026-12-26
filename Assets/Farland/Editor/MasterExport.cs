@@ -177,7 +177,9 @@ public static class MasterExport
             "job",
             jobs.Select(j =>
             {
-                var choice = JobChange.Choices.FirstOrDefault(c => c.Job == j);
+                // The job table stores base specialty and bonuses for the
+                // four advanced jobs. The transfer view covers all five.
+                var choice = JobChange.Advanced.FirstOrDefault(c => c.Job == j);
                 var bonus = choice?.BonusAt(1);
                 return new object[]
                 {
