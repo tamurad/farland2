@@ -92,7 +92,9 @@ namespace Farland.Presentation
             target_name;
         public string rush,
             chance,
-            starts;
+            starts,
+            next_mode,
+            lost_mode;
         public bool gilded,
             seen,
             stops,
@@ -118,6 +120,11 @@ namespace Farland.Presentation
         public int gauge,
             gauge_gain,
             boost,
+            super_boost,
+            next_super_boost,
+            lost_super_boost,
+            next_duration,
+            lost_duration,
             blessing,
             pity,
             turns,
@@ -160,10 +167,13 @@ namespace Farland.Presentation
     {
         public long jewels,
             battle_count;
+        public float boost_factor;
         public int stones,
             keys,
             gauge,
             boost,
+            super_boost,
+            super_boost_factor,
             pity,
             blessing,
             turns,
@@ -204,6 +214,12 @@ namespace Farland.Presentation
         public WitchOffer[] offers;
         public bool Awaiting => prompt is "tower" or "box";
         public int Remaining => Math.Max(0, limit - pity);
+
+        // Older reservations may predate the boost rules in the load response.
+        public float BoostFactor(bool super) =>
+            super
+                ? (super_boost_factor > 0 ? super_boost_factor : 5)
+                : (boost_factor > 0 ? boost_factor : 1.5f);
 
         public static string RushName(string type) =>
             type?.TrimStart('*') switch
@@ -369,10 +385,13 @@ namespace Farland.Presentation
     [Serializable]
     public sealed class ExploreRules
     {
+        public float boost_factor;
         public int forest_limit,
             sky_limit,
             boost_turns,
-            boost_factor,
+            super_boost_in,
+            super_boost_factor,
+            super_boost_turns,
             gauge_max,
             promote_in,
             rush_turns,

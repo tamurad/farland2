@@ -84,6 +84,11 @@ public static partial class BattleCheck
                 || !root.Query<Label>()
                     .ToList()
                     .Any(label => label.text.Contains("探索ゲージも10倍"))
+                || !root.Query<Label>()
+                    .ToList()
+                    .Any(label => label.text.Contains("出現率が 1.5 倍"))
+                || !root.Q<Label>("superBoostRule").text.Contains("1/15")
+                || !root.Q<Label>("superBoostRule").text.Contains("50 戦")
                 || !root.Q<Button>("odds1").text.Contains("8.695")
             )
                 throw new Exception("Atlas omitted the configured multipliers");
@@ -94,7 +99,9 @@ public static partial class BattleCheck
             Press("odds1");
             for (int i = 0; i < 5; i++)
                 yield return null;
-            if (!root.Query<Label>().ToList().Any(label => label.text.Contains("精霊の泉　20%")))
+            if (
+                !root.Query<Label>().ToList().Any(label => label.text.Contains("精霊の泉　52.6315"))
+            )
                 throw new Exception("Atlas omitted the effective forest route");
             Capture("settings-chain");
             for (int i = 0; i < 3; i++)
@@ -133,7 +140,9 @@ public static partial class BattleCheck
                 || root.Q<Label>("rewardExp").text != "+105 EXP"
                 || root.Q<Label>("rewardGold").text != "+160 G"
                 || root.Q<Label>("explorationMeter").text != "探索 0"
-                || root.Q<Label>("explorationMode").text != "ブースト 10"
+                || root.Q<Label>("boostTitle").text != "ブースト中"
+                || root.Q<Label>("boostOdds").text != "特殊エリア ×1.5"
+                || root.Q<Label>("boostRemaining").text != "残り 10 戦"
             )
                 throw new Exception("Boosted victory display mismatch");
             Capture("settings-victory");
@@ -165,5 +174,7 @@ public static partial class BattleCheck
         Debug.Log(
             "Game settings passed: effective entry and chain rates, 10x victory, level and reload"
         );
+        foreach (var step in CheckSuperBoost(false))
+            yield return step;
     }
 }

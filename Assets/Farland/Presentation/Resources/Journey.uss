@@ -77,6 +77,32 @@
 #explorationTrack { height:8px; background-color:#202d43; margin:0 16px; flex-basis:0; flex-grow:1; }
 #explorationFill { height:100%; background-color:#7bd0e7; }
 #explorationMode { color:#ffdc9d; }
+#boostRibbon {
+    height:56px; flex-shrink:0; flex-direction:row; justify-content:center;
+    align-items:center; overflow:hidden; margin-top:1px;
+}
+#boostRibbon Label {
+    margin:0; padding:0; color:#eaffff; font-size:27px;
+    text-shadow:0 2px 3px #041224; -unity-text-align:middle-center;
+    -unity-font-definition:resource("NotoSansJP-Regular");
+}
+#boostRibbon #boostTitle {
+    color:#a6fff2; font-size:32px; letter-spacing:1px;
+    -unity-font-definition:resource("ShipporiMincho-Bold");
+}
+#boostRibbon #boostOdds {
+    padding:0 17px; margin:0 17px; color:#adf5ff; font-size:26px;
+    border-left-width:1px; border-right-width:1px; border-color:rgba(153,255,255,.58);
+}
+#boostRibbon.super #boostTitle { color:#fff2a5; text-shadow:0 0 5px #b83e0c; }
+#boostRibbon.super #boostOdds { color:#ffdf84; border-color:rgba(255,219,133,.72); }
+#boostRibbon.super #boostRemaining { color:#fff7e5; }
+#boostRibbon.held #boostTitle, #boostRibbon.held #boostOdds, #boostRibbon.held #boostRemaining {
+    color:#cfdbec; text-shadow:0 1px 3px #121c31; border-color:#7f8fa7;
+}
+#hud.compactBattle #boostRibbon { height:43px; }
+#hud.compactBattle #boostRibbon #boostTitle { font-size:28px; }
+#hud.compactBattle #boostRibbon #boostOdds, #hud.compactBattle #boostRibbon #boostRemaining { font-size:24px; }
 #expeditionBar #nightLimit { margin-left:18px; color:#e5d6ff; }
 #skyLayer { position:absolute; left:0; right:0; overflow:hidden; }
 #roadPanel {

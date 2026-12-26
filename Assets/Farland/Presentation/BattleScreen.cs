@@ -53,6 +53,7 @@ public sealed partial class BattleScreen : MonoBehaviour
     public AudioSource ReplayResultAudio => resultSound;
     public AudioSource ReplayRevealAudio => revealSound;
     public AudioSource ReplayAutoStopAudio => autoStopSound;
+    public AudioSource ReplayBoostAudio => boostMusic;
 
     [Tooltip("街の時間帯を再生中に確認します。ビルドでは常に端末の現地時刻を使います。")]
     public TownPeriod previewTownTime;
@@ -453,6 +454,8 @@ public sealed partial class BattleScreen : MonoBehaviour
             Destroy(resultSound);
         if (autoStopSound)
             Destroy(autoStopSound);
+        if (boostMusic)
+            Destroy(boostMusic);
         if (music)
             Destroy(music);
         town?.Dispose();
@@ -1052,6 +1055,7 @@ public sealed partial class BattleScreen : MonoBehaviour
         if (sequence == null && InField)
             RefreshBattleStamina();
         TickExploration(dt);
+        TickFieldMusic();
         TickOpening();
         TickAuto();
         TickAutoStopSound();

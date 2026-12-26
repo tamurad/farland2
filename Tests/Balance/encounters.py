@@ -28,7 +28,7 @@ ROUTES = ("泉", "黄金竜", "滝", "闘技場")
 HITS = ROUTES + ("湖", "満月", "夜空")  # 予兆で「大当たり」として扱う行き先
 # 場所: (ジュエル, Gold の幅(最小, 最大)。0 はなし, {次の場所: %})。合計が100に足りない分は、そこで終わる
 PLACES = {
-    "森": (0, (120_000, 240_000), {"黄金竜": 0.5, "泉": 5, "隕石の丘": 10, "円舞": 3}),
+    "森": (0, (120_000, 240_000), {"黄金竜": 0.5, "泉": 15, "隕石の丘": 10, "円舞": 3}),
     "宮殿": (0, (400_000, 1_200_000), {"黄金竜": 1, "女神像": 8, "宝物庫": 10}),
     "古戦場": (10, 0, {"闘技場": 3, "英霊の陣": 20}),
     "隕石の丘": (10, 0, {"泉": 10, "円舞": 20}),
@@ -62,7 +62,8 @@ SHIFTS = [(1 / 100, 10), (1 / 10, 3)]  # 場所の変化: 虹は10倍、金は3�
 MIMIC, MIMIC_GOLD, STAG = 1 / 25, (25_000, 50_000), 1 / 50  # ミミックは今のゲームと同じ額で、確率だけ 1/20 → 1/25
 GOLDEN, GOLDEN_MULT = 1 / 40, 5  # 金色の個体(通常の敵の Gold が5倍)
 GAUGE, GAUGE_GAIN = 100, {"森": 10, "湖": 30}  # 探索ゲージ。満タンでブースト(前作と同じ)
-BOOST_BATTLES, BOOST_RATE = 10, 2  # ブースト: 10戦、入口と湖の直撃が2倍(前作と同じ)
+BOOST_BATTLES, BOOST_RATE = 10, 1.5
+SUPER_IN, SUPER_BATTLES, SUPER_RATE = 15, 50, 5  # ゲージが100たまるたび、1/15で超ブースト
 PROMOTE = 1 / 10  # ブースト最後の1戦に勝つとラッシュへ昇格する確率(種類は抽選)
 BLESS_BATTLES = 5  # 妖精の祝福: 次に始まるラッシュ(4種類のどれでも)がこの戦数だけ延びる。始まるまで消えない
 JEWEL_GOLD = 50_000  # 1ジュエル = 5万 G 相当(報酬の釣り合いを見る換算。換金はできない)
@@ -112,12 +113,12 @@ def total(cap, curve=TRAIN_CURVE, stats=STATS):
 # 通常とブースト時の累積確率を一度だけ用意する。1戦につき同じ乱数を1個だけ使う。
 def entrance_table(rate):
     entries = [("深紅の魔境", CRIMSON), ("砂漠都市", DESERT),
-               ("湖", LAKE_DIRECT * (BOOST_RATE if rate == BOOST_RATE else 1))]
+               ("湖", LAKE_DIRECT * rate)]
     entries.extend((area, p * rate) for area, p in ENTRANCES.items())
     return tuple(accumulate(p for _, p in entries)), tuple(a for a, _ in entries) + (None,)
 
 
-ENTRANCE_TABLES = {rate: entrance_table(rate) for rate in (1, BOOST_RATE)}
+ENTRANCE_TABLES = {rate: entrance_table(rate) for rate in (1, BOOST_RATE, SUPER_RATE)}
 
 
 class Player:
@@ -132,6 +133,7 @@ class Player:
         self.blessed = 0
         self.chance, self.left = None, 0  # チャンスラッシュの行き先と残り
         self.boost = self.boosts = self.promoted = self.boost_hits = 0
+        self.super_boost = self.super_boosts = 0
         self.chances, self.chance_hits = {}, {}
         self.won, self.best = {}, 0
 
@@ -197,6 +199,7 @@ class Player:
         r = self.rng.random
         self.spent += 1
         if self.floor:  # 修行者の塔を登っている途中
+            self.gauge += 1
             if r() >= self.clear:
                 self.floor = 0
                 return None, None
@@ -272,6 +275,7 @@ class Player:
         while left:
             paused = self.chance  # チャンスラッシュ中は止まる
             _, next_kind = self.fight()
+            self.fill_boost()
             if next_kind:
                 following.append(next_kind)  # 重なったら、終わった後に続けて始まる
             if not paused:
@@ -292,21 +296,33 @@ class Player:
         for next_kind in following:
             self.rush(next_kind)
 
+    def fill_boost(self):
+        """ラッシュ中も抽選する。残り戦数の合計のうち、超ブーストの分を先に使う。"""
+        while self.gauge >= GAUGE:
+            self.gauge -= GAUGE
+            self.boosts += 1
+            if self.rng.randrange(SUPER_IN) == 0:
+                self.super_boosts += 1
+                self.super_boost += SUPER_BATTLES
+                self.boost += SUPER_BATTLES
+            else:
+                self.boost += BOOST_BATTLES
+
     def step(self):
         """通常の1戦と、そこから始まるラッシュ。ラッシュ中もスタミナを1ずつ使う"""
         climbing = self.floor > 0 or self.chance  # 塔の途中とチャンスラッシュ中はブーストの残りを減らさない(前作と同じ)
-        area, kind = self.fight(BOOST_RATE if self.boost and not self.chance else 1)
+        rate = SUPER_RATE if self.super_boost else BOOST_RATE
+        _, kind = self.fight(rate if self.boost and not climbing else 1)
         if self.boost and not climbing:
             self.boost -= 1
+            if self.super_boost:
+                self.super_boost -= 1
             if kind:
                 self.boost_hits += 1
             elif not self.boost and self.rng.random() < PROMOTE:
                 self.promoted += 1
                 kind = self.rng.choice(list(RUSHES))
-        if self.gauge >= GAUGE:
-            self.gauge -= GAUGE
-            self.boost = BOOST_BATTLES
-            self.boosts += 1
+        self.fill_boost()
         if kind:
             self.rush(kind)
 
@@ -454,7 +470,7 @@ if __name__ == "__main__":
             print(f"  ジョブPT は1戦あたり 通常 {PT_WIN} + 塔 {p.pt / n:.3f} + 滝 {p.fall_pt / n:.3f}。滝の鍛錬は {n / p.seen['滝']:,.0f}戦に1回")
             print(f"  レア装備 {n / p.rares:,.0f}戦に1個(夜空と十六夜の合計)")
             print(f"  特別な場所の Gold は1戦あたり {p.special_gold / p.spent:,.0f}")
-            print(f"  ブースト {p.spent / p.boosts:.0f}ごと、昇格 {p.spent / p.promoted:.0f}ごと、ブースト中にルート到達 {p.boost_hits / p.boosts:.1%}")
+            print(f"  ゲージ満タン {p.spent / p.boosts:.0f}ごと、超ブースト {p.spent / p.super_boosts:,.0f}ごと ({p.super_boosts / p.boosts:.2%})、昇格 {p.spent / p.promoted:.0f}ごと、ブースト中にルート到達 {p.boost_hits / p.boosts:.1%}")
             print("  チャンスラッシュ " + ", ".join(f"{k}: {p.spent / v:,.0f}ごとに始まり {p.chance_hits.get(k, 0) / v:.1%} で到達" for k, v in p.chances.items()))
             for kind, won in p.won.items():
                 won.sort()

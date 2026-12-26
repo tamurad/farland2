@@ -368,7 +368,7 @@ begin
  assert (select count(*)=43 and count(*) filter(where stars=7)=20 from game.place);
  assert (select count(*)=20 and count(distinct id)=20 from game.place where stars=7);
  assert (select count(*)=127 from game.relic_type);
- assert (select count(*)=2 and round(sum(percent))=100 and round(max(percent))=71 from game.omen_odds
+ assert (select count(*)=2 and round(sum(percent))=100 and round(max(percent) filter(where target='spring'))=88 from game.omen_odds
          where source='forest' and color='rainbow' and icon='rabbit');
  assert not exists(select 1 from game.omen_odds where color='rainbow' and not jackpot);
  assert not exists(select 1 from jsonb_array_elements(public.atlas()->'places') v

@@ -384,7 +384,20 @@ public sealed partial class BattleScreen
             "journalAccent"
         );
         if (s.boost > 0)
-            Note(summary, $"探索ブースト　残り {s.boost} 戦");
+        {
+            bool super = s.super_boost > 0;
+            string name = super ? "超ブースト" : "探索ブースト";
+            string pause = s.turns > 0 || s.tries > 0 ? "　休止中" : "";
+            int remaining = super ? s.super_boost : s.boost;
+            Note(
+                summary,
+                $"{name} ×{s.BoostFactor(super)}　残り {remaining} 戦{pause}",
+                "journalHeading",
+                "journalBoost"
+            );
+            if (super && s.boost > remaining)
+                Note(summary, $"超ブースト後に通常ブースト {s.boost - remaining} 戦");
+        }
         if (s.blessing > 0)
             Note(summary, $"妖精の祝福　次のラッシュ +{s.blessing * s.blessing_turns} 戦");
         if (s.tries > 0)

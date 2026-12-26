@@ -19,6 +19,7 @@ begin
  assert not has_table_privilege('authenticated','game.game_settings','update');
  assert not has_table_privilege('anon','game.game_settings','insert');
  assert not has_function_privilege('authenticated','game.entry_odds(text,integer)','execute');
+ assert not has_function_privilege('authenticated','game.entry_odds(text,numeric)','execute');
  begin update game.game_settings set battle_multiplier=0; raise exception 'invalid battle factor';
  exception when check_violation then null; end;
  begin update game.game_settings set special_encounter_multiplier=-1; raise exception 'negative encounter rate';
@@ -33,27 +34,33 @@ begin
  assert game.arrival(s,'mine',r)->>'site' is not null;
  assert (select abs(sum(probability)-.2)<.0001 from game.entry_odds('mine',1));
  assert (select count(*)=0 from game.entry_odds('grassland',1) where site in ('palace','ruins'));
- assert (select abs(probability-8.66*2/115)<1e-9 from game.entry_odds('grassland',2) where site='forest');
- assert (select abs(probability-8.66/100000)<1e-9 from game.entry_odds('mine',2) where site='abyss');
+ assert (select abs(probability-8.66*1.5/115)<1e-9 from game.entry_odds('grassland',r.boost_factor) where site='forest');
+ assert (select abs(probability-8.66/100000)<1e-9 from game.entry_odds('mine',r.boost_factor) where site='abyss');
  assert (select count(*)=6 from game.special_rate where (species,tickets) in ((11,4),(12,2)));
  assert (select count(*) filter(where game.draw('grassland',n)=11)=4
              and count(*) filter(where game.draw('mine',n)=12)=2 from generate_series(1,100) n);
  assert not game.route_hit('spring','lake');
- perform set_config('test.roll','.2',true);
+ -- A single draw divides the four routes and no-link outcome.
+ assert (select abs(probability-.15)<1e-10 from game.route_odds where source='forest' and target='spring');
+ assert (select abs(sum(probability)-.285)<1e-10 from game.route_odds where source='forest');
+ assert public.atlas()->'routes' @> '[{"source":"forest","target":"spring","percent":15}]';
+ perform set_config('test.roll','.284999',true);
+ assert game.signals((select p from game.place p where id='forest'))->>'target'='spring';
+ perform set_config('test.roll','.285001',true);
  assert game.signals((select p from game.place p where id='forest'))->>'target' is null;
  update game.game_settings set chain_multiplier=2;
  c:=game.signals((select p from game.place p where id='forest'));
- assert c->>'target' is not null and (c->'routes') @> '[{"id":"spring","percent":10}]';
+ assert c->>'target' is not null and (c->'routes') @> '[{"id":"spring","percent":30}]';
  v:=public.atlas();
- assert v->'routes' @> '[{"source":"forest","target":"spring","percent":10}]';
+ assert v->'routes' @> '[{"source":"forest","target":"spring","percent":30}]';
  assert (select abs((x->>'mine_percent')::float8-866.0/115)<1e-6 from jsonb_array_elements(v->'places') x where x->>'id'='forest');
- assert (select percent=10 from game.effective_encounter_rates where source='神秘の森' and target='精霊の泉');
- assert (select percent=5 from game.encounter_rates where source='神秘の森' and target='精霊の泉');
+ assert (select percent=30 from game.effective_encounter_rates where source='神秘の森' and target='精霊の泉');
+ assert (select percent=15 from game.encounter_rates where source='神秘の森' and target='精霊の泉');
  perform set_config('test.roll','.05',true);
  assert game.route_hit('spring','lake');
  update game.game_settings set special_encounter_multiplier=1000,chain_multiplier=1000;
  assert (select abs(sum(probability)-1)<1e-10 and min(probability)>0 from game.entry_odds('mine',2));
- assert (select abs(sum(probability)-1)<1e-10 and abs(max(probability)/min(probability)-20)<1e-10 from game.route_odds where source='forest');
+ assert (select abs(sum(probability)-1)<1e-10 and abs(max(probability)/min(probability)-30)<1e-10 from game.route_odds where source='forest');
  assert not exists(select from game.route_odds where probability>1 or probability<0);
  assert (select count(*)=0 from (select source,color,icon from game.omen_odds group by source,color,icon
                                     having abs(sum(percent)-100)>1e-6) b);

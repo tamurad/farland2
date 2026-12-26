@@ -613,6 +613,12 @@ public static partial class BattleCheck
                 yield return step;
             yield break;
         }
+        if (Array.IndexOf(flags, "-captureBoost") >= 0)
+        {
+            foreach (var step in CheckSuperBoost(true))
+                yield return step;
+            yield break;
+        }
         if (Array.IndexOf(flags, "-checkBestiary") >= 0)
         {
             foreach (var step in CheckBestiary())

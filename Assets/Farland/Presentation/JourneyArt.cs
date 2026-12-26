@@ -600,13 +600,69 @@ namespace Farland.Presentation
             Spark(p, center + radius * new Vector2(.68f, -.67f), radius * .32f, Color.white);
         }
 
+        public static void BoostBand(MeshGenerationContext ctx, float time, bool super, bool active)
+        {
+            Rect r = ctx.visualElement.contentRect;
+            if (r.width < 1 || r.height < 1)
+                return;
+            var rim =
+                !active ? new Color32(112, 129, 153, 255)
+                : super ? new Color32(255, 200, 89, 255)
+                : new Color32(86, 245, 229, 255);
+            Color top =
+                !active ? new Color32(41, 53, 77, 255)
+                : super ? new Color32(132, 53, 24, 255)
+                : new Color32(13, 83, 110, 255);
+            Color bottom = super ? new Color32(57, 20, 44, 255) : new Color32(5, 25, 49, 255);
+            Quad(ctx, r, top, bottom);
+            float pulse = active ? .5f + .5f * Cos(time * 3) : 0;
+            float flare = active ? 1 - Clamp01(time / .85f) : 0;
+            Color glow = Fade(rim, .12f + .13f * pulse + .24f * flare);
+            Halo(ctx, r.center, glow, r.width * .48f, r.height * 1.4f / r.width);
+            var pen = ctx.painter2D;
+            float sideSpace = Min(
+                ctx.visualElement[0].layout.xMin,
+                r.width - ctx.visualElement[2].layout.xMax
+            );
+            for (int sign = -1; sign <= 1; sign += 2)
+            {
+                Vector2 At(float x, float y) => new(sign < 0 ? x : r.width - x, r.center.y + y);
+                float h = (r.height - 3) * .5f;
+                Line(pen, At(0, -h), At(r.width * .5f, -h), rim, 2);
+                Line(pen, At(0, h), At(r.width * .5f, h), Fade(rim, .78f), 1.5f);
+                if (!(sideSpace > 35))
+                    continue;
+                float gem = sideSpace - 23;
+                float size = Min(15, h - 4);
+                Halo(ctx, At(gem, 0), Fade(rim, .38f + .22f * pulse), size * 2.2f);
+                for (int k = -1; k <= 1; k += 2)
+                {
+                    Line(pen, At(0, k * 6), At(gem - 20, k * 6), Fade(rim, .58f));
+                    Line(pen, At(gem - 20, k * 6), At(gem - 11, 0), rim, 1.5f);
+                    Line(pen, At(gem - 11, 0), At(gem, k * size), rim, 1.5f);
+                    Line(pen, At(gem, k * size), At(gem + 11, 0), rim, 1.5f);
+                }
+                Spark(pen, At(gem, 0), size * (.65f + .24f * pulse), Color.white);
+                if (active && gem > 26)
+                {
+                    float x = Repeat(time * .65f, 1) * (gem - 22);
+                    Spark(pen, At(x, 0), 5, rim);
+                    if (super)
+                        Spark(pen, At(gem - 22 - x, -h), 7, Color.white);
+                }
+            }
+        }
+
         public static void Sky(
             MeshGenerationContext ctx,
             EncounterCard c,
             float time,
             float finish,
             bool won,
-            string tint
+            string tint,
+            bool boosting,
+            bool super,
+            float boostTime
         )
         {
             var r = ctx.visualElement.contentRect;
@@ -641,12 +697,14 @@ namespace Farland.Presentation
                                         ? Gold
                                         : c.turns > 0
                                             ? Hue(c.rush)
-                                            : c.boost > 0
-                                                ? Aqua
+                                            : boosting
+                                                ? super
+                                                    ? Gold
+                                                    : Aqua
                                                 : Violet;
             if (c.turns > 0 && !string.IsNullOrEmpty(tint))
                 sky = Spectrum((tint[^1] % 10) * .1f);
-            if (c.Special || c.turns > 0 || c.tries > 0 || c.boost > 0 || arrival || c.gilded)
+            if (c.Special || c.turns > 0 || c.tries > 0 || boosting || arrival || c.gilded)
             {
                 float a =
                     c.Special ? c.HasOmen || arrival ? .31f : .12f
@@ -683,9 +741,24 @@ namespace Farland.Presentation
                         Line(p, new Vector2(x, y), new Vector2(x + 88, y), Fade(Aqua, .65f), 2);
                     }
                 }
-                if (c.boost > 0 || c.turns > 0 || c.tries > 0)
+                if (boosting)
                 {
-                    float lum = c.boost == 1 && finish >= 0 ? Abs(Cos(finish * 3.2f)) : 1;
+                    // Embers stay at the edges, clear of the fighters and reward text.
+                    Color edge = super ? Gold : Aqua;
+                    float flash = 1 - Clamp01(boostTime / 1.15f);
+                    int count = super ? 28 : 14;
+                    for (int i = 0; i < count; i++)
+                    {
+                        float u = Repeat(i * .618f + boostTime * (.13f + .03f * (i % 4)), 1);
+                        float x = 8 + 33 * (.5f + .5f * Sin(3 * u + i * 4)) + flash * 38;
+                        Vector2 pos = new(i % 2 == 0 ? x : w - x, h * (1 - u));
+                        float size = (4 + i % 5 + 4 * flash) * Sin(PI * u);
+                        Spark(p, pos, size, Fade(i % 3 == 0 ? Color.white : edge, .85f));
+                    }
+                }
+                if (boosting || c.turns > 0 || c.tries > 0)
+                {
+                    float lum = boosting ? 1.25f + .24f * Cos(boostTime * 3) : 1;
                     for (int k = 1; k <= 4; k++)
                     {
                         Color edge = Fade(sky, lum * .2f / k);

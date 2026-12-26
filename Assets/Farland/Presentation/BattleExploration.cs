@@ -20,12 +20,17 @@ public sealed partial class BattleScreen
         explorationMode,
         skyPity;
     Button skipRoad;
+    VisualElement boostRibbon;
+    Label boostTitle,
+        boostOdds,
+        boostRemaining;
+    bool boosting,
+        superBoosting;
+    float boostTime;
     EncounterIntro intro;
-    float volumeBeforeIntro;
     float roadTime,
         resultTime,
-        roadLength,
-        volumeBeforeEvent;
+        roadLength;
     bool hasResult,
         choiceHandled,
         visitHandled,
@@ -55,6 +60,12 @@ public sealed partial class BattleScreen
         explorationGauge = Box(Box(expeditionPanel, "explorationTrack"), "explorationFill");
         explorationMode = Note(expeditionPanel, "", "explorationMode");
         skyPity = Note(expeditionPanel, "", "nightLimit");
+        boostRibbon = Box(vitals, "boostRibbon");
+        boostRibbon.generateVisualContent += ctx =>
+            JourneyArt.BoostBand(ctx, boostTime, superBoosting, boosting);
+        boostTitle = Note(boostRibbon, "", "boostTitle");
+        boostOdds = Note(boostRibbon, "", "boostOdds");
+        boostRemaining = Note(boostRibbon, "", "boostRemaining");
         portraitFrame = Box(hud.Q("heroImage"), "portraitFrame");
         portraitFrame.StretchToParentSize();
         portraitFrame.generateVisualContent += ctx =>
@@ -70,7 +81,10 @@ public sealed partial class BattleScreen
                     roadTime,
                     hasResult ? resultTime : -1,
                     duel?.Rival == 0,
-                    Trail?.tint
+                    Trail?.tint,
+                    boosting,
+                    superBoosting,
+                    boostTime
                 );
         };
         roadPanel = Box(hud, "roadPanel");
@@ -109,11 +123,45 @@ public sealed partial class BattleScreen
             return;
         intro.Close();
         hud.RemoveFromClassList("revealing");
-        if (music)
-            music.volume = volumeBeforeIntro;
         skipRoad.style.display = DisplayStyle.None;
         skipRoad.RemoveFromClassList("introSkip");
         skipRoad.text = "演出を省略";
+    }
+
+    // Track two in Farland's battle settings. Keep a single playback cursor
+    // across encounters. Its source is ~9 dB louder than the field tracks.
+    const float SuperVolume = .14f;
+    const float CrossfadeSeconds = .48f;
+    AudioSource boostMusic;
+    float musicBlend;
+
+    void TickFieldMusic()
+    {
+        if (!InField || !music)
+            return;
+        if (superBoosting && !boostMusic)
+        {
+            boostMusic = gameObject.AddComponent<AudioSource>();
+            boostMusic.playOnAwake = false;
+            boostMusic.loop = true;
+            boostMusic.volume = 0;
+            boostMusic.clip = Resources.Load<AudioClip>("battle2");
+        }
+        bool play = superBoosting && boostMusic && boostMusic.clip;
+        if (play && musicBlend == 0)
+            boostMusic.Play();
+        musicBlend = Mathf.MoveTowards(musicBlend, play ? 1 : 0, RevealDelta / CrossfadeSeconds);
+        float gain =
+            largePrize ? 0
+            : intro.Showing ? .28f
+            : 1;
+        music.volume = activeField.volume * gain * Mathf.Sqrt(1 - musicBlend);
+        if (!boostMusic)
+            return;
+        boostMusic.mute = paleSilence;
+        boostMusic.volume = SuperVolume * gain * Mathf.Sqrt(musicBlend);
+        if (musicBlend == 0 && boostMusic.isPlaying)
+            boostMusic.Stop();
     }
 
     bool paleSilence;
@@ -137,8 +185,12 @@ public sealed partial class BattleScreen
         if (revealSound)
             revealSound.Stop();
         Silence(false);
-        if (largePrize && music)
-            music.volume = volumeBeforeEvent;
+        if (boostMusic)
+        {
+            boostMusic.Stop();
+            boostMusic.volume = 0;
+        }
+        musicBlend = 0;
         largePrize = false;
         hasResult = waitingVisit = false;
         if (skyLayer != null)
@@ -147,7 +199,8 @@ public sealed partial class BattleScreen
                 roadPanel.style.display =
                 skipRoad.style.display =
                     DisplayStyle.None;
-            expeditionPanel.style.display = DisplayStyle.None;
+            expeditionPanel.style.display = boostRibbon.style.display = DisplayStyle.None;
+            boosting = superBoosting = false;
         }
         card = null;
     }
@@ -157,8 +210,6 @@ public sealed partial class BattleScreen
         EndIntro();
         revealSound.Stop();
         Silence(duel.Foe.Mechanic == "white");
-        if (largePrize && music)
-            music.volume = volumeBeforeEvent;
         roadTime = resultTime = 0;
         hasResult = resultDone = choiceHandled = visitHandled = chestHandled = largePrize = false;
         waitingVisit = duel.Foe.Visit || duel.Foe.Mechanic == "sleep" || card?.Phantom == true;
@@ -172,15 +223,17 @@ public sealed partial class BattleScreen
         skyLayer.style.display = fieldCard ? DisplayStyle.Flex : DisplayStyle.None;
         portraitFrame.MarkDirtyRepaint();
         if (!fieldCard)
+        {
+            boostRibbon.style.display = DisplayStyle.None;
+            boosting = superBoosting = false;
             return;
+        }
         if (card.Phantom || card.BigMoment && JourneyOptions.Pause)
             PauseAuto();
         roadLength = 0;
         if (card.Special)
         {
             resultSound.Stop();
-            volumeBeforeIntro = music.volume;
-            music.volume *= .28f;
             intro.Begin(card, EncounterScenery.Load(card.site));
             hud.AddToClassList("revealing");
             skipRoad.AddToClassList("introSkip");
@@ -218,18 +271,60 @@ public sealed partial class BattleScreen
             !completed ? card.boost
             : won ? card.next_boost
             : card.lost_boost;
+        int premium =
+            !completed ? card.super_boost
+            : won ? card.next_super_boost
+            : card.lost_super_boost;
+        string rush = card.tries > 0 ? card.chance : card.rush;
+        int duration = card.tries > 0 ? card.tries : card.turns;
+        if (completed)
+        {
+            string projected = won ? card.next_mode : card.lost_mode;
+            if (projected != null)
+            {
+                rush = projected;
+                duration = won ? card.next_duration : card.lost_duration;
+            }
+            else if (won && !string.IsNullOrEmpty(card.starts))
+            {
+                rush = card.starts;
+                duration = 0;
+            }
+        }
+        bool held = !string.IsNullOrEmpty(rush);
         string mode =
-            card.tries > 0 ? $"{JourneyState.RushName(card.chance)} {card.tries}"
-            : !string.IsNullOrEmpty(card.rush) ? $"{JourneyState.RushName(card.rush)} {card.turns}"
-            : boost > 0 ? $"ブースト {boost}"
+            held ? JourneyState.RushName(rush) + (duration > 0 ? $" {duration}" : "")
+            : premium > 0 && boost > premium ? $"通常 +{boost - premium}戦"
             : card.blessing > 0 ? $"祝福 +{card.blessing * (Trail?.blessing_turns ?? 5)}"
             : "";
-        if (completed && won && !string.IsNullOrEmpty(card.starts))
-            mode = JourneyState.RushName(card.starts);
+        ShowBoost(boost, premium, held);
         explorationMeter.text = $"探索 {gauge}";
         explorationGauge.style.width = Length.Percent(100f * gauge / cap);
         explorationMode.text = mode;
         skyPity.text = left > 0 ? $"夜空まで {left:N0} 戦" : "次は夜空";
+    }
+
+    void ShowBoost(int total, int premium, bool held)
+    {
+        bool active = total > 0 && !held;
+        bool super = premium > 0;
+        if (active != boosting || (active && super != superBoosting))
+        {
+            boostTime = 0;
+            skyLayer.MarkDirtyRepaint();
+        }
+        boosting = active;
+        superBoosting = active && super;
+        boostRibbon.style.display = total > 0 ? DisplayStyle.Flex : DisplayStyle.None;
+        if (total <= 0)
+            return;
+        boostRibbon.EnableInClassList("super", super);
+        boostRibbon.EnableInClassList("held", held);
+        float factor = Trail?.BoostFactor(super) ?? (super ? 5 : 1.5f);
+        boostTitle.text = (super ? "超ブースト" : "ブースト") + (held ? "" : "中");
+        boostOdds.text = held ? "一時休止中" : $"特殊エリア ×{factor}";
+        boostRemaining.text = $"残り {(super ? premium : total)} 戦";
+        boostRibbon.MarkDirtyRepaint();
     }
 
     void Banner(string title, string detail, bool hot = true)
@@ -269,8 +364,6 @@ public sealed partial class BattleScreen
             if (win && card.tier == 3)
             {
                 largePrize = true;
-                volumeBeforeEvent = music.volume;
-                music.volume = 0;
                 if (!CharacterPromoted && !JobPromoted)
                     resultSound.Stop();
 #if (UNITY_ANDROID || UNITY_IOS) && !UNITY_EDITOR
@@ -336,12 +429,17 @@ public sealed partial class BattleScreen
         }
         skipRoad.style.top = header + (hasResult ? 6 : 100);
         roadTime += dt;
+        if (boosting)
+        {
+            boostTime += RevealDelta;
+            boostRibbon.MarkDirtyRepaint();
+        }
         bool show =
             card.Special
             || card.gilded
             || card.turns > 0
             || card.tries > 0
-            || card.boost > 0
+            || boosting
             || roadTime < 1;
         if (show)
             skyLayer.MarkDirtyRepaint();
@@ -379,10 +477,7 @@ public sealed partial class BattleScreen
             return;
         resultTime += arena.Reward.Burst ? RevealDelta : dt;
         if (largePrize && resultTime > .32f)
-        {
-            music.volume = volumeBeforeEvent;
             largePrize = false;
-        }
         if (resultTime < roadLength)
             ShowOutcome();
         else if (!resolvingTurn)

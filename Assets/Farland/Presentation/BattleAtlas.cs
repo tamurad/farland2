@@ -246,7 +246,18 @@ public sealed partial class BattleScreen
             );
         Note(
             journalPage,
-            $"探索 {r.gauge_max} で {r.boost_turns} 戦のブースト。対象の入口の確率が {r.boost_factor} 倍になり、最終戦の勝利で 1/{r.promote_in} の昇格抽選があります。"
+            $"探索ゲージが {r.gauge_max} たまるごとに抽選。通常ブーストは {r.boost_turns} 戦、対象の特殊エリアの出現率が {r.boost_factor} 倍になります。"
+        );
+        if (r.super_boost_in > 0)
+            Note(
+                journalPage,
+                $"1/{r.super_boost_in} で超ブーストに突入！　{r.super_boost_turns} 戦の間、対象の出現率が {r.super_boost_factor} 倍。残った通常ブーストはその後に再開します。",
+                "journalAccent",
+                "superBoostRule"
+            );
+        Note(
+            journalPage,
+            $"ラッシュ中と塔の2階以降は残り戦数を消費しません。ブースト最後の1戦に勝つと 1/{r.promote_in} でラッシュに昇格します。"
         );
         Note(
             journalPage,
