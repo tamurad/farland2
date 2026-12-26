@@ -58,8 +58,9 @@ Unity 6000.4.9f1 でプロジェクトを開き、[Battle.unity](Assets/Farland/
 - 戦闘上部にはプレイヤーと敵のHP・MP、剣の横に攻撃、盾の横に防御を表示します。[縦画面](docs/exploration/forest-fight.png)・[横画面](docs/exploration/wide.png)・[探索録](docs/exploration/journal.png)・[星図](docs/exploration/atlas.png)
 - 草原・坑道・神殿で勝つと左の「戦闘を続ける」で次の相手を抽選します。通常戦では[オート](#オート戦闘)がオンなら3秒後に次の相手に進みます。ミミック・星冠の霊鹿に勝った後も同じく3秒で連戦します。特殊エリアでの戦闘後は一時停止します。同じ魔物が続けて出ることもあります。残りHP・MPは連戦と帰還のどちらでも引き継ぎます。レベルアップすると最大値が上がります。右の「街に戻る」で出撃元の街に戻り、連戦の合計を確認できます。途中で負けたり逃げたりしても、それまでの勝利報酬は残ります。
 - **[スタミナ不足](docs/stamina/exhausted.png)** のときは「戦闘を続ける」を押せません。ボタンに次の回復までの時間を表示し、オートを一時停止します。スタミナが1回復したら[「戦闘を続ける」で再開できます](docs/stamina/restored.png)。回復を待たずに「街に戻る」こともできます。[横画面の表示](docs/stamina/wide.png)
-- 探索ゲージが100たまるたび、[通常ブースト](docs/boost/normal.png)（特殊エリアの対象入口が10戦、1.5倍）か、1/15の確率で[超ブースト](docs/boost/super.png)（50戦、5倍）が始まります。戦闘画面の帯に倍率と残り戦数を表示します。街では[探索録](docs/boost/journal.png)で確認できます。神秘の森で勝つと基本15%で精霊の泉に進みます。連鎖の確率はブースト中も変わりません。
-- 街のBGMは出撃先を選ぶまで流れ、草原や坑道では各地の曲に切り替わります。超ブースト中は前作の通常戦闘BGM 2が流れ、連戦中も曲が続きます。帰還すると街のBGMに戻ります。[通常から超ブーストへの切り替えと帰還（音声付き、17秒）](docs/super-boost.mp4)
+- 探索ゲージが100たまるたび、[通常ブースト](docs/boost/normal.png)（特殊エリアの対象入口が10戦、1.5倍）か、1/15の確率で[超ブースト](docs/boost/super.png)（50戦、2倍）が始まります。戦闘画面の帯に倍率と残り戦数を表示します。街では[探索録](docs/boost/journal.png)で確認できます。神秘の森で勝つと基本15%で精霊の泉に進みます。連鎖の確率はブースト中も変わりません。
+- 街のBGMは出撃先を選ぶまで流れ、草原や坑道では各地の曲に切り替わります。超ブースト中は[金色の枠と背景に稲妻が走り](docs/boost/forest.png)、前作の通常戦闘BGM 2が流れます。特殊エリアの予告や戦闘、報酬、ラッシュを挟んでも曲が続きます。帰還すると街のBGMに戻ります。[発動から神秘の森での戦闘と帰還まで（音声付き、約35秒）](docs/super-boost.mp4)
+- 前作で専用曲のあった5か所では、[同じ曲](Assets/Farland/Presentation/BattleMusic.cs)が流れます。星降る夜空と十六夜の滝は `star`、輝石の廃都は `stone`、深紅の魔境は `kokushi`、月下の砂漠都市は `desert`。魔境と砂漠都市は「空気が変わった…」の間だけ無音になります。超ブースト中もこれらの曲を優先し、次の戦闘で元の曲に戻ります。
 
 ## 宿屋
 
@@ -240,7 +241,7 @@ Unity の **Farland → ハーレナから新しい街を作成** で [Haarlen.a
 
 探索画面は `-checkEncounters` で確認できます。テスト用の空のPostgreSQLで `psql -X -v fixtures=1 -f Tests/PlayerData/verify.sql` を実行すると、架空のプレイヤーで取得した応答を `Logs/encounters.json` に出力します。Unityに `-checkEncounters -withEncounterFixtures` を指定すると、43か所の応答と2,842件の戦闘計算を照合し、夜空への出撃、6回の攻撃、精算、宝箱の開封、帰還を再生します。実プレイヤーのデータや認証トークンは使用しません。
 
-同じ `-v fixtures=1` で `Logs/bestiary.json`、`Logs/sanctuary.json`、`Logs/settings.json`、`Logs/super-boost.json` も作成されます。`-checkBestiary -checkSanctuary -withEncounterFixtures` で図鑑、3フィールドの報酬受け取り、アイテム回復、[戦闘・遭遇・連鎖のデバッグ倍率](docs/player-data.md#デバッグ用の倍率)の表示と戦闘精算、超ブーストの発動・持ち越し・BGMを検証できます。`-captureBoost -withEncounterFixtures` で通常ブーストから超ブーストへの切り替え、次戦と帰還までを録画します。
+同じ `-v fixtures=1` で `Logs/bestiary.json`、`Logs/sanctuary.json`、`Logs/settings.json`、`Logs/super-boost.json` も作成されます。`-checkBestiary -checkSanctuary -withEncounterFixtures` で図鑑、3フィールドの報酬受け取り、アイテム回復、[戦闘・遭遇・連鎖のデバッグ倍率](docs/player-data.md#デバッグ用の倍率)の表示と戦闘精算、超ブーストの発動・持ち越し・BGMを検証できます。`-captureBoost -withEncounterFixtures` で通常ブーストから超ブーストへの切り替え、草原での連戦、神秘の森の予告と戦闘、帰還までを録画します。
 
 戦闘前のテロップ、戦闘用の背景、出現から戦闘開始までの時間は `-checkEncounterArt -withEncounterFixtures -screenshots` で43か所すべてを検査します。`-captureEncounters -withEncounterFixtures` では森、塔、夜空、魔境、前作の勇者の順に録画します。`-checkStamina` では最後の1戦、連戦の停止と回復、帰還までを検査します。
 

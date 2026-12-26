@@ -18,9 +18,9 @@ do $$declare
 begin
  select * into strict a from game.account;
  select * into strict r from game.explore_rule;
- assert r.boost_factor=1.5 and r.boost_turns=10 and r.super_boost_in=15 and r.super_boost_turns=50 and r.super_boost_factor=5;
- assert public.atlas()->'rules' @> '{"boost_factor":1.5,"super_boost_in":15,"super_boost_turns":50,"super_boost_factor":5}';
- assert public.load()->'journey' @> '{"boost":0,"super_boost":0,"super_boost_factor":5,"boost_factor":1.5}';
+ assert r.boost_factor=1.5 and r.boost_turns=10 and r.super_boost_in=15 and r.super_boost_turns=50 and r.super_boost_factor=2;
+ assert public.atlas()->'rules' @> '{"boost_factor":1.5,"super_boost_in":15,"super_boost_turns":50,"super_boost_factor":2}';
+ assert public.load()->'journey' @> '{"boost":0,"super_boost":0,"super_boost_factor":2,"boost_factor":1.5}';
  assert not has_table_privilege('authenticated','game.explore_rule','update');
  -- One of fifteen equal bins, with a sharp boundary at 1/15.
  s:=game.empty_trail(); s.gauge:=99;
@@ -72,8 +72,10 @@ begin
  assert game.arrival(s,'grassland',r)->>'site' is null;
  s.super_boost:=7;
  assert game.arrival(s,'grassland',r)->>'site' is not null;
- assert (select abs(probability-5.0/115)<1e-9 from game.entry_odds('grassland',5) where site='forest');
- assert (select abs(probability-1.0/100000)<1e-9 from game.entry_odds('grassland',5) where site='abyss');
+ perform set_config('test.roll','.04',true);
+ assert game.arrival(s,'grassland',r)->>'site' is null; -- double, not cumulative
+ assert (select abs(probability-2.0/115)<1e-9 from game.entry_odds('grassland',r.super_boost_factor) where site='forest');
+ assert (select abs(probability-1.0/100000)<1e-9 from game.entry_odds('grassland',r.super_boost_factor) where site='abyss');
  -- Rushes, chances and upper floors leave both counters untouched.
  s.rush:='gold'; s.turns:=2;
  assert game.arrival(s,'grassland',r)->>'site' is null;
@@ -86,7 +88,7 @@ begin
  s:=game.empty_trail(); s.boost:=7; s.super_boost:=7;
  s.destination:='tower'; s.floor:=2;
  assert game.plan_turn(s,'mine',1643,2,a)->'won' @> '{"boost":7,"super_boost":7}';
- raise notice 'OK: 1/15 per fill, 50 actual battles, carry, 5x eligible entries, independent blocks, held modes';
+ raise notice 'OK: 1/15 per fill, 50 actual battles, carry, 2x eligible entries, independent blocks, held modes';
 end $$;
 
 -- Reserve the same battle twice across an admin change and a return to town.
@@ -130,6 +132,21 @@ begin
    cards:=cards||jsonb_build_array((p->'card')||jsonb_build_object('foe',p->'enemy'));
    s:=jsonb_populate_record(null::game.trail,p->'won');
  end loop;
+ -- Exercise a real forest reveal after the second fight, then a silent
+ -- phantom and a top-tier rush reward without affecting any reserved roll.
+ s:=jsonb_populate_record(null::game.trail,f.plans#>'{1,won}');
+ s.destination:='forest';
+ for i in 1..3 loop
+   if i=2 then s.destination:='pale'; end if;
+   if i=3 then
+     s.destination:=''; s.rush:='gold'; s.turns:=3;
+     perform set_config('test.roll','.015',true);
+   end if;
+   p:=game.plan_turn(s,'grassland',1643,1,a);
+   cards:=cards||jsonb_build_array((p->'card')||jsonb_build_object('foe',p->'enemy'));
+ end loop;
+ assert cards->4 @> '{"site":"forest","super_boost":49,"next_super_boost":48}';
+ assert cards#>>'{5,foe,mechanic}'='white' and cards#>>'{6,tier}'='3';
  insert into super_boost_sample values(jsonb_build_object('before',start_::text,'after',after_::text,
    'cards',(d->'battles')||cards,'acts',acts));
  raise notice 'OK: idempotent super boost, win/loss projections, return, load and unplayed rolls';

@@ -239,13 +239,13 @@ order by kind, source, percent desc;
 | --- | --- | --- |
 | 通常の入口、幻 | `place_rate.one_in` | 115 は 1/115。`grass` は草原でも出るか、`boostable` はブースト対象か |
 | 通常ブースト | `explore_rule.boost_factor`、`boost_turns` | 対象の入口が1.5倍、10戦 |
-| 超ブースト | `explore_rule.super_boost_in`、`super_boost_factor`、`super_boost_turns` | ゲージ100ごとに1/15で対象の入口が5倍、50戦 |
+| 超ブースト | `explore_rule.super_boost_in`、`super_boost_factor`、`super_boost_turns` | ゲージ100ごとに1/15で対象の入口が2倍、50戦 |
 | 勝利後の行き先、チャンス、十六夜 | `place_route.numerator / denominator` | 神秘の森から隕石の丘は 500/10000 = 5%、精霊の泉は 1500/10000 = 15%。どちらもブーストの対象外 |
 | ミミックと霊鹿 | `special_rate.tickets` | 100枚中4枚と2枚 |
 | 女神像の鍵とラッシュの報酬 | `key_route.weight`、`rush_prize.weight` | 同じ抽選内の重みの比 |
 | ジュエル | `opponent.jewels` | `place.species` で結合。変化と草原補正の前の値 |
 
-探索中の残り戦数は `game.journey` の `(path).boost` が合計で、うち `(path).super_boost` 戦を先に消費する。通常分はその差。例として合計57、超50なら、5倍で50戦を終えてから1.5倍で7戦。ラッシュ、チャンス、塔の2階以降で残数は減らない。出撃時に勝敗別の残数をサーバーで予約する。帰還時には未消化分の抽選結果も保持する。
+探索中の残り戦数は `game.journey` の `(path).boost` が合計で、うち `(path).super_boost` 戦を先に消費する。通常分はその差。例として合計57、超50なら、2倍で50戦を終えてから1.5倍で7戦。ラッシュ、チャンス、塔の2階以降で残数は減らない。出撃時に勝敗別の残数をサーバーで予約する。帰還時には未消化分の抽選結果も保持する。
 
 ### マスタの表
 

@@ -89,6 +89,7 @@ public static partial class BattleCheck
                     .Any(label => label.text.Contains("出現率が 1.5 倍"))
                 || !root.Q<Label>("superBoostRule").text.Contains("1/15")
                 || !root.Q<Label>("superBoostRule").text.Contains("50 戦")
+                || !root.Q<Label>("superBoostRule").text.Contains("出現率が 2 倍")
                 || !root.Q<Button>("odds1").text.Contains("8.695")
             )
                 throw new Exception("Atlas omitted the configured multipliers");

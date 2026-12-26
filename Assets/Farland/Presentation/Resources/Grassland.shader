@@ -21,6 +21,7 @@ Shader "Farland/Grassland"
             float4 _PlaceRect;
             float4 _Scene;  // inverted forest, monochrome, fog, stopped time
             float4 _Atmosphere;  // moon, water, gold, crimson
+            float4 _Storm;  // time, field top, field height, height / width
             float4 _Window;
             float4 _Light;
             float _Underground;
@@ -50,6 +51,86 @@ Shader "Farland/Grassland"
                 return float2(.5 + hitWorld.x * _Stage.x / depth, abs(v));
             }
 
+            // A fork follows a fixed, jagged channel during its leader and
+            // return stroke. Only the next discharge gets a new path.
+            float knot(float v)
+            {
+                v = frac(v * .1031);
+                v *= v + 33.33;
+                return frac(v * (v + v)) - .5;
+            }
+            float zig(float v, float seed)
+            {
+                float k = floor(v) + seed;
+                return lerp(knot(k),knot(k+1),frac(v));
+            }
+            float channel(float t, float seed)
+            {
+                return zig(t*7,seed)*.18 + zig(t*15,seed+22)*.084
+                     + zig(t*37,seed+57)*.035 + zig(t*79,seed+111)*.014;
+            }
+            half3 arc(float d, float energy, float width)
+            {
+                // Antialias steep kinks independently of the wider, amber glow.
+                float stroke = clamp(.68*fwidth(d), width, 3.0*width);
+                float r = abs(d)/width;
+                return (half3(1,.53,.065)*(.48*exp2(-r*.20)+.16*exp2(-r*.048))
+                      + half3(1,1,1.2)*(1-smoothstep(.35,1.6,abs(d)/stroke))) * energy;
+            }
+            half3 storm(half3 view, float2 uv)
+            {
+                // _Storm is zero on every other field. Stay behind actors,
+                // floating numbers, encounter signs and the HUD.
+                UNITY_BRANCH if (_Storm.z <= 0) return view;
+                float h = (1-uv.y-_Storm.y)/_Storm.z;
+                UNITY_BRANCH if (h < 0 || h > .85) return view;
+                float time = _Storm.x;
+                float beat = (time+.14)*.68;
+                float index = fmod(floor(beat), 128.0);
+                float phase = frac(beat);
+                float dir = frac(index*.5) < .5 ? 1 : -1;
+                float seed = 17+index*173;
+                float flash = .88*(1-smoothstep(.1,.39,phase))
+                            + .52*saturate(1-abs(phase-.31)*11);
+                float energy = (.57+flash)*(1-smoothstep(.68,.98,phase));
+                float depth = 1-smoothstep(0,.8,h);
+                // Indigo shadows give daylight scenery contrast without
+                // flashing the whole frame or recolouring the sprites.
+                view *= 1-half3(.60,.66,.34)*depth;
+                float landing = .50 + .09*knot(seed+13);
+                float t = h/landing;
+                float aspect = _Storm.w;
+                float endX = .5 + knot(seed+82)*.22;
+                float x = (uv.x-endX)*dir/aspect;
+                float slant = min(.29,.25/aspect);
+                float axis = x - (t-1)*slant;
+                // Skip the procedural branches outside the strike region.
+                UNITY_BRANCH if (t > 1.21 || abs(axis) > .62 || energy <= 0) return view;
+                float dist = axis - channel(t,seed);
+                float tip = saturate(phase*13.0);
+                float reveal = (1-smoothstep(tip,tip+.033,t)) * (1-smoothstep(.92,1.03,t));
+                // A bright front travels back up the channel after contact.
+                reveal *= 1 + .52*saturate(1-abs(t+phase*4.2-1.41)*5);
+                float width = max(.0024,1.4/(_ScreenParams.y*_Storm.z));
+                half3 light = arc(dist, reveal, width*(1.22-.43*t));
+                // The side forks start exactly on the parent channel.
+                [unroll] for (int j=0; j<3; j++)
+                {
+                    float fork = .21+.205*j;
+                    float u = (t-fork)/(.42-.056*j);
+                    UNITY_BRANCH if (u <= 0 || u >= 1) continue;
+                    float slope = j==1 ? -.24 : .2;
+                    float lane = channel(fork,seed) + slope*u
+                        + channel(u,seed+187+17*j)*min(.45, u*3);
+                    float power = saturate(u*32) * saturate(1.65*(1-u)) * reveal;
+                    light += arc(axis-lane,power*.95,width*.61);
+                }
+                float foot = x-channel(1,seed);
+                float ground = exp2(-length(float2(foot*9,(h-landing)*32)));
+                light += half3(1,.67,.21) * ground * tip;
+                return view + light*energy;
+            }
+
             half4 frag(Out i):SV_Target
             {
                 float2 p=float2(i.uv.x,1-i.uv.y)*_Window.zw+_Window.xy;
@@ -69,7 +150,7 @@ Shader "Farland/Grassland"
                         half haze=.19+.09*sin(q.x*10+sin(q.y*21)+_Light.x*.37)+.06*cos(q.y*16+_Light.x*.53);
                         view=lerp(view,half3(.67,.79,.87),haze);
                     }
-                    return half4(view,1);
+                    return half4(storm(view,i.uv),1);
                 }
                 if (_Scene.x>.5) p.y=1-p.y;
                 float time=_Light.x;
@@ -129,7 +210,7 @@ Shader "Farland/Grassland"
                     col=lerp(col,half3(.67,.79,.87),haze);
                 }
                 if (_Scene.w>.5) col*=half3(.50,.64,.91);
-                return half4(col,1);
+                return half4(storm(col,i.uv),1);
             }
             ENDCG
         }

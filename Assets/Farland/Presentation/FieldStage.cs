@@ -292,6 +292,7 @@ namespace Farland.Presentation
                 stage = new Vector4(scale, scale * location.Aspect, location.Feet, 0);
             }
             Sky.SetVector("_Stage", stage);
+            Sky.SetVector("_Storm", arena.Storm);
             Sky.SetVector(
                 "_Light",
                 new Vector4(

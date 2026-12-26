@@ -65,6 +65,7 @@ create temp table old_loadout as select game.bonuses(0,array[5,6]) boost;
 \ir ../../supabase/migrations/20261226070000_exploration_encounters.sql
 \ir ../../supabase/migrations/20261226080000_super_boost.sql
 \ir ../../supabase/migrations/20261226100000_forest_hill.sql
+\ir ../../supabase/migrations/20261226121700_super_boost_rate.sql
 \ir job-mastery.sql
 \ir job-change-bonus.sql
 \ir job-change-level.sql

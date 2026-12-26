@@ -619,6 +619,27 @@ namespace Farland.Presentation
             float flare = active ? 1 - Clamp01(time / .85f) : 0;
             Color glow = Fade(rim, .12f + .13f * pulse + .24f * flare);
             Halo(ctx, r.center, glow, r.width * .48f, r.height * 1.4f / r.width);
+            if (active && super)
+            {
+                ElectricArc(
+                    ctx,
+                    new(0, 3),
+                    new(r.width, 3),
+                    time,
+                    Min(3.2f, r.height * .063f),
+                    1,
+                    .03f
+                );
+                ElectricArc(
+                    ctx,
+                    new(r.width, r.height - 3),
+                    new(0, r.height - 3),
+                    time,
+                    Min(3.2f, r.height * .063f),
+                    1,
+                    .42f
+                );
+            }
             var pen = ctx.painter2D;
             float sideSpace = Min(
                 ctx.visualElement[0].layout.xMin,
@@ -642,6 +663,8 @@ namespace Farland.Presentation
                     Line(pen, At(gem - 11, 0), At(gem, k * size), rim, 1.5f);
                     Line(pen, At(gem, k * size), At(gem + 11, 0), rim, 1.5f);
                 }
+                if (active && super && gem > 24)
+                    ElectricArc(ctx, At(0, 0), At(gem, 0), time, h * .48f, 1.24f, sign * .25f);
                 Spark(pen, At(gem, 0), size * (.65f + .24f * pulse), Color.white);
                 if (active && gem > 26)
                 {
@@ -743,6 +766,8 @@ namespace Farland.Presentation
                 }
                 if (boosting)
                 {
+                    if (super)
+                        StormFrame(ctx, r, boostTime);
                     // Embers stay at the edges, clear of the fighters and reward text.
                     Color edge = super ? Gold : Aqua;
                     float flash = 1 - Clamp01(boostTime / 1.15f);

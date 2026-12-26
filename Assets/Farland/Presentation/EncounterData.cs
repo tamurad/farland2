@@ -218,7 +218,7 @@ namespace Farland.Presentation
         // Older reservations may predate the boost rules in the load response.
         public float BoostFactor(bool super) =>
             super
-                ? (super_boost_factor > 0 ? super_boost_factor : 5)
+                ? (super_boost_factor > 0 ? super_boost_factor : 2)
                 : (boost_factor > 0 ? boost_factor : 1.5f);
 
         public static string RushName(string type) =>

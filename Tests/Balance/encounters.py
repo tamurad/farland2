@@ -63,7 +63,7 @@ MIMIC, MIMIC_GOLD, STAG = 1 / 25, (25_000, 50_000), 1 / 50  # ミミックは今
 GOLDEN, GOLDEN_MULT = 1 / 40, 5  # 金色の個体(通常の敵の Gold が5倍)
 GAUGE, GAUGE_GAIN = 100, {"森": 10, "湖": 30}  # 探索ゲージ。満タンでブースト(前作と同じ)
 BOOST_BATTLES, BOOST_RATE = 10, 1.5
-SUPER_IN, SUPER_BATTLES, SUPER_RATE = 15, 50, 5  # ゲージが100たまるたび、1/15で超ブースト
+SUPER_IN, SUPER_BATTLES, SUPER_RATE = 15, 50, 2  # ゲージが100たまるたび、1/15で超ブースト
 PROMOTE = 1 / 10  # ブースト最後の1戦に勝つとラッシュへ昇格する確率(種類は抽選)
 BLESS_BATTLES = 5  # 妖精の祝福: 次に始まるラッシュ(4種類のどれでも)がこの戦数だけ延びる。始まるまで消えない
 JEWEL_GOLD = 50_000  # 1ジュエル = 5万 G 相当(報酬の釣り合いを見る換算。換金はできない)
