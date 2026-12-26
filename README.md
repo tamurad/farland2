@@ -54,7 +54,10 @@ Unity 6000.4.9f1 でプロジェクトを開き、[Battle.unity](Assets/Farland/
 - 通常の敵抽選では、草原・坑道・神殿の各10種がそれぞれ9.4%、[ミミック](docs/field/mimic-intro.png)が4%、[星冠の霊鹿](docs/field/stag-intro.png)が2%です。ミミックは25,000〜50,000G・100EXP、霊鹿は各地の通常敵の平均Goldの5倍（草原140G、坑道3,368G、神殿17,350G）・1,000EXPです。
 - **[モンスター図鑑](docs/bestiary.md)** は街の「探索録」とステータス画面から開けます。各フィールド固有の10種を倒して図鑑で報酬を受け取ると、所属国の王から草原では滋養草（スタミナ＋20）、坑道では霊気の丹1個、神殿では霊気の丹2個（1個につき＋50）がもらえます。ミミックと星冠の霊鹿は共通の希少種です。
 - **街の「探索録」** から[特殊な場所23か所と幻の遭遇20種](docs/encounters.md)の記録、出現率と予兆、レア装備の強化・奉納・交換、フリマ、オート設定を開けます。特殊な場所は草原・坑道・神殿での連戦中に現れます。酒場の討伐は対象外です。
-- 特殊な場所に到着すると、[場所の全景とレア度、報酬の目安](docs/exploration/forest.png)を表示してから[現地での戦闘](docs/exploration/forest-fight.png)に移ります。[修行者の塔](docs/exploration/tower-arrival.png)では[塔内の修練場](docs/exploration/tower.png)で戦います。勝利後は[分かれ道の絵](docs/exploration/fork.png)の左半分か右半分をタップすると、[上り階段](docs/exploration/stairs.png)か[行き止まり](docs/exploration/dead-end.png)が分かります。
+- 特殊な場所に到着すると、[場所の全景、レア度、報酬の目安と連鎖先ごとの確率](docs/exploration/forest.png)を表示してから[現地での戦闘](docs/exploration/forest-fight.png)に移ります。[修行者の塔](docs/exploration/tower-arrival.png)では[塔内の修練場](docs/exploration/tower.png)で戦います。勝利後は[分かれ道の絵](docs/exploration/fork.png)の左半分か右半分をタップすると、[上り階段](docs/exploration/stairs.png)か[行き止まり](docs/exploration/dead-end.png)が分かります。
+- [満月の夜空](docs/exploration/moon.png)ではラッシュ中の毎戦の確率と、最終戦で外れたときだけ行う抽選の確率を別々に表示します。金・虹の変化が起きても、ジュエルの倍率と連鎖確率を一緒に確認できます。
+- [古戦場跡](docs/exploration/ruins.mp4)では亡霊が2体続けて現れます。敵名の横に「1/2」「2/2」が表示され、2体目を倒すと勝利です。
+- [星降る夜空](docs/exploration/star-chest.mp4)と十六夜の滝では、勝利の精算時に装備が「探索録 → レア装備」に入ります。流星が落ちると[宝箱](docs/exploration/chest.png)が自動で開き、[装備名と性能](docs/exploration/star-item.png)が表示されます。開封を待たずに次の戦闘に進んだり、街に戻ったりできます。
 - 戦闘上部にはプレイヤーと敵のHP・MP、剣の横に攻撃、盾の横に防御を表示します。[縦画面](docs/exploration/forest-fight.png)・[横画面](docs/exploration/wide.png)・[探索録](docs/exploration/journal.png)・[星図](docs/exploration/atlas.png)
 - 草原・坑道・神殿で勝つと左の「戦闘を続ける」で次の相手を抽選します。通常戦では[オート](#オート戦闘)がオンなら3秒後に次の相手に進みます。ミミック・星冠の霊鹿に勝った後も同じく3秒で連戦します。特殊エリアでの戦闘後は一時停止します。同じ魔物が続けて出ることもあります。残りHP・MPは連戦と帰還のどちらでも引き継ぎます。レベルアップすると最大値が上がります。右の「街に戻る」で出撃元の街に戻り、連戦の合計を確認できます。途中で負けたり逃げたりしても、それまでの勝利報酬は残ります。
 - **[スタミナ不足](docs/stamina/exhausted.png)** のときは「戦闘を続ける」を押せません。ボタンに次の回復までの時間を表示し、オートを一時停止します。スタミナが1回復したら[「戦闘を続ける」で再開できます](docs/stamina/restored.png)。回復を待たずに「街に戻る」こともできます。[横画面の表示](docs/stamina/wide.png)
@@ -95,7 +98,7 @@ Unity 6000.4.9f1 でプロジェクトを開き、[Battle.unity](Assets/Farland/
 
 - [ミミック](docs/auto/stopped.png)と[星冠の霊鹿](docs/auto/stag.png)に勝った場合も、ゴングは鳴らず3秒後に次の戦闘へ進みます。どちらも通常フィールド限定です。
 - **特殊エリアでの戦闘後は、設定をオンにしたまま一時停止します。** [神秘の森](docs/auto/forest.png)などで勝つと、一時停止マーク付きの「オートON」が表示されます。カウントダウンは始まりません。**「戦闘を続ける」** を押すと、次の敵から自動で戦います。
-- オートが止まると[前作のゴング](Assets/Farland/Presentation/Resources/battle_end.mp3)が1回鳴ります。勝利音やレベルアップ音があるときは、その音が終わってから鳴らします。[動画](docs/auto.mp4)の約57秒、神秘の森での勝利後に聞けます。
+- 遭遇時の予兆や幻の遭遇で操作を待つときはゴングを鳴らしません。戦闘後にオートが止まると[前作のゴング](Assets/Farland/Presentation/Resources/battle_end.mp3)が1回鳴ります。勝利音やレベルアップ音があるときは、その音が終わってから鳴らします。[動画](docs/auto.mp4)の約57秒、神秘の森での勝利後に聞けます。
 - 自動で攻撃し、チャージとMPが足りれば習得済みの[強打](docs/auto/skill.png)や職業の攻撃スキルを使います。魔術師は敵との属性相性を考慮し、僧侶はHPが半分以下のときヒールを使います。自動で逃げることはありません。
 - 待ち時間中に「戦闘を続ける」を押すと、すぐに次の戦闘へ進みます。「街に戻る」を押すと自動進行を止めて帰還します。オートの設定は街に戻っても残り、次の出撃では最初から「オート中」で戦います。残りHP・MPは手動での連戦と同じように引き継ぎます。
 - **「オート中」または一時停止中の「オートON」を押すと[オフ](docs/auto/off.png)** になります。進行中のターンは最後まで再生します。「攻撃」「逃げる」やスキルを手動で選んでも解除します。
@@ -239,13 +242,13 @@ Unity の **Farland → ハーレナから新しい街を作成** で [Haarlen.a
 
 戦闘ロジックの変更時は `-checkRules -exportSample` で全119品・全職業・草原12種を含む代表例を出力できます。使い捨ての空のテストDBで `psql -X -v sample=1 -v training=1 -f Tests/PlayerData/verify.sql` を実行すると、UnityとDBの計44,220例を照合します。通常プレイ用のDBにはテストを流さないでください。全組み合わせの検証は引き続き `-exportDuels` と `-v duels=1 -v fields=1` で行えます。
 
-探索画面は `-checkEncounters` で確認できます。テスト用の空のPostgreSQLで `psql -X -v fixtures=1 -f Tests/PlayerData/verify.sql` を実行すると、架空のプレイヤーで取得した応答を `Logs/encounters.json` に出力します。Unityに `-checkEncounters -withEncounterFixtures` を指定すると、43か所の応答と2,842件の戦闘計算を照合し、夜空への出撃、6回の攻撃、精算、宝箱の開封、帰還を再生します。実プレイヤーのデータや認証トークンは使用しません。
+探索画面は `-checkEncounters` で確認できます。テスト用の空のPostgreSQLで `psql -X -v fixtures=1 -f Tests/PlayerData/verify.sql` を実行すると、架空のプレイヤーで取得した応答を `Logs/encounters.json` に出力します。Unityに `-checkEncounters -withEncounterFixtures` を指定すると、43か所の応答と2,842件の戦闘計算を照合し、星降る夜空で自動開封を待つ場合と開封前に帰還する場合の両方で装備が1個だけ増えることを検証します。古戦場跡での2連戦と、次の遭遇時にゴングが鳴らないことも確認します。実プレイヤーのデータや認証トークンは使用しません。
 
 同じ `-v fixtures=1` で `Logs/bestiary.json`、`Logs/sanctuary.json`、`Logs/settings.json`、`Logs/super-boost.json` も作成されます。`-checkBestiary -checkSanctuary -withEncounterFixtures` で図鑑、3フィールドの報酬受け取り、アイテム回復、[戦闘・遭遇・連鎖のデバッグ倍率](docs/player-data.md#デバッグ用の倍率)の表示と戦闘精算、超ブーストの発動・持ち越し・BGMを検証できます。`-captureBoost -withEncounterFixtures` で通常ブーストから超ブーストへの切り替え、草原での連戦、神秘の森の予告と戦闘、帰還までを録画します。
 
 `-checkSiteMusic -withEncounterFixtures` で5か所の固有曲、予告の無音、超レアエリア間の移動、超ブーストの残り戦数に応じた次戦の曲を検証します。`-captureSiteMusic -withEncounterFixtures` で草原から輝石の廃都を経て草原に戻る連戦を録画します。
 
-戦闘前のテロップ、戦闘用の背景、出現から戦闘開始までの時間は `-checkEncounterArt -withEncounterFixtures -screenshots` で43か所すべてを検査します。`-captureEncounters -withEncounterFixtures` では森、塔、夜空、魔境、前作の勇者の順に録画します。`-checkStamina` では最後の1戦、連戦の停止と回復、帰還までを検査します。
+戦闘前のテロップと連鎖確率、戦闘用の背景、出現から戦闘開始までの時間は `-checkEncounterArt -withEncounterFixtures -screenshots` で43か所すべてを検査します。`-captureRuins` または `-captureStarChest` に `-withEncounterFixtures` を付けると、それぞれ古戦場跡から星降る湖への移動、星降る夜空の自動開封までを録画できます。`-captureEncounters -withEncounterFixtures` では森、塔、夜空、魔境、前作の勇者の順に録画します。`-checkStamina` では最後の1戦、連戦の停止と回復、帰還までを検査します。
 
 通常はPNG保存を省きます。画面とボタンの操作、描画の検査は実行します。画像を確認するときは `-screenshots`、録画時は従来の `-capture…` を1つ指定してください。バランスの簡易試算は `python3 Tests/Balance/encounters.py --quick` で各30万戦、通常版は各600万戦です。
 

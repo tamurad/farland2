@@ -38,13 +38,13 @@ public sealed partial class BattleScreen
     bool SuperBoosting => boostMode == BoostMode.Super && !boostHeld;
     float boostTime;
     EncounterIntro intro;
+    StarChest starChest;
     float roadTime,
         resultTime,
         roadLength;
     bool hasResult,
         choiceHandled,
         visitHandled,
-        chestHandled,
         resultDone,
         largePrize,
         waitingVisit;
@@ -193,6 +193,7 @@ public sealed partial class BattleScreen
     void EndExploration()
     {
         EndIntro();
+        ClearStarChest();
         if (revealSound)
             revealSound.Stop();
         Silence(false);
@@ -220,10 +221,11 @@ public sealed partial class BattleScreen
     void BeginExploration()
     {
         EndIntro();
+        ClearStarChest();
         revealSound.Stop();
         Silence(duel.Foe.Mechanic == "white");
         roadTime = resultTime = 0;
-        hasResult = resultDone = choiceHandled = visitHandled = chestHandled = largePrize = false;
+        hasResult = resultDone = choiceHandled = visitHandled = largePrize = false;
         waitingVisit = duel.Foe.Visit || duel.Foe.Mechanic == "sleep" || card?.Phantom == true;
         vitals.Q("rivalVitals").style.display = duel.Foe.Visit
             ? DisplayStyle.None
@@ -241,7 +243,7 @@ public sealed partial class BattleScreen
             return;
         }
         if (card.Phantom || card.BigMoment && JourneyOptions.Pause)
-            PauseAuto();
+            PauseAuto(notify: false);
         roadLength = 0;
         if (card.Special)
         {
@@ -391,7 +393,10 @@ public sealed partial class BattleScreen
             Label("rivalName").text =
                 duel.Foe.Name + ElementMark(duel.Combat.RivalElement);
         if (duel.Foe.Mechanic == "waves")
-            Label("info").text = $"古戦場の亡霊　{duel.Wave} / {duel.Foe.Intensity} 体目";
+            Label("info").text =
+                duel.Wave == 1
+                    ? $"亡霊が{duel.Foe.Intensity}体続けて現れる！"
+                    : $"残り{duel.Foe.Intensity - duel.Wave + 1}体の亡霊を倒せ！";
         if (duel.Foe.Mechanic == "deadline")
             Label("info").text =
                 $"宝物庫の扉が閉まるまで {duel.Foe.Intensity - duel.Turn + 1} ターン";
@@ -414,6 +419,21 @@ public sealed partial class BattleScreen
         skyLayer.style.top = vitals.layout.yMax;
         var footer = hud.Q("footer");
         skyLayer.style.height = Mathf.Max(0, footer.layout.yMin - vitals.layout.yMax);
+        if (starChest != null)
+        {
+            starChest.style.top = header;
+            starChest.style.height = Mathf.Max(0, footer.layout.yMin - header);
+            if (!applicationPaused && !lostFocus && starChest.Advance(RevealDelta))
+            {
+                Cue("Treasure");
+                Label("info").text = "探索録の「レア装備」に追加しました";
+            }
+            if (starChest.Finished)
+            {
+                Label("info").text = $"{starChest.Item.Caption} を獲得！";
+                ClearStarChest();
+            }
+        }
         // The charge bar is vacant at the end of a fight. Keep the route message between
         // Auto and Speed, clear of prize drops, promotions, and the two result commands.
         if (hasResult)
@@ -507,12 +527,18 @@ public sealed partial class BattleScreen
                 ShowChoice(() => resultDone = true);
                 return;
             }
-            if (!chestHandled && settlement?.drops?.Length > 0)
+            if (duel.Rival == 0 && settlement?.drops?.Length > 0)
             {
                 if (guide.ShowingTip)
                     return;
-                chestHandled = true;
-                RevealChest(settlement.drops[0]);
+                // Settle has already put this exact item in the inventory.
+                // The visual never requests a second grant or holds the controls.
+                var item = settlement.drops[0];
+                starChest = new StarChest(item, StatsLine(item));
+                hud.Add(starChest);
+                hud.AddToClassList("showingDrop");
+                Label("info").text = "流星の光が集まっていく…";
+                resultDone = true;
                 return;
             }
             if (
@@ -579,8 +605,6 @@ public sealed partial class BattleScreen
             );
         else if (card.Phantom)
             Banner("称号を獲得", card.honor);
-        else if (!string.IsNullOrEmpty(card.chest))
-            Banner("星の宝箱", card.site == "sky" ? "金の宝箱" : "虹の宝箱");
         else if (card.site == "forge")
             Banner("神鍛の輝石", "SR・URを一段階強化できる");
         else if (card.HasOmen)
@@ -665,33 +689,12 @@ public sealed partial class BattleScreen
         Finish();
     }
 
-    void RevealChest(Relic item)
+    void ClearStarChest()
     {
-        OpenPage(card.title, null);
-        bool rainbow = item.rank != "R";
-        var chest = Box(journalPage, "nightChest");
-        chest.generateVisualContent += ctx => JourneyArt.Chest(ctx, rainbow);
-        Note(journalPage, rainbow ? "虹の宝箱" : "金の宝箱", "journalHeading");
-        void Reveal()
-        {
-            OpenPage("星の贈り物", null);
-            var crest = Box(journalPage, "nightChest");
-            crest.generateVisualContent += ctx => JourneyArt.Chest(ctx, rainbow, true);
-            Note(journalPage, item.Caption, "journalHeading");
-            Note(journalPage, StatsLine(item), "journalAccent");
-            Note(journalPage, item.flavor, "journalConfirm");
-            Cue("Treasure");
-            void End()
-            {
-                CloseJournal();
-                resultDone = true;
-            }
-            Footer("keepDrop", "受け取る", End);
-            if (autoEnabled)
-                crest.schedule.Execute(End).ExecuteLater(2000);
-        }
-        Footer("openChest", "開ける", Reveal);
-        if (autoEnabled)
-            chest.schedule.Execute(Reveal).ExecuteLater(750);
+        if (starChest == null)
+            return;
+        starChest.RemoveFromHierarchy();
+        starChest = null;
+        hud.RemoveFromClassList("showingDrop");
     }
 }

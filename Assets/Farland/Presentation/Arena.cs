@@ -22,7 +22,9 @@ public sealed partial class Arena : VisualElement
     public float Elapsed => Active ? Time - Contact : -10;
     public bool Heavy => Active && Action.Heavy;
     public bool Parried => Active && Action.Parried;
-    public bool Miss => Active && Action.Damage == 0 && !Action.Parried && !Action.Self;
+    public bool Reinforcing => Active && Action.Trigger == Trigger.Reinforcement;
+    public bool Miss =>
+        Active && Action.Damage == 0 && !Action.Parried && !Action.Self && !Reinforcing;
     public int Direction => Active && Action.Enemy ? -1 : 1;
     public float Motion =>
         Elapsed < 0
@@ -36,7 +38,8 @@ public sealed partial class Arena : VisualElement
                         : .065f
                     )
             );
-    public float Impact => Elapsed < 0 || Miss || Action.Self ? 0 : Exp(-12 * Elapsed);
+    public float Impact =>
+        Elapsed < 0 || Miss || Action.Self || Reinforcing ? 0 : Exp(-12 * Elapsed);
     public Vector2 DamagePoint =>
         Action.Self
             ? PlayerHead

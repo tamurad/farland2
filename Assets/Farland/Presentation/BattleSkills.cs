@@ -124,7 +124,7 @@ public sealed partial class BattleScreen
             Trigger.DoubleBlowFinish => $"{JobSkill.DoubleBlowName}　·　二撃目！",
             Trigger.Flood => "水圧で体力を失う",
             Trigger.Deadline => "刻限を迎えた",
-            Trigger.Reinforcement => "二体目の亡霊が現れた",
+            Trigger.Reinforcement => $"{duel.Wave - 1}体目を撃破！　次の亡霊が現れた！",
             Trigger.Poison => "毒が体力を奪う",
             Trigger.Counter => $"{Name(JobAbility.Counter)}　·　追加攻撃",
             _ => null,

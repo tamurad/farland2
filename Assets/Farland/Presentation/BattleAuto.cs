@@ -106,14 +106,16 @@ public sealed partial class BattleScreen
 
     // All actions, including continuing early, go
     // through the manual battle paths. Timers stop in town; only the choice remains.
-    void PauseAuto() => SetAuto(autoWanted ? AutoMode.Paused : AutoMode.Off);
+    void PauseAuto(bool notify = true) =>
+        SetAuto(autoWanted ? AutoMode.Paused : AutoMode.Off, notify);
 
-    void SetAuto(AutoMode mode)
+    void SetAuto(AutoMode mode, bool notifyStop = true)
     {
         bool enabled = mode == AutoMode.Running;
         if (inTown || (enabled && !autoEnabled))
             CancelAutoStopSound();
-        else if (autoEnabled && !enabled)
+        // Holding an encounter for its opening cue is silent, including after the title.
+        else if (autoEnabled && !enabled && notifyStop)
             autoStopPending = true;
         if (autoMode != mode)
             autoToggle.Q("autoMark").MarkDirtyRepaint();

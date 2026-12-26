@@ -726,6 +726,21 @@ public static partial class BattleCheck
                 yield return step;
             yield break;
         }
+        if (Array.IndexOf(flags, "-captureStarChest") >= 0)
+        {
+            Duel.PlainReplay = false;
+            var trip =
+                ReadEncounterCases()?.trip ?? throw new Exception("Use -withEncounterFixtures");
+            foreach (var step in CheckSkyRoundtrip(trip, true))
+                yield return step;
+            yield break;
+        }
+        if (Array.IndexOf(flags, "-captureRuins") >= 0)
+        {
+            foreach (var step in CheckWavesAndOmen(ReadEncounterCases(), true))
+                yield return step;
+            yield break;
+        }
         bool songFilm = Array.IndexOf(flags, "-captureSiteMusic") >= 0;
         if (songFilm || Array.IndexOf(flags, "-checkSiteMusic") >= 0)
         {
@@ -738,7 +753,7 @@ public static partial class BattleCheck
         {
             // Screenshot runs also play the full titles for visits and phantom battles.
             if (writeImages)
-                frameLimit = 6000;
+                frameLimit = 7500;
             foreach (var step in CheckEncounters())
                 yield return step;
             yield break;

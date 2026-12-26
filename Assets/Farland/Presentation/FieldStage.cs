@@ -136,7 +136,7 @@ namespace Farland.Presentation
             Object.Destroy(Sky);
         }
 
-        void Ground(Transform plane, Material mat, Vector3 point, float width)
+        void Ground(Transform plane, Material mat, Vector3 point, float width, float opacity = 1)
         {
             var size = new Vector3(width, width * .28f, 1);
             var floor = new Vector3(point.x, 0, point.z);
@@ -146,7 +146,7 @@ namespace Farland.Presentation
                 rotation
             );
             plane.localScale = size;
-            mat.SetVector("_Paint", new Vector4(0, 1 / (1 + point.y * 2.1f), 1, 0));
+            mat.SetVector("_Paint", new Vector4(0, opacity / (1 + point.y * 2.1f), 1, 0));
         }
 
         void RenderMonster(Arena arena, Vector3 monster)
@@ -184,7 +184,15 @@ namespace Farland.Presentation
                     lift = .36f * (1 - f);
                 }
             }
-            if (arena.Active && !arena.Action.Self)
+            // Let the ghost vanish completely before a different one glides in.
+            if (arena.Reinforcing)
+            {
+                float entering = SmoothStep(0, 1, arena.Elapsed / .52f);
+                opacity = entering;
+                monster.x += .65f * (1 - entering);
+                lift += .23f * (1 - entering);
+            }
+            else if (arena.Active && !arena.Action.Self)
             {
                 lift = Art.Hover;
                 if (attacking)
@@ -201,6 +209,12 @@ namespace Farland.Presentation
             {
                 pose = 3;
                 lift = 0;
+                opacity =
+                    mechanic == "waves"
+                        ? arena.RivalAlive
+                            ? 1 - SmoothStep(0, 1, (t - .16f) / .5f)
+                            : 0
+                        : .46f;
             }
             if (mechanic == "still" && !defeated)
             {
@@ -213,12 +227,7 @@ namespace Farland.Presentation
             paint.mainTextureOffset = new Vector2(frame.x, 1 - frame.yMax);
             paint.SetVector(
                 "_Paint",
-                new Vector4(
-                    attacking ? 0 : arena.Impact * .78f,
-                    defeated ? .46f : opacity,
-                    0,
-                    appearance
-                )
+                new Vector4(attacking ? 0 : arena.Impact * .78f, opacity, 0, appearance)
             );
             var size = Art.Size(pose);
             if (mechanic == "giant")
@@ -248,7 +257,13 @@ namespace Farland.Presentation
                 sprite.localPosition = monster - new Vector3(size.x * .5f, Art.GroundInset(pose), 0);
                 sprite.localScale = new Vector3(size.x, size.y, 1);
             }
-            Ground(monsterShadow, monsterShade, monster, Art.Width * 1.48f);
+            Ground(
+                monsterShadow,
+                monsterShade,
+                monster,
+                Art.Width * 1.48f,
+                mechanic == "waves" ? opacity : 1
+            );
         }
 
         public void Render(Arena arena, Vector3 hero, Vector3 monster, float zoom)

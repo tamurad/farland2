@@ -508,8 +508,7 @@ public sealed partial class BattleScreen : MonoBehaviour
         arena.Encounter(activeField ? activeField : map.field, foe, seed, card);
         hud.EnableInClassList("fieldBattle", InField);
         var combat = duel.Combat;
-        Label("rivalName").text =
-            foe.Name + ElementMark(combat.RivalElement);
+        ShowRivalName(1);
         Label("heroName").text = inventory.PlayerName + ElementMark(duel.Player.PersonalElement);
         displayHero = combat.Hero;
         Attributes("hero", displayHero, duel.Player.Level);
@@ -536,6 +535,13 @@ public sealed partial class BattleScreen : MonoBehaviour
 
     static string ElementMark(Element element) =>
         $" <size=24><color=#ffdd9b>{element.Name()}</color></size>";
+
+    void ShowRivalName(int wave)
+    {
+        var foe = duel.Foe;
+        string count = foe.Mechanic == "waves" ? $"　<size=26>{wave}/{foe.Intensity}</size>" : "";
+        Label("rivalName").text = foe.Name + count + ElementMark(duel.Combat.RivalElement);
+    }
 
     void Attributes(string side, UnitStats stats, int level)
     {
@@ -693,6 +699,8 @@ public sealed partial class BattleScreen : MonoBehaviour
         arena.ShowSkill(duel);
         arena.HeroAlive = duel.Hero > 0;
         arena.RivalAlive = duel.Rival > 0;
+        if (duel.Foe.Mechanic == "waves")
+            ShowRivalName(duel.Wave);
         popup.style.display = DisplayStyle.None;
         if (duel.Rival == 0)
             ShowRewards();
@@ -1118,7 +1126,13 @@ public sealed partial class BattleScreen : MonoBehaviour
         {
             hit = true;
             arena.Charge = duel.Charge;
-            if (strike.Heavy || strike.RestoreMp > 0)
+            if (arena.Reinforcing)
+            {
+                ShowRivalName(duel.Wave);
+                Mana(true);
+                ShowDefense(true, duel.RivalDefense);
+            }
+            else if (strike.Heavy || strike.RestoreMp > 0)
                 Mana(strike.Enemy);
             Health(!strike.Enemy && !strike.Self, strike.After);
             if (strike.Skill?.Move == Move.Guard || strike.Skill?.Move == Move.ShieldBash)
@@ -1138,7 +1152,8 @@ public sealed partial class BattleScreen : MonoBehaviour
                 ShowWeaken(true, 0);
                 ShowWeaken(false, 0);
             }
-            if (!strike.Enemy && strike.DefeatsTarget)
+            // Clearing one wave is a hit. Only the last one awards a victory.
+            if (!strike.Enemy && strike.DefeatsTarget && duel.Rival == 0)
                 VictorySound();
             else if (!strike.Self && !strike.Passive)
                 Cue(
@@ -1148,20 +1163,23 @@ public sealed partial class BattleScreen : MonoBehaviour
                     : "damage"
                 );
             popup.text =
-                strike.Self ? SupportResult(strike)
+                arena.Reinforcing ? $"{duel.Wave}体目！"
+                : strike.Self ? SupportResult(strike)
                 : strike.Trigger == Trigger.Dodge
                     ? duel.Player.Active(JobAbility.Dodge)?.Name ?? "見切り"
                 : strike.Parried ? "パリィ"
                 : strike.Damage == 0 ? (strike.Enemy ? "回避" : "ミス")
                 : strike.Damage.ToString();
             popup.style.fontSize =
-                strike.Self ? 53
+                arena.Reinforcing ? 48
+                : strike.Self ? 53
                 : strike.Parried ? 53
                 : strike.Critical ? 81
                 : strike.Trigger == Trigger.DoubleBlowFinish ? 74
                 : 58;
             popup.style.color =
-                strike.Self ? new Color(.54f, 1f, .79f)
+                arena.Reinforcing ? new Color(.64f, .92f, 1f)
+                : strike.Self ? new Color(.54f, 1f, .79f)
                 : strike.Trigger == Trigger.Poison ? new Color(.86f, .65f, 1f)
                 : strike.Parried ? new Color(.54f, 1f, .97f)
                 : strike.Trigger == Trigger.DoubleBlowFinish ? new Color(1f, .69f, .26f)

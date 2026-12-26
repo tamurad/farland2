@@ -103,6 +103,47 @@ public static partial class BattleCheck
         }
     }
 
+    static void CheckRoutePreview(VisualElement intro, EncounterCard card)
+    {
+        var label = intro.Q<Label>("encounterRoutes");
+        string text = label.text;
+        if (card.routes == null || card.routes.Length == 0)
+        {
+            if (text.Length != 0)
+                throw new Exception("Stale routes at " + card.site);
+            return;
+        }
+        if (
+            label.isElided
+            || label.resolvedStyle.opacity < .95f
+            || label.worldBound.yMin < intro.Q("encounterBounty").worldBound.yMax - 1
+            || label.worldBound.yMax > intro.worldBound.yMax - 60
+            || text.Split('%').Length != card.routes.Length + 1
+        )
+            throw new Exception("Hidden or clipped route odds at " + card.site + ": " + text);
+        foreach (var link in card.routes)
+        {
+            string when = link.kind switch
+            {
+                "chance" => "毎戦　",
+                "miss" => "最終戦で外れた場合　",
+                _ => "",
+            };
+            int index = text.IndexOf(when + link.name, StringComparison.Ordinal);
+            int start = index + when.Length + link.name.Length;
+            int end = text.IndexOf('%', start);
+            if (
+                index < 0
+                || end <= start
+                || !float.TryParse(text.Substring(start, end - start), out float shown)
+                || Mathf.Abs(shown - link.percent) > .00501f
+            )
+                throw new Exception($"Missing {link.name} at {card.site}: {text}");
+        }
+        if (card.shift > 1 && !intro.Q<Label>("encounterBounty").text.Contains("×" + card.shift))
+            throw new Exception("Jewel bonus hidden by routes at " + card.site);
+    }
+
     // Slow, opt-in visual pass. Only the compact assertions above run in the regular suite.
     static IEnumerable CheckArrivals(bool film)
     {
@@ -188,13 +229,27 @@ public static partial class BattleCheck
                 || c.site_jewels > 0 && bounty.Contains("+" + c.site_jewels)
             )
                 throw new Exception("A reveal disclosed the reserved reward: " + bounty);
+            CheckRoutePreview(intro, c);
             Capture("arrival-" + id);
-            if (!film && id is "tower" or "fairy" or "still" or "myth1" or "desert")
+            if (
+                !film
+                && id
+                    is "tower"
+                        or "fairy"
+                        or "still"
+                        or "myth1"
+                        or "desert"
+                        or "forest"
+                        or "moon"
+                        or "spring"
+                        or "ruins"
+            )
                 foreach (var (w, h) in new[] { (1280, 720), (720, 1560), (768, 1024), (720, 1280) })
                 {
                     Resize(w, h);
                     foreach (var step in Wait(4))
                         yield return step;
+                    CheckRoutePreview(intro, c);
                     Capture($"arrival-{id}-{w}x{h}");
                 }
             foreach (var step in WaitForIntro(endFrame))

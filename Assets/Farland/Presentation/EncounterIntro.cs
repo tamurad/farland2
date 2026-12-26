@@ -133,24 +133,39 @@ namespace Farland.Presentation
                 _ when c.site_jewels > 0 => c.site_jewels >= 8 ? "大量のジュエル" : "ジュエル",
                 _ => "",
             };
+            if (c.shift > 1)
+            {
+                string change = c.shift >= 10 ? "虹" : "金";
+                prize =
+                    $"{change}の変化　ジュエル ×{c.shift}"
+                    + (c.site == "arena" ? " ＋ 深紅ラッシュ" : "");
+            }
             return c.foe.mechanic is "boxes" or "dance" || prize == "" ? prize : "勝利で　" + prize;
         }
 
         static string Paths(EncounterCard c)
         {
-            if (c.shift > 1)
-                return $"{(c.shift >= 10 ? "虹" : "金")}の変化　ジュエル ×{c.shift}";
-            if (c.routes == null)
+            if (c.routes == null || c.routes.Length == 0)
                 return "";
-            var choices = c
-                .routes.Where(x => x.jackpot)
-                .Select(x => $"{x.name} {x.percent:0.##}%")
-                .ToArray();
-            return choices.Length <= 2
-                ? string.Join("　　", choices)
-                : string.Join("　　", choices.Take(2))
-                    + "\n"
-                    + string.Join("　　", choices.Skip(2));
+            // These are the effective rates on this reservation. Neither the
+            // jackpot flag nor the rolled destination limits the list.
+            bool rush = c.routes.Any(x => x.kind is "chance" or "miss");
+            string header = rush ? "ラッシュ中の抽選" : "連鎖確率";
+            var lines = c.routes.Select(
+                (x, index) =>
+                {
+                    string when = x.kind switch
+                    {
+                        "chance" => "毎戦　",
+                        "miss" => "最終戦で外れた場合　",
+                        _ => "",
+                    };
+                    string rate = x.percent < .01f ? $"{x.percent:0.#####}" : $"{x.percent:0.##}";
+                    string separator = rush || index % 2 == 0 ? "\n" : "　　 ";
+                    return $"{separator}{when}{x.name}  {rate}%";
+                }
+            );
+            return $"<color=#ffd995>{header}</color>" + string.Concat(lines);
         }
 
         void Arrange()
@@ -161,7 +176,10 @@ namespace Farland.Presentation
                 return;
             // Keep the type together on unusually tall phones and leave space for the skip control.
             float unit = Clamp(h, 720, 1230);
-            float y = Min(h * .59f, h - unit * .31f - 64);
+            int lines = routes.text.Length == 0 ? 0 : 1 + routes.text.Count(c => c == '\n');
+            float routeHeight = lines * 36 + 6;
+            float bottom = lines > 0 ? unit * .25f + routeHeight + 76 : unit * .31f + 64;
+            float y = Min(h * .59f, h - bottom);
             starY = y - unit * .094f;
             ruleY = y + unit * .068f;
             float size = Clamp(Min(unit * .083f, (w - 80) / title.text.Length - 4), 24, 92);
@@ -176,7 +194,7 @@ namespace Farland.Presentation
             Center(title, y, size * 1.48f);
             Center(feature, ruleY + unit * .061f, unit * .10f);
             Center(prize, ruleY + unit * .145f, unit * .063f);
-            Center(routes, ruleY + unit * .222f, unit * .09f);
+            Center(routes, ruleY + unit * .182f + routeHeight * .5f, routeHeight);
         }
 
         public void Close()

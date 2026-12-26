@@ -65,7 +65,18 @@
 #journalShade .mapNode.visited { color:#ffecbc; background-color:#56442b; border-color:#ffdf97; }
 #journalShade .memory { height:245px; margin:10px 0; overflow:hidden; }
 #journalShade .creatureArt { height:188px; }
-#journalShade .nightChest { height:250px; }
+#starChest { position:absolute; left:0; right:0; overflow:hidden; }
+#starChest Label {
+    position:absolute; padding:0; margin:0; white-space:nowrap; -unity-text-align:middle-center;
+    color:#fff7db; text-shadow:0 2px 4px #06061c;
+}
+#starChest #dropRank { letter-spacing:4px; color:#ffdf92; }
+#starChest #dropName { letter-spacing:2px; -unity-text-outline:1px #493032; }
+#starChest #dropStats, #starChest #dropStory {
+    -unity-font-definition: resource("NotoSansJP-Regular"); color:#fee3a5;
+}
+#starChest #dropStory { color:#dbe9ff; white-space:normal; }
+#hud.showingDrop #levelUp, #hud.showingDrop #rewards { opacity:0; }
 #journalShade TextField { min-height:68px; font-size:27px; margin:12px 0; }
 #journalShade .unity-text-field__input { color:#192637; background-color:#ffefce; padding:8px; }
 #expeditionBar {

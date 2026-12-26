@@ -39,7 +39,7 @@ public static partial class BattleCheck
             after;
     }
 
-    static IEnumerable CheckSkyRoundtrip(SkyTrip trip)
+    static IEnumerable CheckSkyRoundtrip(SkyTrip trip, bool film = false, bool leaveEarly = false)
     {
         var root = doc.rootVisualElement;
         int starts = 0,
@@ -84,6 +84,8 @@ public static partial class BattleCheck
                 yield return null;
             Press("depart");
             yield return null;
+            if (film)
+                recorder = new ReplayCapture("Logs/sky-replay");
             Press("grassland");
             for (int i = 0; i < 19; i++)
                 yield return null;
@@ -99,13 +101,18 @@ public static partial class BattleCheck
                 if (!screen.Animating)
                     throw new Exception("Missing turn " + move);
                 // Start auto during the final attack, without changing the recorded commands.
-                if (move == 5)
+                if (move == 5 && !leaveEarly)
                     Press("auto");
-                Press("next");
+                if (!film)
+                    Press("next");
+                for (int j = 0; j < 300 && screen.Animating; j++)
+                    yield return null;
                 for (int j = 0; j < 2; j++)
                     yield return null;
             }
-            for (int i = 0; i < 55; i++)
+            for (int i = 0; i < 120 && root.Q("starChest") == null; i++)
+                yield return null;
+            for (int i = 0; i < 35; i++)
                 yield return null;
             var after = JsonUtility.FromJson<CloudState>(trip.after);
             var owned = screen.ReplayInventory;
@@ -122,26 +129,61 @@ public static partial class BattleCheck
                 throw new Exception(
                     $"Client state diverged after settlement: {ends} {loads} {owned.Relics.Length} {owned.CurrentHp} {owned.Gold} {owned.Stamina} {owned.Journey.Remaining}"
                 );
-            CheckAutoStopAudio(true);
+            CheckAutoStopAudio(!leaveEarly);
             if (
-                !root.Q("auto").ClassListContains("paused")
+                root.Q("auto").ClassListContains("paused") != !leaveEarly
                 || root.Q("auto").ClassListContains("running")
                 || root.Q("continue").ClassListContains("counting")
             )
                 throw new Exception("Auto continued past the night sky chest");
-            Capture("exploration-chest");
-            Press("openChest");
-            for (int i = 0; i < 4; i++)
-                yield return null;
-            Capture("exploration-prize");
-            Press("keepDrop");
-            for (int i = 0; i < 4; i++)
-                yield return null;
+            var item = JsonUtility.FromJson<ExplorationResult>(trip.paid).drops[0];
+            if (
+                root.Q("starChest") == null
+                || root.Q("journalShade") != null
+                || root.Q<Label>("dropRank").text != "金の宝箱"
+                || !Array.Exists(owned.Relics, r => r.id == item.id)
+            )
+                throw new Exception("The drop must be saved before the automatic reveal");
+            if (!leaveEarly)
+            {
+                Capture("exploration-chest");
+                for (int i = 0; i < 55; i++)
+                    yield return null;
+                if (
+                    root.Q<Label>("dropName")?.text != item.Caption
+                    || root.Q<Label>("dropName").resolvedStyle.opacity < .95f
+                    || root.Q<Label>("dropRank").text != "レア装備獲得"
+                )
+                    throw new Exception("The saved item did not appear without tapping");
+                Capture("exploration-prize");
+                if (!film)
+                {
+                    Resize(1280, 720);
+                    for (int i = 0; i < 6; i++)
+                        yield return null;
+                    Capture("exploration-prize-wide");
+                    Resize(720, 1280);
+                }
+                for (int i = 0; i < 100; i++)
+                    yield return null;
+                if (root.Q("starChest") != null || !root.Q<Label>("info").text.Contains(item.name))
+                    throw new Exception("The drop must dismiss itself and preserve the item name");
+                if (film)
+                {
+                    recorder.Dispose();
+                    recorder = null;
+                }
+            }
             Press("next");
-            for (int i = 0; i < 4; i++)
+            for (int i = 0; i < (leaveEarly ? 68 : 4); i++)
                 yield return null;
             if (
-                owned.Relics.Length != 4
+                root.Q("hud").resolvedStyle.display != DisplayStyle.None
+                || root.Q("starChest") != null
+                || root.Q("hud").ClassListContains("showingDrop")
+                || !Array.Exists(owned.Relics, r => r.id == item.id)
+                || owned.Relics.Length != 4
+                || loads != 2
                 || ends != 1
                 || session.CurrentRevision != 2
                 || root.Q("journalShade") != null
@@ -153,7 +195,9 @@ public static partial class BattleCheck
             session.EndReplay();
         }
         Debug.Log(
-            "Encounter checks: departure, reservation, six moves, single settlement, chest, reload and return"
+            leaveEarly
+                ? "Encounter checks: one saved reward after return before the chest opens"
+                : "Encounter checks: departure, reservation, six moves, single settlement, chest, reload and return"
         );
     }
 
@@ -548,6 +592,8 @@ public static partial class BattleCheck
                     for (int i = 0; i < 3; i++)
                         yield return null;
                 }
+            foreach (var step in CheckSkyRoundtrip(f.trip, leaveEarly: true))
+                yield return step;
             foreach (var step in CheckSkyRoundtrip(f.trip))
                 yield return step;
             screen.ReplaySeed = ExampleSeed;
@@ -581,6 +627,8 @@ public static partial class BattleCheck
                 throw new Exception("Cannot attack a guardian");
             Press("next");
             yield return null;
+            foreach (var step in CheckWavesAndOmen(f))
+                yield return step;
         }
         Debug.Log("Encounter checks passed: journal, route decisions, phantom and combat");
     }
