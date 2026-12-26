@@ -83,7 +83,7 @@ Unity 6000.4.9f1 でプロジェクトを開き、[Battle.unity](Assets/Farland/
 
 敵を倒した一撃は、残りHPを超えた分も含めて[実際のダメージ](docs/finishing-hit.png)を表示します。[撃破音](Assets/Farland/Presentation/Resources/Victory.wav)とともにコインが跳ね、敵の頭上に[獲得したGold・EXP・ジョブPT](docs/coins.png)が表示されます。大きな報酬には[宝箱とジュエルの演出](docs/exploration/prize.png)が加わります。戦闘前の[テロップ](docs/encounters.md#戦闘前のテロップ)には報酬の目安だけが出ます。
 
-レベルアップ時には[1.8秒のファンファーレ](Assets/Farland/Presentation/Resources/lvup.wav)とともに、主人公の上に[レベルと上昇した能力値](docs/field/promotion.png)が表示されます。キャラLvとジョブLvが同時に上がっても1回だけ鳴ります。[草原の動画](docs/field.mp4)の約62秒にあるレベルアップの場面は音源変更前のものです。
+レベルアップ時には金管とティンパニにベルを重ねた[2.3秒のファンファーレ](Assets/Farland/Presentation/Resources/lvup.wav)が鳴り、主人公の上に[レベルと上昇した能力値](docs/field/promotion.png)が表示されます。キャラLvとジョブLvが同時に上がっても1回だけ鳴ります。[草原の動画](docs/field.mp4)の約62秒にあるレベルアップの場面は音源変更前のものです。
 
 ### オート戦闘
 
