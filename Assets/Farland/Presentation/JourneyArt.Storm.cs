@@ -79,7 +79,8 @@ namespace Farland.Presentation
             Spark(ctx.painter2D, spark, 9 * thickness, Color.white);
         }
 
-        static void StormFrame(MeshGenerationContext ctx, Rect r, float time)
+        // Lightning belongs only to the boost ribbon. The field has a fixed gold trim.
+        static void GoldFrame(MeshGenerationContext ctx, Rect r)
         {
             var p = ctx.painter2D;
             float w = r.width,
@@ -89,22 +90,14 @@ namespace Farland.Presentation
             var ink = new Color(.16f, .026f, .09f, .56f);
             Color bronze = new Color(1, .54f, .08f, .86f);
             var ivory = new Color(1, .96f, .74f);
-            float beat = .5f + .5f * Cos(4 * time);
+            Line(p, new(0, h), new(w, h), ink, 12);
+            Line(p, new(0, h - 3), new(w, h - 3), bronze, 2);
             for (int side = 0; side < 2; side++)
             {
                 Vector2 At(float x, float y) => new(side == 0 ? x : w - x, y);
-                // Tapered double rails, a corner setting and a travelling fork.
                 Line(p, At(0, 0), At(0, h), ink, 18);
                 Line(p, At(3, 0), At(3, h), bronze, 2.4f);
                 Line(p, At(7, 0), At(7, h), Fade(Gold, .46f));
-                float start = side == 0 ? 0 : h;
-                float end = h - start;
-                ElectricArc(ctx, At(13, start), At(13, end), time, 10.5f, 1.52f, side * .31f);
-                float u = Repeat(time * .73f + side * .31f, 1);
-                float y = Lerp(start, end, u);
-                float tail = Lerp(start, end, Max(0, u - .16f));
-                if (Abs(tail - y) > 12)
-                    ElectricArc(ctx, At(13, tail), At(29, y), time, 8, .72f, u);
                 for (int corner = 0; corner < 2; corner++)
                 {
                     Vector2 V(float x, float dy) => At(x, corner == 0 ? dy : h - dy);
@@ -114,11 +107,10 @@ namespace Farland.Presentation
                     Line(p, V(58, 1), V(22, 17), bronze, 2);
                     Line(p, V(22, 17), V(6, 53), bronze, 2);
                     Line(p, V(76, 2), V(6, 2), Gold, 2.4f);
-                    Spark(p, V(16, 13), 12 + 5 * beat, ivory);
-                    Spark(p, V(46, 6), 5 + 2 * beat, Gold);
+                    Spark(p, V(16, 13), 13, ivory);
+                    Spark(p, V(46, 6), 6, Gold);
                 }
             }
-            ElectricArc(ctx, new(w, h - 3), new(0, h - 3), time, 3, .92f, .19f);
         }
     }
 }

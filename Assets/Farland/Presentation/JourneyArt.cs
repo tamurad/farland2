@@ -767,7 +767,7 @@ namespace Farland.Presentation
                 if (boosting)
                 {
                     if (super)
-                        StormFrame(ctx, r, boostTime);
+                        GoldFrame(ctx, r);
                     // Embers stay at the edges, clear of the fighters and reward text.
                     Color edge = super ? Gold : Aqua;
                     float flash = 1 - Clamp01(boostTime / 1.15f);
