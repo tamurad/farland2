@@ -240,7 +240,7 @@ order by kind, source, percent desc;
 | 通常の入口、幻 | `place_rate.one_in` | 115 は 1/115。`grass` は草原でも出るか、`boostable` はブースト対象か |
 | 通常ブースト | `explore_rule.boost_factor`、`boost_turns` | 対象の入口が1.5倍、10戦 |
 | 超ブースト | `explore_rule.super_boost_in`、`super_boost_factor`、`super_boost_turns` | ゲージ100ごとに1/15で対象の入口が5倍、50戦 |
-| 勝利後の行き先、チャンス、十六夜 | `place_route.numerator / denominator` | 神秘の森から精霊の泉は 1500/10000 = 15%。ブーストの対象外 |
+| 勝利後の行き先、チャンス、十六夜 | `place_route.numerator / denominator` | 神秘の森から隕石の丘は 500/10000 = 5%、精霊の泉は 1500/10000 = 15%。どちらもブーストの対象外 |
 | ミミックと霊鹿 | `special_rate.tickets` | 100枚中4枚と2枚 |
 | 女神像の鍵とラッシュの報酬 | `key_route.weight`、`rush_prize.weight` | 同じ抽選内の重みの比 |
 | ジュエル | `opponent.jewels` | `place.species` で結合。変化と草原補正の前の値 |

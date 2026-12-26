@@ -100,7 +100,8 @@ public static partial class BattleCheck
             for (int i = 0; i < 5; i++)
                 yield return null;
             if (
-                !root.Query<Label>().ToList().Any(label => label.text.Contains("精霊の泉　52.6315"))
+                !root.Query<Label>().ToList().Any(label => label.text.Contains("精霊の泉　60%"))
+                || !root.Query<Label>().ToList().Any(label => label.text.Contains("隕石の丘　20%"))
             )
                 throw new Exception("Atlas omitted the effective forest route");
             Capture("settings-chain");

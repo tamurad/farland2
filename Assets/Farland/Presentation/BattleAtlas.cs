@@ -31,7 +31,9 @@ public sealed partial class BattleScreen
     }
 
     string SiteName(string id) =>
-        atlas?.places.FirstOrDefault(p => p.id == id)?.name ?? "道の終わり";
+        string.IsNullOrEmpty(id)
+            ? "道の終わり"
+            : atlas?.places.FirstOrDefault(p => p.id == id)?.name ?? "道の終わり";
 
     void StarMap()
     {

@@ -42,15 +42,21 @@ begin
  assert not game.route_hit('spring','lake');
  -- A single draw divides the four routes and no-link outcome.
  assert (select abs(probability-.15)<1e-10 from game.route_odds where source='forest' and target='spring');
- assert (select abs(sum(probability)-.285)<1e-10 from game.route_odds where source='forest');
- assert public.atlas()->'routes' @> '[{"source":"forest","target":"spring","percent":15}]';
- perform set_config('test.roll','.284999',true);
- assert game.signals((select p from game.place p where id='forest'))->>'target'='spring';
- perform set_config('test.roll','.285001',true);
- assert game.signals((select p from game.place p where id='forest'))->>'target' is null;
+ assert (select abs(probability-.05)<1e-10 from game.route_odds where source='forest' and target='hill');
+ assert (select abs(sum(probability)-.235)<1e-10 from game.route_odds where source='forest');
+ assert public.atlas()->'routes' @> '[{"source":"forest","target":"spring","percent":15},
+                                     {"source":"forest","target":"hill","percent":5}]';
+ -- Cover each half-percent interval of the actual draw, including the 76.5% stop.
+ for i in 1..200 loop
+   perform set_config('test.roll',((i-.5)/200)::text,true);
+   c:=game.signals((select p from game.place p where id='forest'));
+   assert coalesce(c->>'target','')=case when i<=1 then 'dragon' when i<=7 then 'fairy'
+                            when i<=17 then 'hill' when i<=47 then 'spring' else '' end;
+ end loop;
+ perform set_config('test.roll','.235001',true);
  update game.game_settings set chain_multiplier=2;
  c:=game.signals((select p from game.place p where id='forest'));
- assert c->>'target' is not null and (c->'routes') @> '[{"id":"spring","percent":30}]';
+ assert c->>'target' is not null and (c->'routes') @> '[{"id":"spring","percent":30},{"id":"hill","percent":10}]';
  v:=public.atlas();
  assert v->'routes' @> '[{"source":"forest","target":"spring","percent":30}]';
  assert (select abs((x->>'mine_percent')::float8-866.0/115)<1e-6 from jsonb_array_elements(v->'places') x where x->>'id'='forest');
