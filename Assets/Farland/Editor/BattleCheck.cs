@@ -182,6 +182,13 @@ public static partial class BattleCheck
             throw new Exception("Skill stats failed");
     }
 
+    // One shared fixture for all field and equipment exports. Apprentice
+    // bought both original techniques and has Parry in the active slot.
+    static PlayerStats ReplayProfile(Job job, int xp) =>
+        job == Job.Apprentice
+            ? new PlayerStats(job, xp, new JobProgress(job, 110, 48), subAbility: JobAbility.Parry)
+            : new PlayerStats(job, xp);
+
     // Optional input for the PostgreSQL reference model in Tests/PlayerData.
     static void ExportDuels(bool sample)
     {
@@ -191,16 +198,10 @@ public static partial class BattleCheck
         var field = TownLayout.Load(TownLayout.Start).field;
         int fieldCount = 0;
         int count = 0;
-        // Exercise both learned techniques for the apprentice. The separate
-        // training matrix checks the unlearned and single-technique cases too.
-        static PlayerStats Profile(Job job, int xp) =>
-            job == Job.Apprentice
-                ? new PlayerStats(job, xp, new JobProgress(job, 110, 48))
-                : new PlayerStats(job, xp);
         var standard = new Loadout();
         foreach (Job job in Enum.GetValues(typeof(Job)))
         foreach (int xp in new[] { 0, 100, 200, 900, 9900 })
-            WriteCases(Profile(job, xp), "");
+            WriteCases(ReplayProfile(job, xp), "");
         // Preserve the original matrix. Cover every additional loadout and every
         // field species, rotating jobs and rival profiles across the new combinations.
         static System.Collections.Generic.IEnumerable<ItemId> Options(EquipmentSlot slot)
@@ -232,7 +233,7 @@ public static partial class BattleCheck
                     armors[i % armors.Count],
                     accessories[i % accessories.Count]
                 );
-                var profile = Profile(jobs[i % jobs.Length], (i % 10) * 100);
+                var profile = ReplayProfile(jobs[i % jobs.Length], (i % 10) * 100);
                 foreach (var element in elements)
                 foreach (string moves in new[] { "SSNSS", "F", "SFF", "SSSSSS", "N" })
                     WriteCase(
@@ -259,7 +260,7 @@ public static partial class BattleCheck
                 {
                     if (!original && job != jobs[pick % jobs.Length])
                         continue;
-                    var profile = Profile(job, (int)job * 100);
+                    var profile = ReplayProfile(job, (int)job * 100);
                     WriteFieldCases(profile, gear);
                     foreach (var element in elements)
                     foreach (int speed in speeds)
@@ -486,6 +487,7 @@ public static partial class BattleCheck
         "-checkSanctuary",
         "-checkHunts",
         "-checkJobs",
+        "-checkMastery",
         "-checkCareer",
         "-checkTechniques",
         "-checkOpening",
@@ -576,6 +578,12 @@ public static partial class BattleCheck
         if (Array.IndexOf(flags, "-checkRoster") >= 0)
         {
             foreach (var step in CheckRoster())
+                yield return step;
+            yield break;
+        }
+        if (Array.IndexOf(flags, "-checkMastery") >= 0)
+        {
+            foreach (var step in CheckMastery())
                 yield return step;
             yield break;
         }
@@ -849,7 +857,7 @@ public static partial class BattleCheck
                 yield return null;
         else
         {
-            foreach (var (w, h) in new[] { (720, 1560), (768, 1024), (1280, 720) })
+            foreach (var (w, h) in new[] { (720, 1280), (720, 1560), (768, 1024), (1280, 720) })
             {
                 Resize(w, h);
                 for (int i = 0; i < 6; i++)
@@ -865,7 +873,7 @@ public static partial class BattleCheck
                     root.Q("statusDefense").worldBound.yMax
                     > root.Q("statusActions").worldBound.yMin + 1
                 )
-                    throw new Exception($"Status details obscured at {w}x{h}");
+                    throw new Exception($"Status details obscured at {w}x{h} by {root.Q("statusDefense").worldBound.yMax - root.Q("statusActions").worldBound.yMin:0.#}");
                 Press("back");
                 yield return null;
                 Press("storefront");
@@ -1225,7 +1233,7 @@ public static partial class BattleCheck
         Capture("victory");
         recorder?.Dispose();
         recorder = null;
-        if (Rival != "0 / 145" || HP != "15 / 90" || screen.Player.Experience != SparringPartner.Experience)
+        if (Rival != "0 / 145" || HP != "15 / 90" || screen.Player.Experience != 26)
             throw new Exception("Victory failed");
 
         Press("next");
@@ -1234,7 +1242,7 @@ public static partial class BattleCheck
             throw new Exception("Missing music after return");
         if (
             doc.rootVisualElement.Q<Label>("wallet").text != "220 G"
-            || screen.Player.Experience != SparringPartner.Experience
+            || screen.Player.Experience != 26
         )
             throw new Exception("Victory reward failed");
         Capture("town-reward");
@@ -1310,7 +1318,7 @@ public static partial class BattleCheck
         foreach (var frame in CheckTownCatalog())
             yield return frame;
         if (
-            screen.Player.Experience != SparringPartner.Experience
+            screen.Player.Experience != 26
             || doc.rootVisualElement.Q<Label>("wallet").text != "205 G"
         )
             throw new Exception("Defeat or map change modified rewards");
@@ -1373,7 +1381,7 @@ public static partial class BattleCheck
                 Press("next");
                 yield return null;
             }
-            if (screen.Player.Experience != win * 25)
+            if (screen.Player.Experience != win * 26)
                 throw new Exception("Skips changed the XP award");
             if (win == 4)
             {

@@ -108,10 +108,12 @@ public sealed partial class BattleScreen
 
     string TechniqueMessage(Strike s)
     {
+        string Name(JobAbility root) => duel.Player.Active(root)?.Name ?? root.Name;
         if (s.Trigger == Trigger.Recovery)
-            return s.RestoreHp > 0 && s.RestoreMp > 0 ? "自動回復　·　祈祷"
-                : s.RestoreHp > 0 ? "自動回復"
-                : "祈祷";
+            return s.RestoreHp > 0 && s.RestoreMp > 0
+                    ? $"{Name(JobAbility.Regen)}　·　{Name(JobAbility.Prayer)}"
+                : s.RestoreHp > 0 ? Name(JobAbility.Regen)
+                : Name(JobAbility.Prayer);
         if (s.Skill != null)
             return s.Trigger == Trigger.SecondHit
                 ? $"{s.Skill.Name}　·　二撃目"
@@ -124,7 +126,7 @@ public sealed partial class BattleScreen
             Trigger.Deadline => "刻限を迎えた",
             Trigger.Reinforcement => "二体目の亡霊が現れた",
             Trigger.Poison => "毒が体力を奪う",
-            Trigger.Counter => "反撃　·　追加攻撃",
+            Trigger.Counter => $"{Name(JobAbility.Counter)}　·　追加攻撃",
             _ => null,
         };
     }
@@ -134,7 +136,7 @@ public sealed partial class BattleScreen
             ? $"HP +{strike.RestoreHp}\nMP +{strike.RestoreMp}"
         : strike.RestoreHp > 0 ? $"HP +{strike.RestoreHp}"
         : strike.RestoreMp > 0 ? $"MP +{strike.RestoreMp}"
-        : "防御 +20%";
+        : $"防御 +{strike.Skill?.Power ?? 20}%";
 
     void ShowDefense(bool rival, int value)
     {

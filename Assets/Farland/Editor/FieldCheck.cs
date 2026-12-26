@@ -285,7 +285,7 @@ public static partial class BattleCheck
             CheckBattleExperience();
             CheckRewardAudio(screen.Player.Level > expected.Player.Level);
             gold += foe.Gold;
-            xp += foe.Experience;
+            xp += expected.Player.BattleExperience(foe.Experience);
             if (
                 expected.Rival != 0
                 || screen.Player.Experience != xp
@@ -294,7 +294,7 @@ public static partial class BattleCheck
                 || root.Q("continue").resolvedStyle.display != DisplayStyle.Flex
                 || screen.ReplayInventory.Gold != gold
                 || Value("rewardGold") != $"+{foe.Gold} G"
-                || Value("rewardExp") != $"+{foe.Experience} EXP"
+                || Value("rewardExp") != $"+{expected.Player.BattleExperience(foe.Experience)} EXP"
             )
                 throw new Exception("Missing or duplicate encounter reward: " + foe.Kind);
             if (screen.Player.Level > expected.Player.Level)
@@ -337,15 +337,17 @@ public static partial class BattleCheck
         if (
             Value("wallet") != $"{gold:N0} G"
             || gold != (film ? 597 : 575)
-            || screen.CurrentHp != (film ? 34 : 28)
-            || screen.CurrentMp != (film ? 27 : 24)
+            || screen.CurrentHp != 34
+            || screen.CurrentMp != 27
             || screen.Player.Level != 2
-            || screen.Player.Experience != (film ? 177 : 164)
+            || screen.Player.Experience != (film ? 189 : 175)
             || !Value("townMessage").Contains($"{gold - tripGold} G")
             || music.clip != map.music
             || !music.isPlaying
         )
-            throw new Exception("Streak totals, town BGM or return failed");
+            throw new Exception(
+                $"Streak totals, town BGM or return failed {screen.CurrentHp} / {screen.CurrentMp} / {screen.Player.Experience}, {gold} G"
+            );
         if (film)
         {
             for (int i = 0; i < 49; i++)
@@ -394,12 +396,12 @@ public static partial class BattleCheck
             Press(i == 0 ? "grassland" : "continue");
             yield return null;
             if (
-                HP != $"{28 - i * 4} / 96"
-                || MP != "24 / 53"
+                HP != $"{34 - i * 4} / 96"
+                || MP != "27 / 53"
                 || Rival != (i < 2 ? "40 / 40" : "122 / 122")
             )
                 throw new Exception("Repeated enemy reset the player's HP or MP");
-            for (int turn = 0; turn < 2; turn++)
+            for (int turn = 0; turn < (i == 2 ? 4 : 2) && !HP.StartsWith("0 /"); turn++)
             {
                 Press("slash");
                 yield return null;
@@ -415,13 +417,15 @@ public static partial class BattleCheck
         yield return null;
         CheckTownSummary();
         if (
-            screen.Player.Experience != 184
+            screen.Player.Experience != 197
             || root.Q<Label>("wallet").text != "607 G"
             || screen.CurrentHp != 1
-            || screen.CurrentMp != 24
+            || screen.CurrentMp != 27
             || !root.Q<Label>("townMessage").text.Contains("2 勝")
         )
-            throw new Exception("Loss changed earlier field rewards");
+            throw new Exception(
+                $"Loss changed earlier field rewards {screen.CurrentHp} / {screen.CurrentMp} / {screen.Player.Experience}"
+            );
         Debug.Log("Repeated foe, defeat and preserved prior rewards checks passed");
     }
 
@@ -465,7 +469,7 @@ public static partial class BattleCheck
             bool won = Rival.StartsWith("0 /");
             if (won)
             {
-                xp += foe.Experience;
+                xp += screen.ReplayStart.BattleExperience(foe.Experience);
                 gold += foe.Gold;
             }
             if (screen.Player.Experience != xp)

@@ -166,7 +166,7 @@ public static partial class BattleCheck
                 yield return null;
             }
             balance += foe.Gold;
-            xp += foe.Experience;
+            xp += screen.ReplayStart.BattleExperience(foe.Experience);
             points += foe.JobPoints;
             if (
                 !Rival.StartsWith("0 /")
@@ -259,7 +259,7 @@ public static partial class BattleCheck
             foreach (var f in SanctuaryReward())
                 yield return f;
         Debug.Log(
-            "Sanctuary passed: both gates, eight towns, ten duels, 34,700 G, 534 EXP, 30 job points"
+            "Sanctuary passed: both gates, eight towns, ten duels, 34,700 G, 534 base EXP, 30 job points"
         );
     }
 

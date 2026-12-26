@@ -126,7 +126,7 @@ public static partial class BattleCheck
             if (
                 screen.Player.Level != 2
                 || root.Q<Label>("rewardJob").text != "ジョブPT +10"
-                || root.Q<Label>("rewardExp").text != "+100 EXP"
+                || root.Q<Label>("rewardExp").text != "+105 EXP"
                 || root.Q<Label>("rewardGold").text != "+160 G"
             )
                 throw new Exception("Boosted victory display mismatch");

@@ -163,6 +163,7 @@
 #jobPromotion #careerCrest { width:54px; height:54px; margin-right:8px; }
 #jobPromotionTitle { color:#ffdf84; font-size:33px; letter-spacing:2px; text-shadow:0 1px 6px #ab5c21; }
 #jobPromotion #jobLevelChange { color:#bcffe6; font-size:27px; margin-left:12px; }
+#jobPromotion #jobMainChange { font-size:24px; -unity-text-align:middle-center; color:#b1f1ff; }
 #oldJobName { color:#e0e7fb; font-size:29px; }
 #jobPromotion #jobArrow { color:#ffcf76; margin:0 13px; font-size:30px; }
 #newJobName { color:#ffe8a4; font-size:40px; letter-spacing:2px; text-shadow:0 1px 6px #b06422; }

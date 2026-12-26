@@ -296,7 +296,7 @@ public static partial class BattleCheck
         yield return null;
         Press("back");
         yield return null;
-        if (root.Q<Label>("wallet").text != "150 G" || screen.Player.Experience != 200)
+        if (root.Q<Label>("wallet").text != "150 G" || screen.Player.Experience != 208)
             throw new Exception("Weapons or rewards applied twice");
         Debug.Log("All five equipped weapon actions and flat power checks passed");
     }

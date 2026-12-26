@@ -100,7 +100,7 @@ public static partial class BattleCheck
         bag.RecordResult(fight);
         var promoted = TownInventory.Restore(JsonUtility.ToJson(bag));
         if (
-            promoted.Stats.Experience != 100
+            promoted.Stats.Experience != 101
             || promoted.Gold != Countries.StartingGold + 16
             || promoted.CurrentHp != fight.Hero
             || promoted.CurrentMp != 40
@@ -125,7 +125,7 @@ public static partial class BattleCheck
         var rescued = TownInventory.Restore(JsonUtility.ToJson(rested));
         if (
             rescued.Gold != Countries.StartingGold + 11
-            || rescued.Stats.Experience != 100
+            || rescued.Stats.Experience != 101
             || rescued.CurrentHp != 1
             || rescued.CurrentMp != 30
             || rescued.InnCost(development) != 5

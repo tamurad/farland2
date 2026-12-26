@@ -413,6 +413,8 @@ public sealed partial class BattleScreen : MonoBehaviour
     }
 
 #if UNITY_EDITOR
+    public PlayerStats ReplayStart => duel.Player;
+
     // Exercise a fixed opponent for reproducible animation and combat tests, independently of
     // the town's list of destinations. This never sends a departure or awards online progress.
     public void ReplayDuel(Opponent opponent)
@@ -562,7 +564,10 @@ public sealed partial class BattleScreen : MonoBehaviour
         insignia.Clear();
         levelUp.Q("jobEvolution").style.display = evolved ? DisplayStyle.Flex : DisplayStyle.None;
         Label("jobPromotionTitle").text = evolved ? "職業進化！" : "ジョブLvアップ！";
-        Label("jobLevelChange").text = (evolved ? "ジョブLv. " : "") + $"{before.Level} → {after.Level}";
+        Label("jobLevelChange").text =
+            (evolved ? "ジョブLv. " : "") + $"{before.Level} → {after.Level}";
+        Label("jobMainChange").text =
+            $"メイン　{after.Main.Name}　{TownScreen.EffectValue(after.Main)}";
         if (!evolved)
             return;
         TownScreen.Crest(insignia, duel.Career);
@@ -1106,12 +1111,9 @@ public sealed partial class BattleScreen : MonoBehaviour
             if (strike.Heavy || strike.RestoreMp > 0)
                 Mana(strike.Enemy);
             Health(!strike.Enemy && !strike.Self, strike.After);
-            if (strike.Skill == JobSkill.Guard || strike.Skill == JobSkill.ShieldBash)
-                ShowDefense(
-                    false,
-                    CombatStats.Shift(duel.Combat.Hero.Defense, CombatStats.GuardPercent)
-                );
-            if (strike.Skill == JobSkill.WeakPoint && strike.Debuff == DebuffResult.Applied)
+            if (strike.Skill?.Move == Move.Guard || strike.Skill?.Move == Move.ShieldBash)
+                ShowDefense(false, CombatStats.Shift(duel.Combat.Hero.Defense, duel.GuardPercent));
+            if (strike.Skill?.Move == Move.WeakPoint && strike.Debuff == DebuffResult.Applied)
                 ShowDefense(
                     true,
                     CombatStats.Shift(duel.Combat.Rival.Defense, CombatStats.BreakPercent)
@@ -1137,7 +1139,8 @@ public sealed partial class BattleScreen : MonoBehaviour
                 );
             popup.text =
                 strike.Self ? SupportResult(strike)
-                : strike.Trigger == Trigger.Dodge ? "見切り"
+                : strike.Trigger == Trigger.Dodge
+                    ? duel.Player.Active(JobAbility.Dodge)?.Name ?? "見切り"
                 : strike.Parried ? "パリィ"
                 : strike.Damage == 0 ? (strike.Enemy ? "回避" : "ミス")
                 : strike.Damage.ToString();

@@ -15,7 +15,7 @@ public static partial class BattleCheck
     static JobProgress Mastered(Job job, int learned = 0, int earned = 100000)
     {
         var progress = new JobProgress(job, earned, learned);
-        foreach (var ability in JobAbility.All)
+        foreach (var ability in JobAbility.Roots)
             if (
                 ability.Profession == job
                 && ability.Technique
@@ -45,7 +45,7 @@ public static partial class BattleCheck
                 Move.PowerAttack or Move.Blizzard or Move.PoisonBlade => 2,
                 _ => 3,
             };
-            if (action.Magic && player.Training.ManaDiscount != 0)
+            if (action.Magic && player.ManaDiscount > 0)
                 target++;
             if (cost <= 0 || player.MaxMp / cost != target)
                 throw new Exception(
@@ -102,7 +102,7 @@ public static partial class BattleCheck
         var triggers = new HashSet<Trigger>();
         foreach (var career in JobChange.Choices)
         {
-            var start = career.Roll(Trained(4900), (lo, hi) => lo).LevelOne;
+            var start = career.Roll(Trained(4900), 1, (lo, hi) => lo).LevelOne;
             var profile = new PlayerStats(career.Job, 0, Mastered(career.Job), Element.Fire, start);
             Duel Make(int seed, int hp, int mp, PlayerStats? p = null) =>
                 new Duel(p ?? profile, new Loadout(), foe, seed, hp, mp);
@@ -238,12 +238,15 @@ public static partial class BattleCheck
                 if (charged < 80)
                     throw new Exception("Too few charged duels for " + skill.Name);
             }
-            var trained = new PlayerStats(
+            var trained = new PlayerStats( // Equip the other passive for this profession.
                 career.Job,
                 0,
                 Mastered(career.Job, 63),
                 Element.Fire,
-                start
+                start,
+                subAbility: career.Job == Job.Thief ? JobAbility.Dodge
+                    : career.Job == Job.Priest ? JobAbility.Prayer
+                    : null
             );
             for (int seed = 1; seed < 500; seed++)
             {
@@ -311,7 +314,7 @@ public static partial class BattleCheck
         )
         {
             var previous = new PlayerStats(Job.Apprentice, seed % 2 == 0 ? 4900 : 9900);
-            var origin = job.Roll(previous, (l, h) => l + (seed % (h - l + 1))).LevelOne;
+            var origin = job.Roll(previous, 1, (l, h) => l + (seed % (h - l + 1))).LevelOne;
             // Unlearned: no skills and no passives. Learned: every skill and passive.
             var training = learned ? Mastered(job.Job, 63) : new JobProgress(job.Job, 500, 0);
             var player = new PlayerStats(job.Job, xp, training, Element.Neutral, origin);
@@ -451,11 +454,11 @@ public static partial class BattleCheck
                 throw new Exception("Failed to equip technique weapon");
             // Skills are bought with job points. Enough for every skill, the signature
             // passive and 200 PT to spare.
-            var signature = JobAbility.All.First(a =>
+            var signature = JobAbility.Roots.First(a =>
                 a.Profession == job.Job && a.Description != null
             );
             var purchases = JobAbility
-                .All.Where(a =>
+                .Roots.Where(a =>
                     a.Profession == job.Job && a.Technique && a.Skill != JobSkill.StrongBlow
                 )
                 .ToList();

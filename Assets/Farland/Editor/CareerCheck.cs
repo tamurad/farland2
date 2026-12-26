@@ -46,7 +46,7 @@ public static partial class BattleCheck
             var old = bag.Stats;
             if (!bag.TryChangeJob(option.Job) || bag.TryChangeJob(option.Job))
                 throw new Exception("Invalid repeat change");
-            var (lower, upper) = option.Preview(old);
+            var (lower, upper) = option.Preview(old, 1);
             var rolled = bag.Stats.LevelOne;
             if (
                 !Within(rolled, lower.LevelOne, upper.LevelOne)
@@ -86,8 +86,8 @@ public static partial class BattleCheck
             var untrained = new PlayerStats(option.Job, 9900, default, Element.Light, rolled);
             if (
                 !option
-                    .Preview(trainee)
-                    .High.LevelOne.Equals(option.Preview(untrained).High.LevelOne)
+                    .Preview(trainee, active.Level)
+                    .High.LevelOne.Equals(option.Preview(untrained, active.Level).High.LevelOne)
             )
                 throw new Exception("Passive bonuses entered the inheritance formula");
             JsonUtility.FromJsonOverwrite("{\"experience\":4900}", reload);
@@ -99,24 +99,24 @@ public static partial class BattleCheck
         var apprentice = new PlayerStats(Job.Apprentice, 4900);
         if (
             !warrior
-                .Preview(apprentice)
+                .Preview(apprentice, 1)
                 .Low.LevelOne.Equals(new UnitStats(330, 74, 75, 65, 24, 15, 22, 13))
             || !warrior
-                .Preview(apprentice)
+                .Preview(apprentice, 1)
                 .High.LevelOne.Equals(new UnitStats(441, 131, 94, 75, 34, 26, 32, 23))
         )
             throw new Exception("Original lower/upper formulas changed");
-        var (earlyLow, earlyHigh) = warrior.Preview(new PlayerStats(Job.Apprentice, 0));
+        var (earlyLow, earlyHigh) = warrior.Preview(new PlayerStats(Job.Apprentice, 0), 1);
         if (
-            !earlyLow.LevelOne.Equals(warrior.Preview(apprentice).Low.LevelOne)
-            || !earlyHigh.LevelOne.Equals(warrior.Preview(apprentice).High.LevelOne)
+            !earlyLow.LevelOne.Equals(warrior.Preview(apprentice, 1).Low.LevelOne)
+            || !earlyHigh.LevelOne.Equals(warrior.Preview(apprentice, 1).High.LevelOne)
             || earlyLow.Parts[0].Before != 384
             || earlyLow.Parts[0].Inherited != 145
             || earlyHigh.Parts[0].Inherited != 256
         )
             throw new Exception("Early preview must project the actual Lv.50 stats");
         var calls = 0;
-        var mixed = warrior.Roll(apprentice, (_, hi) => ++calls % 2 == 1 ? 1500 : hi);
+        var mixed = warrior.Roll(apprentice, 1, (_, hi) => ++calls % 2 == 1 ? 1500 : hi);
         if (
             calls != 8
             || mixed.Parts[0].Percent != 50
@@ -127,46 +127,85 @@ public static partial class BattleCheck
         )
             throw new Exception("Apply independent random percentages before each job bonus");
         foreach (var change in JobChange.Choices)
-        foreach (
-            var source in new[]
-            {
-                apprentice,
-                apprentice.Gain(5000),
-                new PlayerStats(Job.Warrior, 9900, levelOne: JobChange.Limits),
-            }
-        )
-        {
-            var bounds = change.Preview(source);
-            for (int rate = 1140; rate <= 2000; rate++)
-            {
-                var t = change.Roll(source, (l, h) => rate);
-                if (!Within(t.LevelOne, bounds.Low.LevelOne, bounds.High.LevelOne))
-                    throw new Exception("Rate outside displayed Lv.1 bounds");
-                for (int i = 0; i < t.Parts.Count; i++)
+            for (int rank = 1; rank <= JobRank.All.Count; rank++)
+                foreach (
+                    var source in new[]
+                    {
+                        apprentice,
+                        apprentice.Gain(5000),
+                        new PlayerStats(Job.Warrior, 9900, levelOne: JobChange.Limits),
+                    }
+                )
                 {
-                    var part = t.Parts[i];
-                    int minimum = i switch
+                    var bounds = change.Preview(source, rank);
+                    for (int rate = 1140; rate <= 2000; rate++)
                     {
-                        0 => 100,
-                        1 => 50,
-                        2 => 20,
-                        4 => 12,
-                        5 => 15,
-                        _ => 10,
-                    };
-                    int cap = i switch
-                    {
-                        0 => 1500,
-                        1 => 800,
-                        _ => 200,
-                    };
-                    int carried = Math.Max(minimum, part.Before * rate / 3000);
-                    if (
-                        part.Inherited != carried
-                        || part.Total != Math.Min(cap, carried + part.Bonus)
-                    )
-                        throw new Exception("Mismatched rate or cap in career stat " + i);
+                        var t = change.Roll(source, rank, (l, h) => rate);
+                        if (!Within(t.LevelOne, bounds.Low.LevelOne, bounds.High.LevelOne))
+                            throw new Exception("Rate outside displayed Lv.1 bounds");
+                        for (int i = 0; i < t.Parts.Count; i++)
+                        {
+                            var part = t.Parts[i];
+                            int minimum = i switch
+                            {
+                                0 => 100,
+                                1 => 50,
+                                2 => 20,
+                                4 => 12,
+                                5 => 15,
+                                _ => 10,
+                            };
+                            int cap = i switch
+                            {
+                                0 => 1500,
+                                1 => 800,
+                                _ => 200,
+                            };
+                            int carried = Math.Max(minimum, part.Before * rate / 3000);
+                            if (
+                                part.Inherited != carried
+                                || part.Total != Math.Min(cap, carried + part.Bonus)
+                            )
+                                throw new Exception("Mismatched rate or cap in career stat " + i);
+                        }
+                    }
                 }
+        foreach (var change in JobChange.Choices)
+        {
+            UnitStats expected = change.Job switch
+            {
+                Job.Warrior => new(480, 160, 170, 150, 130, 80, 100, 0),
+                Job.Thief => new(350, 200, 140, 100, 170, 110, 80, 170),
+                Job.Mage => new(330, 400, 90, 110, 120, 180, 130, 130),
+                Job.Priest => new(420, 320, 100, 120, 120, 120, 170, 120),
+                _ => throw new Exception("Unknown job"),
+            };
+            if (!change.BonusAt(5).Equals(expected))
+                throw new Exception("Wrong final job bonus: " + change.Name);
+            int lastHp = 0;
+            foreach (var rank in JobRank.All)
+            {
+                int earned = rank.RequiredPoints;
+                string snapshot = CareerSave(4900, 15000)
+                    .Replace(
+                        "}],\"pendingLessons\"",
+                        $"}},{{\"job\":{(int)change.Job},\"earned\":{earned},\"drilled\":{earned}}}],\"pendingLessons\""
+                    );
+                var bag = TownInventory.Restore(snapshot);
+                var training = bag.Training(change.Job);
+                var (low, high) = change.Preview(bag.Stats, training.Level);
+                if (
+                    training.Earned != earned
+                    || training.Available != 0
+                    || low.Parts[0].Bonus <= lastHp
+                    || !bag.TryChangeJob(change.Job)
+                    || !Within(bag.Stats.LevelOne, low.LevelOne, high.LevelOne)
+                    || bag.Stats.Training.Level != training.Level
+                )
+                    throw new Exception(
+                        $"Invalid re-entry {change.Name} with {earned} lifetime points"
+                    );
+                lastHp = low.Parts[0].Bonus;
             }
         }
         Debug.Log(

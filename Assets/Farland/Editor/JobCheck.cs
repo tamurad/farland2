@@ -119,7 +119,7 @@ public static partial class BattleCheck
         var passive = new JobProgress(Job.Apprentice, 100, 32);
         if (passive.KnowsStrongBlow || passive.ParryRate != 5 || passive.Available != 0)
             throw new Exception("Abilities must be independent");
-        var guarding = new PlayerStats(Job.Apprentice, 0, passive);
+        var guarding = new PlayerStats(Job.Apprentice, 0, passive, subAbility: JobAbility.Parry);
         int hits = 0,
             blocked = 0,
             heavy = 0,
@@ -382,7 +382,8 @@ public static partial class BattleCheck
             foreach (var a in JobAbility.All)
                 if (a.Profession == job)
                     required += a.Cost;
-            var p = new JobProgress(job, required, 0);
+            int budget = Math.Max(required, 15000);
+            var p = new JobProgress(job, budget, 0);
             foreach (var a in JobAbility.All)
             {
                 if (a.Profession != job)
@@ -399,18 +400,17 @@ public static partial class BattleCheck
             var after = new PlayerStats(job, 0, p).Gain(100);
             var before = new PlayerStats(job, 100);
             if (
-                p.Available != 0
+                p.Available != budget - required
                 // Every job sells Strong Blow: the apprentice its own, the others a copy.
                 || !p.KnowsStrongBlow
                 || p.ParryRate != (job == Job.Apprentice ? 5 : 0)
-                // Passives change no base stat; only Prayer scales intelligence and faith.
+                // Owning Prayer without equipping it must not change natural stats.
                 || after.Attack != before.Attack
                 || after.Defense != before.Defense
                 || after.Mystery != before.Mystery
                 || after.Speed != before.Speed
-                || after.Faith - before.Faith != before.Faith * p.PrayerRate / 100
-                || after.Intelligence - before.Intelligence
-                    != before.Intelligence * p.PrayerRate / 100
+                || after.Faith != before.Faith
+                || after.Intelligence != before.Intelligence
             )
                 throw new Exception("Progression lost job passives: " + job);
         }
@@ -436,6 +436,8 @@ public static partial class BattleCheck
         );
         if (
             late.Stats.KnowsStrongBlow
+            || late.Stats.ParryRate != 0
+            || !late.TryEquipSub(JobAbility.Parry.Id)
             || late.Stats.ParryRate != JobAbility.Parry.Bonus
             || late.TryLearn(JobAbility.Counter.Id)
             || late.TryLearn(17)
@@ -555,6 +557,7 @@ public static partial class BattleCheck
                         || root.Q("jobEvolution").resolvedStyle.display != DisplayStyle.None
                         || Value("jobPromotionTitle") != "ジョブLvアップ！"
                         || Value("jobLevelChange") != "1 → 2"
+                        || !Value("jobMainChange").Contains("+10%")
                     )
                 )
                     throw new Exception("Apprentice must level up without a name change");
@@ -625,7 +628,8 @@ public static partial class BattleCheck
             );
         }
         if (
-            root.Query<Button>(className: "abilityRow").ToList().Count != 2
+            root.Query<Button>(className: "abilityRow").ToList().Count != 3
+            || root.Q<Button>("ability7").Q<Label>("abilityTitle").text != "EXPアップ"
             || root.Q<Button>("ability5").Q<Label>("abilityTitle").text != "強打"
             || root.Q<Button>("ability6").Q<Label>("abilityTitle").text != "パリィ"
         )
@@ -830,6 +834,7 @@ public static partial class BattleCheck
                     || Value("jobPromotionTitle") != "職業進化！"
                     || Value("jobLevelChange")
                         != $"ジョブLv. {before.Training.Level} → {screen.Player.Training.Level}"
+                    || !Value("jobMainChange").Contains(screen.Player.MainAbility.Name)
                     || Value("oldJobName") != before.JobName
                     || Value("newJobName") != name
                     || banner.worldBound.Overlaps(root.Q("vitals").worldBound)
@@ -857,6 +862,7 @@ public static partial class BattleCheck
                     "oldJobName",
                     "newJobName",
                     "jobLevelChange",
+                    "jobMainChange",
                     "jobPromotionTitle",
                     "battleJobNext"
                 )
@@ -931,6 +937,9 @@ public static partial class BattleCheck
                 if (
                     !Value("careerFrom").Contains(name)
                     || root.Q("job2").Q<Label>("careerName").text != name
+                    || root.Q("careerStat0").Q<Label>("careerBonus").text != "+350"
+                    || root.Q("careerStat4").Q<Label>("careerBonus").text != "+170"
+                    || !Value("careerRule").Contains("ジョブLv.5")
                 )
                     throw new Exception("Rank lost from career list");
                 foreach (string action in new[] { "chooseJob", "confirmJob" })
@@ -946,6 +955,9 @@ public static partial class BattleCheck
                     screen.Player.JobName != name
                     || screen.Player.Level != 1
                     || screen.Player.Training.Earned != points
+                    || root.Q("careerStat0").Q<Label>("careerBonus").text != "+350"
+                    || root.Q("careerStat0").Q<Label>("careerAfter").text
+                        != screen.Player.LevelOne.MaxHp.ToString()
                 )
                     throw new Exception("Retraining reset job rank or points");
                 foreach (string action in new[] { "careerHome", "depart", "grassland", "strongBlow" })

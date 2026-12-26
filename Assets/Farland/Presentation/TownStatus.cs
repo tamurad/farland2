@@ -119,12 +119,14 @@ namespace Farland.Presentation
                         stats.PersonalElement,
                         before.LevelOne,
                         stats.Foundation,
-                        stats.Caps
+                        stats.Caps,
+                        stats.SubAbility
                     ),
                     stats,
                     combat
                 );
 
+            AbilitySlots(body, () => OpenSubs(OpenStatus));
             Section(
                 body,
                 "装備",
@@ -163,7 +165,7 @@ namespace Farland.Presentation
                     $"{stats.Techniques.Count} / {career.Skills.Count + 1} 種",
                     "special"
                 );
-                Metric(defenses, "消費MP軽減", $"{stats.Training.ManaDiscount}%", "statusDiscount");
+                Metric(defenses, "MP軽減上限", $"{stats.ManaDiscount}%", "statusDiscount");
             }
             else
             {

@@ -218,6 +218,33 @@ namespace Farland.Presentation
         public int InnCost(int development) => Inn.Cost(missingHp, missingMp, development);
 
         public long Gold => gold;
+
+        [SerializeField]
+        int subAbilityId;
+        public JobAbility EquippedSub
+        {
+            get
+            {
+                var ability = JobAbility.Find(subAbilityId);
+                return CanEquipSub(ability) ? ability : null;
+            }
+        }
+
+        bool CanEquipSub(JobAbility ability) =>
+            ability is { Technique: false }
+            && ability.Root != JobAbility.MainOf(profession)
+            && Training(ability.Profession).Has(ability);
+
+        public bool TryEquipSub(int id)
+        {
+            if (Deployed || id == subAbilityId || (id != 0 && !CanEquipSub(JobAbility.Find(id))))
+                return false;
+            subAbilityId = id;
+            Cloud?.Send("equip_sub", $"\"ability_id\":{id}");
+            Save();
+            return true;
+        }
+
         public PlayerStats Stats =>
             new(
                 profession,
@@ -226,7 +253,8 @@ namespace Farland.Presentation
                 personalElement,
                 careerStart.Get(profession),
                 Training(Job.Apprentice),
-                Caps
+                Caps,
+                EquippedSub
             );
 
         public JobProgress Training(Job job)
@@ -251,18 +279,24 @@ namespace Farland.Presentation
         public bool TryLearn(int abilityId)
         {
             var stats = Stats;
-            var ability = JobAbility.All.FirstOrDefault(a => a.Id == abilityId);
+            var ability = JobAbility.Find(abilityId);
             // The job below's skill gates every other purchase of an advanced job.
             if (
-                ability == null
-                || !stats.Offers(ability)
-                || !stats.Prerequisite(ability)
-                || !stats.Training.TryLearn(abilityId, out var next)
+                Deployed
+                || !stats.CanLearn(ability)
+                || !stats.PurchaseRecord(ability).TryLearn(abilityId, out var next)
             )
                 return false;
             SetTraining(next);
+            // Fill a vacant slot with a new secondary passive. Keep the player's
+            // choice when learning another line, and upgrade a worn line in place.
+            if (
+                !ability.Technique
+                && ((!ability.IsMain && subAbilityId == 0) || ability.Previous?.Id == subAbilityId)
+            )
+                subAbilityId = ability.Id;
             Cloud?.Send("learn", $"\"ability_id\":{abilityId}");
-            if (next.KnowsStrongBlow)
+            if (next.Profession == profession && next.KnowsStrongBlow)
                 pendingLessons &= ~(RecruitLesson.Learn | RecruitLesson.Training);
             Save();
             return true;
@@ -612,7 +646,9 @@ namespace Farland.Presentation
                 if (progress.Available >= JobAbility.StrongBlow.Cost)
                     pendingLessons &= ~RecruitLesson.Training;
                 gold = checked(gold + battle.Foe.Gold);
-                experience = battle.Player.Gain(battle.Foe.Experience).Experience;
+                experience = battle
+                    .Player.Gain(battle.Player.BattleExperience(battle.Foe.Experience))
+                    .Experience;
                 CheckHuntBudget();
                 if (hunt != null)
                 {

@@ -545,7 +545,7 @@ public static partial class BattleCheck
         if (
             !Rival.StartsWith("0 /")
             || Bag().Gold != 19300
-            || Bag().Stats.Experience != 945
+            || Bag().Stats.Experience != 947
             || Bag().Training(Job.Apprentice).Earned != 1
             || Bag().HuntStatus("blackhorn") != HuntState.Cleared
         )

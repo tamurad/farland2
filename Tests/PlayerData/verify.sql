@@ -57,6 +57,11 @@ rollback to classic;
 \ir ../../supabase/migrations/20261226000000_monster_bestiary.sql
 \ir ../../supabase/migrations/20261226010000_game_settings.sql
 \ir ../../supabase/migrations/20261226020000_dawn_temple.sql
+create temp table old_loadout as select game.bonuses(0,array[5,6]) boost;
+\ir ../../supabase/migrations/20261226030000_job_mastery.sql
+\ir ../../supabase/migrations/20261226040000_job_change_bonus.sql
+\ir job-mastery.sql
+\ir job-change-bonus.sql
 \ir encounters.sql
 \ir bestiary.sql
 \ir game-settings.sql
@@ -65,9 +70,9 @@ rollback to classic;
 \ir encounter-fixtures.sql
 \endif
 
--- Match the learned apprentice fixture in BattleCheck.ExportDuels.
+-- Match BattleCheck.ReplayProfile for all fields and duel samples.
 create temp table replay_jobs as
- select j profession,lv*100 experience,game.bonuses(j,case when j=0 then array[5,6] else '{}'::int[] end) boost,
+ select j profession,lv*100 experience,case when j=0 then game.bonuses(0,array[5,6],'{}',110,6) else game.bonuses(j,'{}') end boost,
       game.fit_origin(j,lv*100,game.initial_stats(),game.first_caps()) adjusted
  from generate_series(0,4) j cross join generate_series(0,99) lv;
 alter table replay_jobs add primary key(profession,experience);
@@ -90,12 +95,16 @@ create temp table m_opponent(species int,name text,skill text,level int,job_poin
 create temp table m_skill(move text,name text,description text,kind text,element int,mana_percent int,power int,branch_name text,branch_percent int);
 create temp table m_job(id int,name text,specialty text,bonus_hp int,bonus_mp int,bonus_attack int,bonus_defense int,
   bonus_speed int,bonus_intelligence int,bonus_faith int,bonus_mystery int);
+create temp table m_job_change_bonus (like game.job_change_bonus);
 create temp table m_job_rank(job int,level int,required_points int,name text);
 create temp view db_job_rank as
  select j.id job,r.level,r.required_points,coalesce(t.name,j.name) name
  from game.job j cross join game.job_rank r left join game.job_title t on t.job=j.id and t.level=r.level;
 create temp table m_job_skill(job int,move text,position int);
-create temp table m_ability(id int,name text,description text);
+create temp table m_ability(id int,name text,description text,job int,cost int,stat text,bonus int,move text,
+    level int,previous_id int,is_main boolean,counter_power int);
+create temp view db_ability as select id,name,description,job,cost,stat,bonus,move,level,previous_id,is_main,counter_power from game.ability;
+create temp table m_skill_rank (like game.skill_rank);
 create temp table m_hunt(id text,title text,brief text,completed text,starter_level int,area text,target int,gold int,prerequisite text);
 create temp view db_hunt as select id,title,brief,completed,starter_level,area,target,gold,prerequisite from game.hunt;
 create temp table m_field_pool(area text,title text,required_hunt text,job_points int,roster int[]);
@@ -115,8 +124,10 @@ create temp table m_drill_cost(caps game.stats,cost int);
 \copy m_opponent from 'Logs/masters/opponent.tsv'
 \copy m_skill from 'Logs/masters/skill.tsv'
 \copy m_job from 'Logs/masters/job.tsv'
+\copy m_job_change_bonus from 'Logs/masters/job_change_bonus.tsv'
 \copy m_job_rank from 'Logs/masters/job_rank.tsv'
 \copy m_job_skill from 'Logs/masters/job_skill.tsv'
+\copy m_skill_rank from 'Logs/masters/skill_rank.tsv'
 \copy m_ability from 'Logs/masters/ability.tsv'
 \copy m_hunt from 'Logs/masters/hunt.tsv'
 \copy m_field_pool from 'Logs/masters/field_pool.tsv'
@@ -134,11 +145,15 @@ create temp table master_diff as
  union all select 'skill',count(*) from ((select move,name,description,kind,element,mana_percent,power,branch_name,branch_percent from game.skill except select * from m_skill)
    union all (select * from m_skill except select move,name,description,kind,element,mana_percent,power,branch_name,branch_percent from game.skill)) d
  union all select 'job',count(*) from ((select * from game.job except select * from m_job) union all (select * from m_job except select * from game.job)) d
+ union all select 'job_change_bonus',count(*) from ((select * from game.job_change_bonus except select * from m_job_change_bonus)
+   union all (select * from m_job_change_bonus except select * from game.job_change_bonus)) d
  union all select 'job_rank',count(*) from ((select * from db_job_rank except select * from m_job_rank)
    union all (select * from m_job_rank except select * from db_job_rank)) d
  union all select 'job_skill',count(*) from ((select * from game.job_skill except select * from m_job_skill) union all (select * from m_job_skill except select * from game.job_skill)) d
- union all select 'ability',count(*) from ((select id,name,description from game.ability except select * from m_ability)
-   union all (select * from m_ability except select id,name,description from game.ability)) d
+ union all select 'skill_rank',count(*) from ((select * from game.skill_rank except select * from m_skill_rank)
+   union all (select * from m_skill_rank except select * from game.skill_rank)) d
+ union all select 'ability',count(*) from ((select * from db_ability except select * from m_ability)
+   union all (select * from m_ability except select * from db_ability)) d
  union all select 'hunt',count(*) from ((select * from db_hunt except select * from m_hunt)
    union all (select * from m_hunt except select * from db_hunt)) d
  union all select 'field_pool',count(*) from ((select * from db_field_pool except select * from m_field_pool)
@@ -150,8 +165,31 @@ create temp table master_diff as
  union all select 'drill_cost',count(*) from m_drill_cost where cost<>game.drill_cost(caps);
 select * from master_diff where n>0;
 do $$begin
- assert (select sum(n)=0 and count(*)=15 from master_diff);
+ assert (select sum(n)=0 and count(*)=17 from master_diff);
  raise notice 'OK: masters match the game catalogs';
+end $$;
+\endif
+
+\if :{?mastery}
+-- All five versions of every technique with an equipped passive and the true opening.
+create temp table mastery_cases(job int,earned int,learned int[],sub_id int,weapon int,kind int,seed int,seq text,expected text);
+\copy mastery_cases from 'Logs/mastery.tsv'
+create temp table active_bonuses as
+ select p.*,game.bonuses(job,learned,array[5],earned,sub_id) as boost
+ from (select distinct job,earned,learned,sub_id from mastery_cases) p;
+analyze active_bonuses;
+create temp table mastery_verdicts as
+ select t.*,game.replay(t.seq,t.job,0,w,null,null,e,t.seed,320,150,b.boost,
+      row(440,200,52,32,20,70,55,13)::game.stats,true) actual
+ from mastery_cases t join active_bonuses b using(job,earned,learned,sub_id)
+ join game.gear w on w.id=t.weapon join game.opponent e on e.species=t.kind;
+select job,count(*) cases,count(*) filter(where actual is distinct from expected) mismatches
+ from mastery_verdicts group by job order by job;
+select * from mastery_verdicts where actual is distinct from expected limit 4;
+do $$begin
+ assert (select count(*)=4620 and count(distinct job)=4 and count(distinct sub_id)=36
+   and count(distinct cardinality(learned))=5 and bool_and(actual is not distinct from expected) from mastery_verdicts);
+ raise notice 'OK: all five skill ranks and equipped sub effects match Unity';
 end $$;
 \endif
 
@@ -161,7 +199,7 @@ create temp table career_cases(job int, xp int, starting int[], learned int[], w
     seed int, hp int, mp int, seq text, expected text);
 \copy career_cases from 'Logs/career.tsv'
 create temp table career_bonuses as
- select job, learned, game.bonuses(job,learned) as boost from (select distinct job,learned from career_cases) a;
+ select job, learned, game.bonuses(job,learned,'{}',case when cardinality(learned)>0 then 100000 else 500 end,null) as boost from (select distinct job,learned from career_cases) a;
 analyze career_bonuses;
 create temp table career_starts as
  select job,xp,starting,game.fit_origin(job,xp,
@@ -353,7 +391,7 @@ create temp table training_cases(job int,mask int,spent int,xp int,weapon int,se
 create temp table passives as
  select job,mask,game.bonuses(job,array(
      select job*10+k from generate_series(1,6) k where (mask & (1<<(k-1)))<>0
- )) as boost from generate_series(0,4) job,generate_series(0,48) mask
+ ),'{}',case when job=0 then 110 else 600 end,null) as boost from generate_series(0,4) job,generate_series(0,48) mask
  where mask in (0,16,32,48);
 create temp table training_draws as
  select seed,game.encounter('grassland',seed) as opponent from (select distinct seed from training_cases) s;
@@ -380,7 +418,7 @@ create temp table rule_cases(job int,learned int[],speed int,rival_speed int,ele
 create temp table rule_verdicts as
  select t.*,game.replay(substr(t.seq,2),t.job,0,w,d,null,
      jsonb_populate_record(e,jsonb_build_object('element',t.element,'speed',t.rival_speed,'mystery',10)),
-     t.seed,t.hp,200,game.bonuses(t.job,t.learned),
+     t.seed,t.hp,200,game.bonuses(t.job,t.learned,'{}',100000,null),
      row(400,200,60,30,t.speed,60,60,20)::game.stats,true,t.terrain) actual
  from rule_cases t join game.gear w on w.id=t.weapon left join game.gear d on d.id=t.armor
  cross join game.opponent e where e.species=0;
@@ -413,7 +451,7 @@ begin
 end$$;
 reset role;
 do $$begin
- assert (select terrain=90 and closed and ruleset=16 from game.run where user_id='00000000-0000-0000-0000-0000000000a5');
+ assert (select terrain=90 and closed and ruleset=17 from game.run where user_id='00000000-0000-0000-0000-0000000000a5');
  raise notice 'OK: a defeat during the opening settles once without a command';
 end$$;
 \endif

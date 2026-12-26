@@ -123,13 +123,18 @@ namespace Farland.Presentation
                     : "Lv.50から転職可";
                 details.Clear();
                 Text(details, target.Specialty, "careerRole");
-                Text(details, "ジョブPTで習得するスキル", "careerSub");
+                Text(details, "ジョブLv.1の習得スキル", "careerSub");
                 Text(details, string.Join("　", Names(target)), "careerSkills");
-                var abilities = new List<string>();
-                foreach (var ability in JobAbility.All)
-                    if (ability.Profession == target.Job && ability.Description != null)
-                        abilities.Add(ability.Name);
-                Text(details, "アビリティ　" + string.Join("・", abilities), "careerAbilities");
+                var main = bag.Training(target.Job).Main;
+                string extra =
+                    target.Job == Job.Thief ? "　サブ用　見切り"
+                    : target.Job == Job.Priest ? "　サブ用　祈祷"
+                    : "";
+                Text(
+                    details,
+                    $"メイン　{main.Name}　{EffectValue(main)}{extra}",
+                    "careerAbilities"
+                );
                 preview.Clear();
                 StatTable(preview, current, target, null);
                 Text(
@@ -145,8 +150,12 @@ namespace Farland.Presentation
         static IEnumerable<string> Names(JobChange job)
         {
             // Each skill with its price in job points, cheapest first as in the catalog.
-            foreach (var ability in JobAbility.All)
-                if (ability.Profession == job.Job && ability.Skill is { } skill && skill != JobSkill.StrongBlow)
+            foreach (var ability in JobAbility.Roots)
+                if (
+                    ability.Profession == job.Job
+                    && ability.Skill is { } skill
+                    && skill != JobSkill.StrongBlow
+                )
                     yield return $"<nobr>{skill.Name} {ability.Cost}PT</nobr>";
         }
 
@@ -172,7 +181,7 @@ namespace Farland.Presentation
             );
         }
 
-        static void StatTable(
+        void StatTable(
             VisualElement parent,
             PlayerStats previous,
             JobChange target,
@@ -181,7 +190,8 @@ namespace Farland.Presentation
         {
             bool predicting = result == null;
             bool projected = predicting && previous.Level < JobChange.MinimumLevel;
-            var (low, high) = predicting ? target.Preview(previous) : (result, result);
+            int rank = bag.Training(target.Job).Level;
+            var (low, high) = predicting ? target.Preview(previous, rank) : (result, result);
             var table = Box(parent, "careerTable");
             table.EnableInClassList("settled", !predicting);
             Row(
@@ -211,8 +221,8 @@ namespace Farland.Presentation
             }
             string note = predicting
                 ? (projected ? $"Lv.{JobChange.MinimumLevel}時の基礎能力" : "現在の基礎能力")
-                    + "の38%〜2/3をランダムに引き継ぎ、職補正を加えます。最低値は保証されます。"
-                : "抽選率は小数第1位までの表示です。引き継ぐ値は端数を切り捨て、最低値を保証します。";
+                    + $"の38%〜2/3を抽選。転職先のジョブLv.{rank}に応じた職補正を加えます。"
+                : $"最低値を保証した引き継ぎ分に、ジョブLv.{rank}の職補正を加えました。";
             if (capped)
                 note += " 上限を超えた分は反映されません。";
             Text(parent, note, "careerRule");
@@ -252,12 +262,12 @@ namespace Farland.Presentation
             Text(sheet, $"キャラLv. {before.Level} → Lv. 1　　EXP → 0", "careerReset");
             Text(
                 sheet,
-                "装備・アビリティを除く各能力の引き継ぎ率を個別に抽選し、HP・MPは全回復します。次の転職はLv.50からです。",
+                $"基礎能力ごとに引き継ぎ率を抽選し、転職先のジョブLv.{bag.Training(target.Job).Level}の職補正を加えます。HP・MPは全回復します。",
                 "careerWarning"
             );
             Text(
                 sheet,
-                $"装備と所持品は引き継ぎます。ジョブLv・PT・習得済みの技は職業ごとに保存され、{targetName}の技が有効になります。",
+                "装備と所持品、各職業のジョブLv・PT・習得した技は残ります。次の転職はキャラLv.50からです。",
                 "careerWarning"
             );
             var actions = Box(options, "statusActions");

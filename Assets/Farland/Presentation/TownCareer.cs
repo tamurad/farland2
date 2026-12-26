@@ -68,6 +68,7 @@ namespace Farland.Presentation
         sealed class CareerReply
         {
             public int[] inheritance_rates;
+            public int job_level;
         }
 
         // No draw on opening, previewing or cancelling. The server draws the eight
@@ -85,19 +86,29 @@ namespace Farland.Presentation
                 done(null);
                 return;
             }
+            var previous = Stats;
             Cloud.Send(
                 "change_job",
                 $"\"target\":{(int)target}",
                 reply =>
                 {
-                    var rates = reply == null ? null : JsonUtility.FromJson<CareerReply>(reply)?.inheritance_rates;
-                    if (rates == null || rates.Length != 8 || profession == target)
+                    var receipt = reply == null ? null : JsonUtility.FromJson<CareerReply>(reply);
+                    var rates = receipt?.inheritance_rates;
+                    if (
+                        rates == null
+                        || rates.Length != 8
+                        || receipt.job_level != Training(target).Level
+                    )
                     {
                         done(null);
                         return;
                     }
                     int next = 0;
-                    var transfer = choice.Roll(Stats, (lo, hi) => rates[next++]);
+                    var transfer = choice.Roll(
+                        previous,
+                        receipt.job_level,
+                        (lo, hi) => rates[next++]
+                    );
                     Apply(target, transfer);
                     done(transfer);
                 }
@@ -113,7 +124,11 @@ namespace Farland.Presentation
             var choice = JobChange.For(target);
             if (Cloud != null || !CanChangeJob || choice == null)
                 return false;
-            transfer = choice.Roll(Stats, (lo, hi) => UnityEngine.Random.Range(lo, hi + 1));
+            transfer = choice.Roll(
+                Stats,
+                Training(target).Level,
+                (lo, hi) => UnityEngine.Random.Range(lo, hi + 1)
+            );
             Apply(target, transfer);
             return true;
         }
@@ -122,6 +137,8 @@ namespace Farland.Presentation
         {
             careerStart = new StartingValues(transfer.LevelOne);
             profession = target;
+            if (EquippedSub == null)
+                subAbilityId = 0;
             experience = missingHp = missingMp = 0;
             pendingLessons &= ~(
                 RecruitLesson.Career

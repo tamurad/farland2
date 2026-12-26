@@ -68,7 +68,7 @@ public sealed partial class Arena
                 Fade(i % 3 == 0 ? Color.white : tint, alpha)
             );
         }
-        if (Action.Skill != JobSkill.Guard)
+        if (Action.Skill?.Move != Move.Guard)
             return;
         var c = feet + new Vector2(.24f, -.53f) * h;
         var top = c - Vector2.up * h * .24f;
@@ -101,7 +101,7 @@ public sealed partial class Arena
     )
     {
         var p = ctx.painter2D;
-        if (Action.Skill == JobSkill.Blizzard)
+        if (Action.Skill?.Move == Move.Blizzard)
         {
             for (int i = 0; i < 15; i++)
             {

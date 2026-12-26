@@ -139,11 +139,7 @@ public static partial class BattleCheck
             }
         )
         {
-            var player = new PlayerStats(
-                job,
-                xp,
-                new JobProgress(job, 110, job == Job.Apprentice ? 48 : 0)
-            );
+            var player = ReplayProfile(job, xp);
             var gear =
                 xp == 0
                     ? new Loadout(weapon)
@@ -395,7 +391,7 @@ public static partial class BattleCheck
                     yield return f;
             }
             gold += foe.Gold;
-            xp += foe.Experience;
+            xp += screen.ReplayStart.BattleExperience(foe.Experience);
             job += 2;
             if (
                 duel.Rival != 0
@@ -428,9 +424,12 @@ public static partial class BattleCheck
             if (
                 screen.CurrentTown != map.name
                 || music.clip != map.music
-                || !root.Q<Label>("townMessage").text.Contains($"{streak} 勝")
+                || !root.Q<Label>("townMessage")
+                    .text.Contains(streak == 1 ? "勝利！" : $"{streak} 勝")
             )
-                throw new Exception("Wrong return after a mine streak");
+                throw new Exception(
+                    $"Wrong return after {streak} wins in the mine: {root.Q<Label>("townMessage").text}"
+                );
             streak = 0;
             Capture(i + 1 < MineSeeds.Length ? "mine-inn" : "mine-return");
             if (i + 1 < MineSeeds.Length)
@@ -482,7 +481,7 @@ public static partial class BattleCheck
                 yield return null;
             }
             gold += foe.Gold;
-            xp += foe.Experience;
+            xp += screen.ReplayStart.BattleExperience(foe.Experience);
             if (
                 !Rival.StartsWith("0 /")
                 || bag.Gold != gold

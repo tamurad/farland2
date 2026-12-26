@@ -60,7 +60,7 @@ begin
  op:=gen_random_uuid();
  paid:=public.settle(op,5,(d->>'run_id')::uuid,array['S']);
  assert paid=public.settle(op,5,(d->>'run_id')::uuid,array['S']);
- assert paid @> '{"reward":10000,"xp":105,"job_gain":1,"hunts":{"blackhorn":"cleared","bell_lion":"cleared"}}',paid;
+ assert paid @> '{"reward":10000,"xp":110,"job_gain":1,"hunts":{"blackhorn":"cleared","bell_lion":"cleared"}}',paid;
  begin perform public.depart(gen_random_uuid(),6,'sanctuary','bell_lion'); raise exception 'repeated hunt';
  exception when others then if sqlerrm<>'hunt not active' then raise; end if; end;
  assert public.bestiary()#>>'{sections,4,defeated}'='2' and public.bestiary()#>>'{sections,2,defeated}'='0';
@@ -71,7 +71,7 @@ begin
    assert (f->>'species')::int=i+24 and f->>'job_points'='3';
  end loop;
  paid:=public.settle(gen_random_uuid(),7,(d->>'run_id')::uuid,array_fill('S'::text,array[10]));
- assert paid @> '{"reward":34700,"xp":639,"job_gain":30,"battles":10}',paid;
+ assert paid @> '{"reward":34700,"xp":672,"job_gain":30,"battles":10}',paid;
  assert public.load()->>'bestiary_ready'='true' and public.load()#>>'{journey,battle_count}'='12';
  assert public.bestiary()#>'{sections,2}' @> '{"total":10,"defeated":10,"quantity":2,"power":50,"claimed":false}';
  assert public.bestiary()#>>'{sections,2,entries,9,place}'='暁鐘の神殿';
@@ -83,7 +83,7 @@ begin
  begin perform public.claim_bestiary(gen_random_uuid(),9,'sanctuary'); raise exception 'duplicate pills';
  exception when others then if sqlerrm<>'already claimed' then raise; end if; end;
  insert into sanctuary_samples values('after',public.load()),('paid',paid),('claimed',public.bestiary());
- raise notice 'OK: two ordered contracts, ten distinct sacred guardians, 34,700 G / 534 EXP / 30 PT and 2 pills once';
+ raise notice 'OK: two ordered contracts, ten distinct sacred guardians, 34,700 G / 562 EXP with the apprentice''s 5%% / 30 PT and 2 pills once';
 end $$;
 reset role;
 \if :{?fixtures}

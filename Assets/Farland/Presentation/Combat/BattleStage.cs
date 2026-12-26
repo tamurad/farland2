@@ -377,7 +377,7 @@ namespace Farland.Presentation
             {
                 left =
                     a.Action.Passive ? Ready(blue.Weapon, time * 2.56f)
-                    : a.Action.Skill == JobSkill.Guard ? Pose.Guard
+                    : a.Action.Skill?.Move == Move.Guard ? Pose.Guard
                     : t < -.34f || t > .32f ? Pose.Guard
                     : Pose.Raise;
                 if (a.Action.Self)

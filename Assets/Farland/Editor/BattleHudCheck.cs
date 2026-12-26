@@ -11,7 +11,12 @@ public static partial class BattleCheck
     {
         // Walking mushroom's spell has intelligence 10 and a 190% multiplier.
         var spell = new Duel(
-            new PlayerStats(Job.Apprentice, 0, new JobProgress(Job.Apprentice, 110, 48)),
+            new PlayerStats(
+                Job.Apprentice,
+                0,
+                new JobProgress(Job.Apprentice, 110, 48),
+                subAbility: JobAbility.Parry
+            ),
             new Loadout(),
             Opponent.Find(Species.Mushroom),
             1231
@@ -310,7 +315,8 @@ public static partial class BattleCheck
             || panel.resolvedStyle.display != DisplayStyle.Flex
             || root.Q<Label>("rewardGold").text != $"+{foe.Gold} G"
             || root.Q<Label>("rewardJob").text != $"ジョブPT +{foe.JobPoints}"
-            || root.Q<Label>("rewardExp").text != $"+{foe.Experience} EXP"
+            || root.Q<Label>("rewardExp").text
+                != $"+{screen.ReplayStart.BattleExperience(foe.Experience)} EXP"
             || root.Q<Label>("info").text != "勝利！"
             || rect.yMax > head.y
             || rect.xMin > head.x
@@ -475,11 +481,11 @@ public static partial class BattleCheck
         Press("next");
         yield return null;
         if (
-            screen.Player.Experience != initialXp + 10
+            screen.Player.Experience != initialXp + 11
             || Value("wallet") != $"{initialGold + 16:N0} G"
             || screen.CurrentHp != 75
             || !Value("townMessage").Contains("1 勝")
-            || !Value("townMessage").Contains("10 EXP")
+            || !Value("townMessage").Contains("11 EXP")
         )
             throw new Exception("Fleeing changed a previous win");
         Debug.Log("Fixed duel escape retry and field escape after a win checks passed");

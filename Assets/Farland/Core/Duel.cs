@@ -121,8 +121,9 @@ namespace Farland.Core
         public int GuardTurns { get; private set; }
         public int BreakTurns { get; private set; }
         public int PoisonTurns { get; private set; }
+        public int GuardPercent { get; private set; } = CombatStats.GuardPercent;
         public int HeroDefense =>
-            CombatStats.Shift(Combat.Hero.Defense, GuardTurns > 0 ? CombatStats.GuardPercent : 100);
+            CombatStats.Shift(Combat.Hero.Defense, GuardTurns > 0 ? GuardPercent : 100);
         public int RivalDefense =>
             CombatStats.Shift(Combat.Rival.Defense, BreakTurns > 0 ? CombatStats.BreakPercent : 100);
 
@@ -262,9 +263,20 @@ namespace Farland.Core
             return rolls.Below(100) < rate ? DebuffResult.Applied : DebuffResult.Resisted;
         }
 
+        JobSkill LearnedSkill(Move move)
+        {
+            // Strong Blow has its own damage and branch logic.
+            if (move is Move.Slash or Move.Flee or Move.StrongBlow)
+                return null;
+            for (int i = 0; i < Skills.Count; i++)
+                if (Skills[i].Move == move)
+                    return Skills[i];
+            return null;
+        }
+
         public int EffectRate(Move move) =>
             CombatStats.DebuffRate(
-                move == Move.WeakPoint ? 100 : 30,
+                move == Move.WeakPoint ? 100 : LearnedSkill(move)?.PoisonRate ?? 30,
                 Combat.Hero.Mystery,
                 Combat.Rival.Mystery
             );
@@ -277,9 +289,8 @@ namespace Farland.Core
                 return true;
             if (move == Move.StrongBlow)
                 return CanStrongBlow;
-            var skill = Career?.FindSkill(move);
+            var skill = LearnedSkill(move);
             return skill != null
-                && Player.Knows(skill)
                 && Charge == StrongBlowCharges
                 && Mana >= skill.ManaCost(Player)
                 && (move != Move.Heal || Hero < Player.MaxHp)
@@ -368,7 +379,7 @@ namespace Farland.Core
             }
             if (move != Move.Flee)
             {
-                var skill = Career?.FindSkill(move);
+                var skill = LearnedSkill(move);
                 if (skill != null)
                     Mana -= skill.ManaCost(Player);
                 if (move == Move.StrongBlow)
@@ -506,6 +517,8 @@ namespace Farland.Core
                 skill,
                 BreakTurns > 0 ? CombatStats.BreakPercent : 100
             );
+            if (trigger == Trigger.Counter)
+                damage = damage * Player.Active(JobAbility.Counter).CounterPower / 100;
             damage = CombatStats.ApplyWeaken(damage, HeroWeakenTurns);
             var debuff = DebuffResult.None;
             if (move == Move.StrongBlow)
@@ -533,7 +546,11 @@ namespace Farland.Core
                 }
             }
             else if (move == Move.ShieldBash)
+            {
+                if (GuardTurns == 0)
+                    GuardPercent = CombatStats.GuardPercent;
                 GuardTurns = Math.Max(1, GuardTurns);
+            }
             else if (move is Move.WeakPoint or Move.PoisonBlade)
             {
                 debuff = RollDebuff(EffectRate(move), damage, Rival);
@@ -568,11 +585,14 @@ namespace Farland.Core
         {
             int hp = 0,
                 mp = 0;
-            if (skill == JobSkill.Guard)
+            if (skill.Move == Move.Guard)
+            {
                 GuardTurns = 3;
-            if (skill == JobSkill.Heal)
+                GuardPercent = 100 + skill.Power;
+            }
+            if (skill.Move == Move.Heal)
                 hp = Math.Min(Player.MaxHp - Hero, Math.Max(1, Combat.Faith * skill.Power / 100));
-            if (skill == JobSkill.Focus)
+            if (skill.Move == Move.Focus)
                 mp = Math.Min(Player.MaxMp - Mana, Math.Max(1, Player.MaxMp * skill.Power / 100));
             strikes.Add(
                 new Strike(false, true, Hero, 0, skill: skill, restoreHp: hp, restoreMp: mp)
@@ -598,7 +618,7 @@ namespace Farland.Core
                 true,
                 heavy,
                 out bool critical,
-                defensePercent: GuardTurns > 0 ? CombatStats.GuardPercent : 100
+                defensePercent: GuardTurns > 0 ? GuardPercent : 100
             );
             damage = CombatStats.ApplyWeaken(damage, RivalWeakenTurns);
             bool parried = damage > 0 && Proc(JobAbility.Parry);
@@ -636,7 +656,7 @@ namespace Farland.Core
             int Gain(int missing, int max, int rate) =>
                 missing > 0 && rate > 0 ? Math.Min(missing, rolls.Below(max * rate / 100 + 1)) : 0;
             int hp = Gain(Player.MaxHp - Hero, Player.MaxHp, Player.Effect(JobAbility.Regen));
-            int mp = Gain(Player.MaxMp - Mana, Player.MaxMp, Player.Training.PrayerRate);
+            int mp = Gain(Player.MaxMp - Mana, Player.MaxMp, Player.PrayerRate);
             if (hp + mp == 0)
                 return;
             strikes.Add(

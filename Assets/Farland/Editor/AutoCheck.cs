@@ -421,7 +421,8 @@ public static partial class BattleCheck
                 || screen.CurrentHp != reference.Hero
                 || screen.CurrentMp != reference.Mana
                 || screen.ReplayInventory.Gold != funds + foe.Gold
-                || screen.Player.Experience != before.Experience + foe.Experience
+                || screen.Player.Experience
+                    != before.Experience + before.BattleExperience(foe.Experience)
                 || screen.Player.Training.Earned != before.Training.Earned + foe.JobPoints
             )
                 throw new Exception(

@@ -96,6 +96,7 @@ namespace Farland.Presentation
             armor,
             accessory,
             job,
+            sub_ability,
             xp,
             hp,
             mp;
@@ -149,6 +150,7 @@ namespace Farland.Presentation
                 armor = (ItemId)s.armor,
                 accessory = (ItemId)s.accessory,
                 profession = (Job)s.job,
+                subAbilityId = s.sub_ability,
                 experience = s.xp,
                 currentTown = string.IsNullOrEmpty(s.town) ? null : s.town,
                 playerName = s.registered ? s.player_name : null,
@@ -263,7 +265,7 @@ namespace Farland.Presentation
                 $"{playerName}|{(int)allegiance}|{(int)personalElement}|{iconId}|{gold}|{currentTown ?? TownLayout.Start}|"
             );
             text.Append(
-                $"{(int)weapon}|{(int)armor}|{(int)accessory}|{(int)profession}|{experience}|{CurrentHp}|{CurrentMp}|"
+                $"{(int)weapon}|{(int)armor}|{(int)accessory}|{(int)profession}|{subAbilityId}|{experience}|{CurrentHp}|{CurrentMp}|"
             );
             text.Append(
                 string.Join(

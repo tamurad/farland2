@@ -3,165 +3,7 @@ using System.Collections.Generic;
 
 namespace Farland.Core
 {
-    // IDs are job * 10 + slot. A save records learned slots for each profession.
-    // Slots 1-4 of the advanced jobs held small stat-up passives that were retired.
-    // Their bits stay unused; the catalog rebuild refunds what old saves paid.
-    // Skills are bought like passives. An advanced job may also buy Strong Blow if the
-    // apprentice never learned it; those entries use IDs job * 100 + 5 and slot 10.
-    public sealed class JobAbility
-    {
-        public readonly int Id,
-            Cost,
-            Bonus;
-        public readonly string Name,
-            Description;
-        public readonly Job Profession;
-        // A battle technique learned by this purchase, or null for a passive.
-        public readonly JobSkill Skill;
-        internal readonly int Bit;
-        public bool Technique => Skill != null;
-
-        JobAbility(
-            int id,
-            string name,
-            int cost,
-            int bonus = 0,
-            string description = null,
-            JobSkill skill = null,
-            Job? job = null,
-            int slot = 0
-        )
-        {
-            Id = id;
-            Name = name;
-            Description = description;
-            Cost = cost;
-            Bonus = bonus;
-            Skill = skill;
-            Profession = job ?? (Job)(id / 10);
-            Bit = 1 << ((slot > 0 ? slot : id % 10) - 1);
-        }
-
-        // The learned bits of one job from the ability IDs the server stores.
-        public static int MaskOf(Job job, IEnumerable<int> ids)
-        {
-            int mask = 0;
-            foreach (int id in ids)
-                foreach (var ability in All)
-                    if (ability.Id == id && ability.Profession == job)
-                        mask |= ability.Bit;
-            return mask;
-        }
-
-        static JobAbility Learn(int id, JobSkill skill, int cost) =>
-            new(id, skill.Name, cost, skill: skill);
-
-        // An advanced job's own copy of Strong Blow, paid for with that job's points.
-        static JobAbility LateStrongBlow(Job job) =>
-            new(
-                (int)job * 100 + 5,
-                JobSkill.StrongBlow.Name,
-                10,
-                skill: JobSkill.StrongBlow,
-                job: job,
-                slot: 10
-            );
-
-        // Do not reuse the four retired apprentice bits. Old purchases are refunded
-        // when the catalog rebuilds Spent, without changing lifetime wins.
-        public static readonly JobAbility StrongBlow = new(5, "強打", 10, skill: JobSkill.StrongBlow);
-        public static readonly JobAbility Parry = new(
-            6,
-            "パリィ",
-            100,
-            bonus: 5,
-            description: "敵の攻撃が命中したとき、5%の確率でダメージと弱体を防ぐ。"
-        );
-
-        // An advanced job's passive costs about three times its skills (100 PT), the
-        // same 300 as the previous game's first-tier abilities. Parry stays at 100 PT.
-        public const int PassiveCost = 300;
-
-        public static readonly JobAbility Counter = new(
-            15,
-            "反撃",
-            PassiveCost,
-            bonus: 15,
-            description: "攻撃を受けると15%で反撃。"
-        );
-        public static readonly JobAbility FirstStrike = new(
-            25,
-            "先制",
-            PassiveCost,
-            bonus: 15,
-            description: "戦闘開始時、先攻になる確率+15%。"
-        );
-        public static readonly JobAbility Dodge = new(
-            26,
-            "見切り",
-            PassiveCost,
-            bonus: 10,
-            description: "命中した攻撃をさらに10%で回避。"
-        );
-        public static readonly JobAbility Concentration = new(
-            35,
-            "詠唱集中",
-            PassiveCost,
-            bonus: 15,
-            description: "魔法の消費MPを15%軽減。"
-        );
-        public static readonly JobAbility Regen = new(
-            45,
-            "自動回復",
-            PassiveCost,
-            bonus: 3,
-            description: "毎ターン最大HPの0〜3%を回復。"
-        );
-        public static readonly JobAbility Prayer = new(
-            46,
-            "祈祷",
-            PassiveCost,
-            bonus: 3,
-            description: "知力・信仰+3%。毎ターンMPが0〜3%回復。"
-        );
-
-        // Like the previous game's mastery costs, a price depends on the job tier, not on
-        // small gaps between skills: every skill of one tier costs the same. The previous
-        // game gave each lower job its four skills as one set, and its first-tier
-        // abilities (Counter, First Strike...) all cost the same 300 mastery.
-        // Apprentice tier (Strong Blow): 10 PT. Advanced jobs: 100 PT, and their passives
-        // three times that. Reference for jobs added later: about 500 PT one tier up.
-        public static readonly IReadOnlyList<JobAbility> All = Array.AsReadOnly(
-            new JobAbility[]
-            {
-                StrongBlow,
-                Parry,
-                LateStrongBlow(Job.Warrior),
-                Learn(16, JobSkill.Focus, 100),
-                Learn(17, JobSkill.Guard, 100),
-                Learn(18, JobSkill.ShieldBash, 100),
-                Learn(19, JobSkill.PowerAttack, 100),
-                LateStrongBlow(Job.Thief),
-                Learn(27, JobSkill.WeakPoint, 100),
-                Learn(28, JobSkill.QuickAttack, 100),
-                Learn(29, JobSkill.PoisonBlade, 100),
-                LateStrongBlow(Job.Priest),
-                Learn(47, JobSkill.Guard, 100),
-                Learn(48, JobSkill.Heal, 100),
-                LateStrongBlow(Job.Mage),
-                Learn(36, JobSkill.Fireball, 100),
-                Learn(37, JobSkill.Blizzard, 100),
-                Counter,
-                FirstStrike,
-                Dodge,
-                Concentration,
-                Regen,
-                Prayer,
-            }
-        );
-    }
-
-    // A promotion changes the display name only. The job ID still owns all training.
+    // A promotion changes the title, main passive and purchase eligibility. The job ID still owns all training.
     public readonly struct JobRank
     {
         public readonly int RequiredPoints;
@@ -212,24 +54,37 @@ namespace Farland.Core
             Spent,
             Drilled,
             LegacyPurchases;
+
         // The apprentice's own Strong Blow, or the copy an advanced job bought.
         public bool KnowsStrongBlow => Knows(JobSkill.StrongBlow);
 
         public bool Knows(JobSkill skill)
         {
-            if (Learned == 0)
+            if (skill == null || Learned == 0)
                 return false;
             for (int i = 0; i < JobAbility.All.Count; i++)
-                if (JobAbility.All[i].Skill == skill && Has(JobAbility.All[i]))
+            {
+                var ability = JobAbility.All[i];
+                if (ability.Skill == skill && Has(ability))
                     return true;
+            }
             return false;
         }
+
+        // Owning a main ability lets it be equipped in another profession.
+        // The main effect itself is determined by earned points, never by spending.
+        public JobAbility Main => JobAbility.MainOf(Profession).AtLevel(Level);
+
+        public JobAbility Highest(JobAbility root)
+        {
+            if (!Has(root))
+                return null;
+            while (root.Next != null && Has(root.Next))
+                root = root.Next;
+            return root;
+        }
+
         public int ParryRate => Has(JobAbility.Parry) ? JobAbility.Parry.Bonus : 0;
-
-        public int Effect(JobAbility ability) => Has(ability) ? ability.Bonus : 0;
-
-        public int PrayerRate => Effect(JobAbility.Prayer);
-        public int ManaDiscount => Effect(JobAbility.Concentration);
         public int Available => Earned - Spent;
         public int Level
         {
@@ -246,7 +101,13 @@ namespace Farland.Core
         public bool IsMaxLevel => Level == JobRank.All.Count;
         public int ToNext => IsMaxLevel ? 0 : JobRank.All[Level].RequiredPoints - Earned;
 
-        public JobProgress(Job profession, int earned, int learned, int legacyPurchases = 0, int drilled = 0)
+        public JobProgress(
+            Job profession,
+            int earned,
+            int learned,
+            int legacyPurchases = 0,
+            int drilled = 0
+        )
         {
             Profession = profession;
             Earned = Math.Max(0, earned);
@@ -264,6 +125,7 @@ namespace Farland.Core
                     ability.Profession != profession
                     || (learned & ability.Bit) == 0
                     || (Learned & ability.Bit) != 0
+                    || !MeetsRank(ability)
                 )
                     continue;
                 // Only already purchased apprentice abilities retain their original price.
@@ -281,28 +143,31 @@ namespace Farland.Core
         }
 
         public bool Has(JobAbility ability) =>
-            ability.Profession == Profession && (Learned & ability.Bit) != 0;
+            ability != null && ability.Profession == Profession && (Learned & ability.Bit) != 0;
+
+        public bool MeetsRank(JobAbility ability) =>
+            ability != null
+            && ability.Profession == Profession
+            && ability.Level <= Level
+            && (ability.Previous == null || Has(ability.Previous));
 
         public bool CanLearn(JobAbility ability) =>
-            ability.Profession == Profession && !Has(ability) && Available >= ability.Cost;
+            MeetsRank(ability) && !Has(ability) && Available >= ability.Cost;
 
         public bool TryLearn(int abilityId, out JobProgress next)
         {
             next = this;
-            foreach (var ability in JobAbility.All)
-            {
-                if (ability.Id != abilityId || !CanLearn(ability))
-                    continue;
-                next = new JobProgress(
-                    Profession,
-                    Earned,
-                    Learned | ability.Bit,
-                    LegacyPurchases,
-                    Drilled
-                );
-                return true;
-            }
-            return false;
+            var ability = JobAbility.Find(abilityId);
+            if (!CanLearn(ability))
+                return false;
+            next = new JobProgress(
+                Profession,
+                Earned,
+                Learned | ability.Bit,
+                LegacyPurchases,
+                Drilled
+            );
+            return true;
         }
 
         public static int WinsFor(int points, int reward)

@@ -23,8 +23,10 @@ namespace Farland.Core
         public readonly Job Profession;
         public readonly int Experience;
         public readonly JobProgress Training;
-        // The apprentice record while in an advanced job. Its techniques and abilities
-        // stay usable after a job change. Empty for the apprentice itself.
+
+        // An advanced job may keep Strong Blow. Passives require one equipped slot.
+        public readonly JobAbility SubAbility;
+        public JobAbility MainAbility => Training.Main;
         public readonly JobProgress Foundation;
         public readonly Element PersonalElement;
         public int Level => 1 + Experience / ExpPerLevel;
@@ -51,7 +53,8 @@ namespace Farland.Core
             Element personalElement = Element.Neutral,
             UnitStats levelOne = default,
             JobProgress foundation = default,
-            UnitStats caps = default
+            UnitStats caps = default,
+            JobAbility subAbility = null
         )
         {
             this.caps = caps;
@@ -66,15 +69,32 @@ namespace Farland.Core
                 Profession != Job.Apprentice && foundation.Profession == Job.Apprentice
                     ? foundation
                     : default;
+            SubAbility =
+                subAbility is { Technique: false }
+                && subAbility.Root != JobAbility.MainOf(Profession)
+                    ? subAbility
+                    : null;
             Experience = Math.Min(ExpCap, Math.Max(0, experience));
         }
 
-        // Advanced jobs keep the apprentice's techniques and abilities.
+        // Only the active main and equipped sub can contribute passive effects.
         public bool KnowsStrongBlow => Training.KnowsStrongBlow || Foundation.KnowsStrongBlow;
-        public int ParryRate => Math.Max(Training.ParryRate, Foundation.ParryRate);
 
-        public int Effect(JobAbility ability) =>
-            Math.Max(Training.Effect(ability), Foundation.Effect(ability));
+        public JobAbility Active(JobAbility root) =>
+            root == JobAbility.MainOf(Profession) ? MainAbility
+            : SubAbility?.Root == root ? SubAbility
+            : null;
+
+        public int Effect(JobAbility root) => Active(root)?.Bonus ?? 0;
+
+        public int ParryRate => Effect(JobAbility.Parry);
+        public int ManaDiscount => Effect(JobAbility.Concentration);
+        public int PrayerRate => Effect(JobAbility.Prayer);
+        public int ExperienceBonus => Effect(JobAbility.Experience);
+
+        // Use the rank at the start of this fight, then round the bonus once.
+        public int BattleExperience(int amount) =>
+            (int)Math.Min(ExpCap - Experience, ((long)amount * (100 + ExperienceBonus) + 50) / 100);
 
         public bool Knows(JobSkill skill) =>
             skill == JobSkill.StrongBlow ? KnowsStrongBlow : Training.Knows(skill);
@@ -89,8 +109,12 @@ namespace Farland.Core
                     list.Add(JobSkill.StrongBlow);
                 if (JobChange.For(Profession) is { } career)
                     foreach (var skill in career.Skills)
-                        if (Training.Knows(skill))
-                            list.Add(skill);
+                    foreach (var ability in JobAbility.Roots)
+                        if (ability.Skill == skill && Training.Highest(ability) is { } best)
+                        {
+                            list.Add(best.Skill);
+                            break;
+                        }
                 return list;
             }
         }
@@ -98,11 +122,24 @@ namespace Farland.Core
         // An advanced job learns its skills and abilities only after Strong Blow, the
         // skill of the job below it. Without it, the job may buy its own Strong Blow.
         public bool Prerequisite(JobAbility ability) =>
-            Profession == Job.Apprentice
-            || (ability.Skill == JobSkill.StrongBlow ? !KnowsStrongBlow : KnowsStrongBlow);
+            Training.MeetsRank(ability)
+            && (
+                Profession == Job.Apprentice
+                || (ability.Skill == JobSkill.StrongBlow ? !KnowsStrongBlow : KnowsStrongBlow)
+            );
+
+        // There is no job change back to Apprentice. Former apprentices can
+        // spend that record's remaining points on the portable EXP line only.
+        public JobProgress PurchaseRecord(JobAbility ability) =>
+            Profession != Job.Apprentice && ability?.Root == JobAbility.Experience
+                ? Foundation
+                : Training;
 
         public bool CanLearn(JobAbility ability) =>
-            Training.CanLearn(ability) && Prerequisite(ability);
+            PurchaseRecord(ability).CanLearn(ability)
+            && (
+                ability.Root == JobAbility.Experience || (Offers(ability) && Prerequisite(ability))
+            );
 
         // Abilities this job can see. A bought-elsewhere Strong Blow hides the copy.
         public bool Offers(JobAbility ability) =>
@@ -115,7 +152,16 @@ namespace Farland.Core
             );
 
         public PlayerStats WithTraining(JobProgress training) =>
-            new(Profession, Experience, training, PersonalElement, origin, Foundation, caps);
+            new(
+                Profession,
+                Experience,
+                training,
+                PersonalElement,
+                origin,
+                Foundation,
+                caps,
+                SubAbility
+            );
 
         public PlayerStats Gain(int amount)
         {
@@ -128,7 +174,8 @@ namespace Farland.Core
                 PersonalElement,
                 origin,
                 Foundation,
-                caps
+                caps,
+                SubAbility
             );
         }
 
@@ -178,8 +225,8 @@ namespace Farland.Core
             );
         public int Attack => RawAttack;
         public int Defense => RawDefense;
-        public int Intelligence => RawIntelligence + RawIntelligence * Training.PrayerRate / 100;
-        public int Faith => RawFaith + RawFaith * Training.PrayerRate / 100;
+        public int Intelligence => RawIntelligence + RawIntelligence * PrayerRate / 100;
+        public int Faith => RawFaith + RawFaith * PrayerRate / 100;
         public int Mystery => RawMystery;
         public int Speed => RawSpeed;
 

@@ -95,18 +95,20 @@ public static class MasterExport
             .ToList();
         total += Write(
             "town",
-            towns.Select(t => new object[]
-            {
-                t.name,
-                t.title,
-                t.subtitle,
-                Text(t.guide.background),
-                Text(t.guide.features),
-                Text(t.guide.residents),
-                Text(t.guide.specialty),
-                Text(t.guide.products),
-                (int)t.Element,
-            })
+            towns.Select(t =>
+                new object[]
+                {
+                    t.name,
+                    t.title,
+                    t.subtitle,
+                    Text(t.guide.background),
+                    Text(t.guide.features),
+                    Text(t.guide.residents),
+                    Text(t.guide.specialty),
+                    Text(t.guide.products),
+                    (int)t.Element,
+                }
+            )
         );
         total += Write(
             "facility",
@@ -136,37 +138,38 @@ public static class MasterExport
             // Species zero remains a stable, fixed opponent for historical replays.
             Opponent
                 .Monsters.Prepend(
-                    Opponent.Pursuer(Element.Neutral, CombatStats.DefaultRivalSpeed, CombatStats.DefaultRivalMystery)
+                    Opponent.Pursuer(
+                        Element.Neutral,
+                        CombatStats.DefaultRivalSpeed,
+                        CombatStats.DefaultRivalMystery
+                    )
                 )
-                .Select(o => new object[]
-            {
-                (int)o.Kind,
-                o.Name,
-                Text(o.Skill),
-                o.Level,
-                o.JobPoints,
-            })
+                .Select(o =>
+                    new object[] { (int)o.Kind, o.Name, Text(o.Skill), o.Level, o.JobPoints }
+                )
         );
 
         var skills = JobAbility
-            .All.Where(a => a.Skill != null)
+            .Roots.Where(a => a.Skill != null)
             .Select(a => a.Skill)
             .Distinct()
             .ToList();
         total += Write(
             "skill",
-            skills.Select(s => new object[]
-            {
-                Code(s.Move),
-                s.Name,
-                s.Description,
-                s.Kind.ToString().ToLowerInvariant(),
-                (int)s.Element,
-                s.ManaPercent,
-                s.Power,
-                s == JobSkill.StrongBlow ? JobSkill.DoubleBlowName : null,
-                s == JobSkill.StrongBlow ? JobSkill.DoubleBlowRate : 0,
-            })
+            skills.Select(s =>
+                new object[]
+                {
+                    Code(s.Move),
+                    s.Name,
+                    s.Description,
+                    s.Kind.ToString().ToLowerInvariant(),
+                    (int)s.Element,
+                    s.ManaPercent,
+                    s.Power,
+                    s == JobSkill.StrongBlow ? JobSkill.DoubleBlowName : null,
+                    s == JobSkill.StrongBlow ? JobSkill.DoubleBlowRate : 0,
+                }
+            )
         );
 
         var jobs = (Job[])Enum.GetValues(typeof(Job));
@@ -175,7 +178,7 @@ public static class MasterExport
             jobs.Select(j =>
             {
                 var choice = JobChange.Choices.FirstOrDefault(c => c.Job == j);
-                var bonus = choice?.Bonus;
+                var bonus = choice?.BonusAt(1);
                 return new object[]
                 {
                     (int)j,
@@ -204,8 +207,27 @@ public static class MasterExport
         static object[] Values(UnitStats s) =>
             new object[]
             {
-                s.MaxHp, s.MaxMp, s.Attack, s.Defense, s.Speed, s.Intelligence, s.Faith, s.Mystery,
+                s.MaxHp,
+                s.MaxMp,
+                s.Attack,
+                s.Defense,
+                s.Speed,
+                s.Intelligence,
+                s.Faith,
+                s.Mystery,
             };
+        total += Write(
+            "job_change_bonus",
+            JobChange.Choices.SelectMany(c =>
+                JobRank.All.Select(
+                    (_, i) =>
+                        Values(c.BonusAt(i + 1))
+                            .Prepend((object)(i + 1))
+                            .Prepend((int)c.Job)
+                            .ToArray()
+                )
+            )
+        );
         total += Write(
             "job_drill",
             jobs.Select(j => Drill.Gain(j).Prepend((int)j).Cast<object>().ToArray())
@@ -215,7 +237,9 @@ public static class MasterExport
         for (var caps = JobChange.Limits; !caps.Equals(Drill.Highest); )
             foreach (var j in jobs)
             {
-                prices.Add(new object[] { $"({string.Join(",", Values(caps))})", Drill.Cost(caps) });
+                prices.Add(
+                    new object[] { $"({string.Join(",", Values(caps))})", Drill.Cost(caps) }
+                );
                 caps = Drill.Raise(caps, j);
             }
         total += Write("drill_cost", prices);
@@ -226,55 +250,130 @@ public static class MasterExport
             )
         );
 
+        string Stat(JobAbility a)
+        {
+            if (a.Skill == JobSkill.StrongBlow)
+                return "strong_blow";
+            if (a.Technique)
+                return "skill";
+            if (a.Root == JobAbility.Experience)
+                return "experience";
+            if (a.Root == JobAbility.Parry)
+                return "parry";
+            if (a.Root == JobAbility.Counter)
+                return "counter";
+            if (a.Root == JobAbility.FirstStrike)
+                return "first";
+            if (a.Root == JobAbility.Dodge)
+                return "dodge";
+            if (a.Root == JobAbility.Concentration)
+                return "discount";
+            if (a.Root == JobAbility.Regen)
+                return "regen";
+            if (a.Root == JobAbility.Prayer)
+                return "prayer";
+            throw new ArgumentOutOfRangeException(nameof(a));
+        }
+
+        total += Write(
+            "skill_rank",
+            JobAbility
+                .All.Where(a => a.Technique && a.Level > 1)
+                .GroupBy(a => (a.Skill.Move, a.Level))
+                .Select(g =>
+                {
+                    var first = g.First();
+                    var s = first.Skill;
+                    if (
+                        g.Any(a =>
+                            a.Name != s.Name
+                            || a.Skill.Power != s.Power
+                            || a.Skill.ManaPercent != s.ManaPercent
+                            || a.Skill.PoisonRate != s.PoisonRate
+                            || a.Skill.Description != s.Description
+                        )
+                    )
+                        throw new InvalidOperationException("Conflicting skill ranks " + s.Name);
+                    return new object[]
+                    {
+                        Code(s.Move),
+                        first.Level,
+                        s.Name,
+                        s.Description,
+                        s.ManaPercent,
+                        s.Power,
+                        s.PoisonRate,
+                    };
+                })
+        );
         total += Write(
             "ability",
-            JobAbility.All.Select(a => new object[]
-            {
-                a.Id,
-                a.Name,
-                // A skill purchase shows the skill's own text (game.skill).
-                a.Skill != null ? null : a.Description,
-            })
+            JobAbility.All.Select(a =>
+                new object[]
+                {
+                    a.Id,
+                    a.Name,
+                    // A skill purchase shows the skill's own text (game.skill).
+                    a.Skill != null
+                        ? null
+                        : a.Description,
+                    (int)a.Profession,
+                    a.Cost,
+                    Stat(a),
+                    a.Technique ? 1 : a.Bonus,
+                    a.Skill == null ? null : Code(a.Skill.Move),
+                    a.Level,
+                    a.Previous?.Id,
+                    a.IsMain,
+                    a.CounterPower,
+                }
+            )
         );
 
         var quests = Resources.Load<QuestCatalog>("QuestCatalog");
         total += Write(
             "hunt",
-            quests.hunts.Select(h => new object[]
-            {
-                h.id,
-                h.title,
-                Text(h.brief),
-                Text(h.completed),
-                h.starterLevel,
-                h.routeId,
-                (int)h.target,
-                h.gold,
-                Text(h.prerequisite),
-            })
+            quests.hunts.Select(h =>
+                new object[]
+                {
+                    h.id,
+                    h.title,
+                    Text(h.brief),
+                    Text(h.completed),
+                    h.starterLevel,
+                    h.routeId,
+                    (int)h.target,
+                    h.gold,
+                    Text(h.prerequisite),
+                }
+            )
         );
         var fields = TownLayout.Load(TownLayout.Start).Fields.ToArray();
         total += Write(
             "field_pool",
-            fields.Select(f => new object[]
-            {
-                f.routeId,
-                f.title,
-                Text(f.requiredQuest),
-                f.jobPoints,
-                "{" + string.Join(",", f.monsters.Select(kind => (int)kind)) + "}",
-            })
+            fields.Select(f =>
+                new object[]
+                {
+                    f.routeId,
+                    f.title,
+                    Text(f.requiredQuest),
+                    f.jobPoints,
+                    "{" + string.Join(",", f.monsters.Select(kind => (int)kind)) + "}",
+                }
+            )
         );
         // Special monsters' odds per field, from the top ticket down (game.special_rate).
         total += Write(
             "special_rate",
-            fields.Select(f => f.routeId).SelectMany(area =>
-                new[]
-                {
-                    new object[] { area, (int)Species.StarStag, FieldLayout.StagTickets, 1 },
-                    new object[] { area, (int)Species.Mimic, FieldLayout.MimicTickets, 2 },
-                }
-            )
+            fields
+                .Select(f => f.routeId)
+                .SelectMany(area =>
+                    new[]
+                    {
+                        new object[] { area, (int)Species.StarStag, FieldLayout.StagTickets, 1 },
+                        new object[] { area, (int)Species.Mimic, FieldLayout.MimicTickets, 2 },
+                    }
+                )
         );
         return total;
     }

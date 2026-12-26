@@ -115,6 +115,7 @@
           <ui:Label name="jobArrow" text="→"/>
           <ui:Label name="newJobName"/>
         </ui:VisualElement>
+        <ui:Label name="jobMainChange"/>
       </ui:VisualElement>
       <ui:VisualElement name="characterPromotion">
         <ui:VisualElement name="levelHeadline">

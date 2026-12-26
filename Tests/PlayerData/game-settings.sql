@@ -95,7 +95,7 @@ begin
  op:=gen_random_uuid();
  paid:=public.settle(op,1,f.id,array[acts]);
  assert paid=public.settle(op,1,f.id,array[acts]);
- assert paid @> '{"level":2,"reward":160,"xp":100,"job_gain":10,"battles":1}';
+ assert paid @> '{"level":2,"reward":160,"xp":105,"job_gain":10,"battles":1}';
  assert public.load()#>>'{stamina,current}'='99';
  assert public.load()->'journey' @> '{"battle_count":10,"pity":10,"dry":10}';
  assert public.bestiary()#>>'{sections,0,entries,0,defeats}'='1';

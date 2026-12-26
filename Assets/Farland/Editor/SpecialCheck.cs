@@ -216,7 +216,7 @@ public static partial class BattleCheck
             CheckRewardAudio(true);
             if (
                 Value("levelChange") != (mimic ? "Lv. 1 → 2" : "Lv. 2 → 12")
-                || screen.Player.Experience != (mimic ? 100 : 1100)
+                || screen.Player.Experience != (mimic ? 105 : 1155)
                 || screen.Player.Training.Earned != initialEarned + n + 1
                 || screen.CurrentHp != expected.Hero
                 || screen.CurrentMp != expected.Mana
@@ -308,7 +308,7 @@ public static partial class BattleCheck
             yield return null;
             if (
                 Value("wallet") != $"{gold:N0} G"
-                || screen.Player.Experience != 1100
+                || screen.Player.Experience != 1155
                 || screen.Player.Training.Earned != initialEarned + 2
             )
                 throw new Exception("Escape awarded bounty");
@@ -322,7 +322,7 @@ public static partial class BattleCheck
         if (arena.Introducing || root.Q("arrival").resolvedStyle.display != DisplayStyle.None)
             throw new Exception("Special effect leaked to ordinary encounter");
         Debug.Log(
-            $"Special checks passed: {gold} G wallet, 1100 EXP, 2 job PT, instant escape, weapons={weapons}"
+            $"Special checks passed: {gold} G wallet, 1155 EXP, 2 job PT, instant escape, weapons={weapons}"
         );
     }
 }

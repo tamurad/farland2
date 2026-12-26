@@ -356,11 +356,13 @@ public static partial class BattleCheck
                     yield return f;
                 beforePurchase = TownInventory.TestSnapshot;
                 if (
-                    Bag().Stats.Experience != 1128
+                    Bag().Stats.Experience != 1186
                     || Bag().Gold != 543
                     || Bag().Owns(ItemId.PetalSword)
                 )
-                    throw new Exception("Unexpected auto-purchase or inn cost " + Bag().Gold);
+                    throw new Exception(
+                        $"Unexpected reward or inn cost {Bag().Gold} G {Bag().Stats.Experience} EXP"
+                    );
                 Press("shop");
                 foreach (
                     var f in WorldViews(
@@ -588,8 +590,10 @@ public static partial class BattleCheck
             yield return f;
         if (!Rival.StartsWith("0 /") || !root.Q<Label>("lessonText").text.Contains("防具"))
             throw new Exception("No windfall guidance after the mimic");
-        if (Bag().Gold != 25047 || Bag().Stats.Experience != 1238)
-            throw new Exception("Wrong rewards after mimic " + Bag().Gold);
+        if (Bag().Gold != 25047 || Bag().Stats.Experience != 1302)
+            throw new Exception(
+                $"Wrong rewards after mimic {Bag().Gold} G {Bag().Stats.Experience} EXP"
+            );
         var town = TownLayout.Load(screen.CurrentTown);
         var mine = town.HuntField;
         var quest = town.quests.Find(mine.requiredQuest);
@@ -725,7 +729,9 @@ public static partial class BattleCheck
             !Bag().Unlocked(mine)
             || Bag().HuntStatus(quest.id) != HuntState.Cleared
             || Bag().Gold != entrance + quest.gold
-            || screen.Player.Experience != initialXp + Opponent.Find(quest.target).Experience
+            || screen.Player.Experience
+                != initialXp
+                    + screen.ReplayStart.BattleExperience(Opponent.Find(quest.target).Experience)
             || screen.Player.Training.Earned != initialJobs + 1
             || root.Q("continue").resolvedStyle.display != DisplayStyle.None
             || !root.Q<Label>("info").text.Contains("解放")

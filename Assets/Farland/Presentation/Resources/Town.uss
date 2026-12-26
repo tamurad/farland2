@@ -247,9 +247,10 @@
     align-items: center;
 }
 #statusPortrait { flex-grow: 1; flex-basis: 0; align-self: stretch; }
-#profile { width: 47%; padding: 18px 36px 20px 12px; align-items: stretch; }
+#profile { width: 47%; padding: 8px 36px 10px 12px; align-items: stretch; }
 #statusTitle { -unity-text-align: middle-center; font-size: 24px; color: #ffdf9d; letter-spacing: 5px; }
 #statusRail { height: 26px; }
+#profile #statusRail { height: 18px; }
 #statusName { -unity-text-align: middle-center; font-size: 45px; color: #fff6df; letter-spacing: 3px; }
 #town #statusJob { -unity-text-align: middle-center; font-size: 24px; color: #ffdd9f; margin-bottom: 10px; }
 #statusVital, #statusSection, #physicalStats, #mentalStats, #attribute, .wornItem, #statusActions {
@@ -272,7 +273,7 @@
     flex-shrink: 0;
     flex-grow: 1;
 }
-#statusSection { height: 57px; padding: 0 6px; flex-grow: 1; }
+#statusSection { height: 50px; padding: 0 6px; flex-grow: 1; }
 #sectionTitle { font-size: 29px; color: #ffdd97; letter-spacing: 3px; }
 #sectionRule { flex-grow: 1; margin: 3px 16px 0; height: 1px; background-color: #826d49; }
 #sectionNote { font-size: 24px; color: #c9d5ea; }
@@ -281,7 +282,7 @@
 #attributeTitle { font-size: 24px; color: #c1d5f1; }
 #levelGains { flex-direction: row; flex-wrap: wrap; justify-content: center; color: #ffdc90; font-size: 24px; margin-top: 8px; }
 #town #levelGains Label { margin: 0 7px; flex-shrink: 0; }
-.wornItem { height: 64px; padding: 0 12px; font-size: 24px; flex-grow: 1; }
+.wornItem { height: 56px; padding: 0 12px; font-size: 24px; flex-grow: 1; }
 #physicalStats, #equippedWeapon, #equippedAccessory, #statusRates, #statusDefense { background-color: #12233e; }
 #mentalStats, #equippedArmor, #statusAttacks { background-color: #0f1d36; }
 #equippedSlot { width: 128px; font-size: 24px; color: #e6d0a5; }
@@ -291,7 +292,7 @@
 #equippedElement { width: 87px; color: #bfd9f7; font-size: 24px; }
 #equippedEffect { width: 114px; font-size: 24px; }
 #equippedWeight { width: 90px; font-size: 24px; -unity-text-align: middle-right; }
-#statusRates, #statusAttacks, #statusDefense { flex-direction: row; padding: 8px 0; flex-grow: 1; }
+#statusRates, #statusAttacks, #statusDefense { flex-direction: row; padding: 6px 0; flex-grow: 1; }
 #statusBody .metric { justify-content: center; }
 #statusVulnerability { flex-grow: 1.2; }
 #town #statusBestiary {
@@ -302,7 +303,8 @@
 #town #statusBestiary #bookLink { color:#ffdf9f; }
 #statusActions { padding: 12px 22px 20px; flex-shrink: 0; }
 #statusActions Button { flex-grow: 1; flex-basis: 0; height: 76px; }
-.compactStatus #statusHead { min-height: 286px; max-height: 340px; }
+.compactStatus #statusHead { min-height: 268px; max-height: 296px; }
+.compactStatus #profile #statusTitle, .compactStatus #profile #statusRail { display: none; }
 .compactStatus #profile { padding: 2px 34px 4px 12px; }
 .compactStatus #statusTitle { font-size: 24px; }
 .compactStatus #statusRail { height: 17px; }
@@ -336,7 +338,7 @@
 #town #statusActions Button { font-size:25px; }
 #town #statusActions #abilities { border-color:#9ed7cb; color:#c1fff1; background-color:#194454; }
 #trainingPage { flex-grow:1; flex-shrink:0; }
-#jobHead { flex-direction:row; min-height:288px; max-height:480px; flex-grow:2; }
+#jobHead { flex-direction:row; min-height:222px; max-height:338px; flex-grow:2; }
 #jobPortrait { align-self:stretch; flex-grow:1; flex-basis:0; }
 #jobProfile { justify-content:center; align-items:stretch; width:47%; padding:18px 28px 20px 10px; -unity-text-align:middle-center; }
 #jobName { color:#fff6df; font-size:41px; }
@@ -367,18 +369,46 @@
 #town #abilityBook Button.abilityRow.selected { border-color:#f3d494; background-color:#2c3650; border-left-width:5px; padding-left:14px; }
 #town #abilityBook Button.abilityRow:active { background-color:#614633; }
 #abilityTitle { font-size:29px; flex-grow:1; }
-#abilityCost { width:17%; color:#ffd993; font-size:26px; -unity-text-align:middle-right; }
+#abilityCost { width:19%; white-space:normal; letter-spacing:0; color:#ffd993; font-size:26px; -unity-text-align:middle-right; }
 .known #abilityCost { color:#9bf6c5; }
-/* Advanced jobs: skills and abilities wait for Strong Blow, the skill of the job below. */
+/* A locked ability can still be selected to inspect its prerequisites. */
 .locked #abilityCost { color:#e59a86; font-size:24px; }
 #town #abilityBook Button.abilityRow.locked #abilityTitle { color:#9aa4b6; }
 #town #jobInherited { white-space:normal; color:#ffdf98; font-size:24px; margin:0 0 9px; }
 #town #jobNote { -unity-text-align:middle-center; color:#f2dfbf; font-size:24px; padding:2px 18px; white-space:normal; }
+#town #abilitySlots {
+    height:auto; min-height:88px; margin:6px 0 10px; padding:9px 14px;
+    background-color:#122943; border-color:#5f7f8f; letter-spacing:0;
+}
+#town #statusBody #abilitySlots { margin:4px 0 6px; padding:6px 12px; min-height:80px; }
+#town #activeAbilities { flex-grow:1; flex-basis:0; }
+#town #mainAbility, #town #subAbility { white-space:normal; font-size:24px; -unity-text-align:middle-left; color:#ffe4aa; }
+#town #subAbility { color:#a1e5dd; margin-top:3px; }
+#town #editSub { color:#bcf7ff; font-size:25px; margin-left:6px; }
+#town #abilityBook.subBook { width:100%; flex-grow:1; }
+#town #fixedMain, #town #subEmpty { font-size:25px; white-space:normal; padding:12px 16px; color:#ffebbf; background-color:#213454; }
+#town #subEmpty { color:#d5e1ec; }
+#town #masteryRanks { flex-direction:row; margin:0 -3px; }
+#town #masteryRanks .rankButton {
+    flex-grow:1; flex-basis:0; margin:4px 3px; height:56px; font-size:26px;
+    color:#dfecff; border-color:#516c8b; letter-spacing:0;
+}
+#town #masteryRanks .rankButton.rankLocked { color:#92a4bb; background-color:#101c31; }
+#town #masteryRanks .rankButton.selected { color:#ffeabb; background-color:#51412d; border-color:#dbba7d; border-bottom-width:4px; }
+#town #abilityBook Button.abilityRow.passiveRow { flex-grow:0; min-height:106px; max-height:none; letter-spacing:0; }
+#town .passiveRow #techLine { flex-wrap:wrap; }
+#town #previousAbility { font-size:24px; color:#a8e4d5; white-space:normal; -unity-text-align:middle-left; }
+#town .locked #previousAbility { color:#edbe97; }
+#town .compactStatus #abilitySlots { min-height:74px; padding:5px 11px; }
+#town .compactStatus #statusBody #abilitySlots { margin:2px 0 4px; padding:2px 11px; }
 #town #jobNote.acquired { color:#a5ffe6; }
 #town #statusActions #learn { border-color:#eabd77; background-color:#783e23; color:#fff2cf; }
 #town #statusActions #learn:active { background-color:#a7672d; }
 #town #statusActions #learn:disabled { background-color:#172d40; }
-.compactStatus #jobHead { min-height:210px; max-height:299px; }
+.compactStatus #jobHead { min-height:182px; max-height:260px; }
+.compactStatus #jobProfile { padding-top:6px; padding-bottom:8px; }
+#town .compactStatus #jobBalance { margin-top:5px; }
+#town .compactStatus #abilityBook Button.technique { min-height:116px; }
 .compactStatus #abilityBook { padding:14px 24px 10px; }
 #town .compactStatus #abilityBook Button.abilityRow { min-height:80px; height:auto; padding-top:4px; padding-bottom:6px; }
 .compactStatus #techLine { margin-bottom:0; }
