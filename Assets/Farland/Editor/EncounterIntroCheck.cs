@@ -26,13 +26,20 @@ public static partial class BattleCheck
         }
         foreach (var c in fixtures.cards)
         {
-            var landscape = EncounterScenery.ForBattle(town.field, c.foe.Create(c));
+            var guardian = c.foe.Create(c);
+            if (
+                !c.Special
+                || guardian.Special
+                || c.foe.species is 11 or 12
+                || guardian.Kind is Species.Mimic or Species.StarStag
+            )
+                throw new Exception("Field rare used as a site guardian: " + c.site);
+            var landscape = EncounterScenery.ForBattle(town.field, guardian);
             Unique(landscape, c.site);
             var title = EncounterScenery.Load(c.site);
             if (
                 !title.Atlas
-                || !c.foe.Create(c).Visit
-                    && (title.Atlas == landscape.Atlas || landscape.Feet <= .5f)
+                || !guardian.Visit && (title.Atlas == landscape.Atlas || landscape.Feet <= .5f)
             )
                 throw new Exception("Missing arrival or combat floor: " + c.site);
             if (c.site == "veteran" && !c.story.Contains("聖剣"))

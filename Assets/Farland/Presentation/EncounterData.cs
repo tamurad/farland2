@@ -125,6 +125,8 @@ namespace Farland.Presentation
             next_boost,
             next_gauge,
             next_pity,
+            lost_gauge,
+            lost_boost,
             lost_pity,
             chance_length;
         public SiteRoute[] routes;

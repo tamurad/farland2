@@ -48,7 +48,7 @@ namespace Farland.Presentation
 
         public static EncounterScenery ForBattle(FieldLayout field, Opponent foe)
         {
-            // A site's own environment takes precedence even when its guardian looks like a mimic.
+            // Site scenery is independent of the regular field rare encounter scenes.
             if (foe.Special)
             {
                 int index = (field.underground ? 2 : 0) + (foe.Kind == Species.StarStag ? 1 : 0);

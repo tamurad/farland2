@@ -495,7 +495,7 @@ namespace Farland.Presentation
                 {
                     float a = i * 2 * PI / count;
                     size = r.height * .27f;
-                    guise = id == "feast" ? i + 1 : new[] { 12, 18, 10, 21, 2 }[i];
+                    guise = id == "feast" ? i + 1 : new[] { site.guise, 18, 10, 21, 2 }[i];
                     at += new Vector2(
                         Cos(a) * r.width * .31f,
                         Sin(a) * r.height * .3f + Sin(t * 6 + i) * 6

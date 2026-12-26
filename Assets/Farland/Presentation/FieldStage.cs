@@ -80,7 +80,7 @@ namespace Farland.Presentation
             {
                 stack = new Transform[9];
                 for (int i = 0; i < stack.Length; i++)
-                    stack[i] = Plane("Mimic " + (i + 2), paint, 1);
+                    stack[i] = Plane("Guardian " + (i + 2), paint, 1);
             }
             if (stack != null)
                 foreach (var cel in stack)

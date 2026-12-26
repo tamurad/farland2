@@ -83,6 +83,29 @@ public static partial class BattleCheck
             + (quest ? "[]" : "[\"blackhorn\"]")
             + ","
             + "\"playerName\":\"リナ\",\"personalElement\":4,\"currentTown\":\"Haarlen\",\"allegiance\":1,\"iconId\":2}";
+        EncounterCard Forest()
+        {
+            var cases = ReadEncounterCases();
+            return cases != null
+                ? Array.Find(cases.cards, c => c.site == "forest")
+                : new EncounterCard
+                {
+                    site = "forest",
+                    stars = 2,
+                    title = "神秘の森",
+                    gold = 120_000,
+                    foe = new FieldEnemy
+                    {
+                        species = 1,
+                        guise = 1,
+                        name = "翠枝の主",
+                        hp = 1,
+                        speed = 8,
+                        level = 1,
+                        job_points = 1,
+                    },
+                };
+        }
         IEnumerable Hold(int frames)
         {
             for (int i = 0; i < frames; i++)
@@ -397,7 +420,7 @@ public static partial class BattleCheck
                     throw new Exception("Speed did not change");
                 Capture("auto-next");
             }
-            if (run == 2 && !arena.Introducing)
+            if (run == 2 && (foe.Kind != Species.Mimic || !arena.Introducing))
                 throw new Exception("Special arrival skipped");
             int ticks = 0;
             while (Active() && !Waiting() && ++ticks < 1700)
@@ -419,12 +442,11 @@ public static partial class BattleCheck
                 }
                 yield return null;
             }
-            bool continueAutomatically = !foe.Special;
             if (
-                Active() != continueAutomatically
-                || Waiting() != continueAutomatically
+                !Active()
+                || !Waiting()
                 || arena.Active
-                || B("continue").text != (continueAutomatically ? "戦闘を続ける　3秒" : "戦闘を続ける")
+                || B("continue").text != "戦闘を続ける　3秒"
                 || screen.CurrentHp != reference.Hero
                 || screen.CurrentMp != reference.Mana
                 || screen.ReplayInventory.Gold != funds + foe.Gold
@@ -442,10 +464,10 @@ public static partial class BattleCheck
                         + " "
                         + B("continue").text
                 );
-            CheckAutoStopAudio(!continueAutomatically);
+            CheckAutoStopAudio(false);
             screen.ReplaySeed = seeds[run + 1];
             if (run == 2)
-                break;
+                screen.ReplayCard = Forest();
             int start = Time.frameCount;
             for (int f = 0; f < 90; f++)
             {
@@ -472,7 +494,11 @@ public static partial class BattleCheck
                 || !Active()
                 || Waiting()
                 || screen.CurrentFoe == foe
-                || !Text("round").Contains($"第{run + 2}戦")
+                || (
+                    run == 2
+                        ? screen.CurrentFoe.Site != "forest"
+                        : !Text("round").Contains($"第{run + 2}戦")
+                )
             )
                 throw new Exception(
                     $"Next foe did not arrive at 3 seconds {Time.frameCount - start} {Text("round")}"
@@ -483,9 +509,13 @@ public static partial class BattleCheck
         }
         if (!strong)
             throw new Exception("No automatic Strong Blow");
-        // The third opponent is a mimic. Leave the controls untouched through the gong.
-        if (screen.CurrentFoe.Kind != Species.Mimic)
-            throw new Exception("Missing special opponent in automatic run");
+        // The mimic continues into a location encounter. Only the latter stops.
+        foreach (var f in WaitForIntro())
+            yield return f;
+        for (int i = 0; i < 800 && Active() && !Waiting(); i++)
+            yield return null;
+        if (!Paused() || Waiting() || !B("continue").enabledSelf)
+            throw new Exception("Forest encounter did not pause on victory");
         foreach (var f in Hold(42))
             yield return f;
         var settled = TownInventory.TestSnapshot;
@@ -508,7 +538,7 @@ public static partial class BattleCheck
             || B("continue").text != "戦闘を続ける"
             || TownInventory.TestSnapshot != settled
         )
-            throw new Exception("A rare victory left a pending continuation");
+            throw new Exception("A site victory left a pending continuation");
         if (film)
         {
             foreach (var f in Act("next", 55))
@@ -527,7 +557,7 @@ public static partial class BattleCheck
         )
             throw new Exception("Paused auto continued after 3 seconds");
         if (!Paused())
-            throw new Exception("Mimic result lost the auto preference");
+            throw new Exception("Forest result lost the auto preference");
         // A single tap on paused ON must switch it off, never start the timer.
         foreach (var f in Act("auto"))
             yield return f;
@@ -581,34 +611,14 @@ public static partial class BattleCheck
             foreach (var f in Act("next"))
                 yield return f;
         }
-        // Field rares and location encounters use separate markers. Neither needs
-        // a tutorial, a pending choice, nor an empty stamina bar to end auto.
+        // A rare in the field advances on its own. A site needs confirmation.
         foreach (bool location in new[] { false, true })
         {
             foreach (var f in ReloadFromSnapshot(Save(4800)))
                 yield return f;
             if (location)
             {
-                var cases = ReadEncounterCases();
-                screen.ReplayCard = cases != null
-                    ? Array.Find(cases.cards, c => c.site == "forest")
-                    : new EncounterCard
-                    {
-                        site = "forest",
-                        stars = 2,
-                        title = "神秘の森",
-                        gold = 120_000,
-                        foe = new FieldEnemy
-                        {
-                            species = 1,
-                            guise = 1,
-                            name = "翠枝の主",
-                            hp = 1,
-                            speed = 8,
-                            level = 1,
-                            job_points = 1,
-                        },
-                    };
+                screen.ReplayCard = Forest();
             }
             foreach (var f in Start(location ? 2 : 435800))
                 yield return f;
@@ -628,12 +638,26 @@ public static partial class BattleCheck
                 || root.Q("lessonTip") != null
             )
                 throw new Exception("Special auto fight interrupted: " + Text("round"));
-            foreach (var f in RequireManualResult())
-                yield return f;
-            Capture(location ? "auto-stop-forest" : "auto-stop-stag");
             screen.ReplaySeed = 2;
-            foreach (var f in Act("continue"))
-                yield return f;
+            if (location)
+            {
+                foreach (var f in RequireManualResult())
+                    yield return f;
+                Capture("auto-stop-forest");
+                foreach (var f in Act("continue"))
+                    yield return f;
+            }
+            else
+            {
+                if (!Active() || !Waiting() || Paused())
+                    throw new Exception("Star stag stopped auto");
+                CheckAutoStopAudio(false);
+                foreach (var f in Hold(40))
+                    yield return f;
+                Capture("auto-wait-stag");
+                foreach (var f in Hold(50))
+                    yield return f;
+            }
             if (!Active() || Paused() || Waiting() || screen.CurrentFoe.Kind != Species.Slime)
                 throw new Exception("Auto did not resume after continuing a special result");
             CheckAutoStopAudio(false);

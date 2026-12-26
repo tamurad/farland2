@@ -489,7 +489,7 @@ public sealed partial class BattleScreen
         );
         Note(
             journalPage,
-            "幻の遭遇時と特殊戦の終了時は一時停止します。オートONのまま「戦闘を続ける」で再開できます。魔女の店は印だけが付きます。"
+            "幻の遭遇時と特殊エリアの戦闘後は一時停止します。ミミックや霊鹿の後は連戦します。オートONのまま「戦闘を続ける」で再開できます。魔女の店は印だけが付きます。"
         );
         if (
             !string.IsNullOrEmpty(Trail.tint)

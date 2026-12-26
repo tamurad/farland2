@@ -717,9 +717,9 @@ public sealed partial class BattleScreen : MonoBehaviour
         root.Q("endActions").style.display =
             commanding || waitingVisit ? DisplayStyle.None : DisplayStyle.Flex;
         continueButton.style.display = CanContinue ? DisplayStyle.Flex : DisplayStyle.None;
-        // Finish the fight on auto, but never count down past a special result.
-        // Peaceful visits keep their own exploration choices.
-        if (duel.Finished && !duel.Foe.Visit && (duel.Foe.Special || card?.Special == true))
+        // Site battles wait for confirmation. Shared field rares use the usual
+        // countdown, and peaceful visits keep their exploration choices.
+        if (duel.Finished && !duel.Foe.Visit && card?.Special == true)
             PauseAuto();
         RefreshBattleStamina(newTurn: true);
         Button("next").text = "街に戻る";

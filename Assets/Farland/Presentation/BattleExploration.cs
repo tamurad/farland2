@@ -204,20 +204,27 @@ public sealed partial class BattleScreen
     {
         if (card == null || !InField || duel.Foe.QuestId != null)
             return;
-        int gauge = completed ? card.next_gauge : card.gauge;
+        bool won = duel.Rival == 0;
+        int gauge =
+            !completed ? card.gauge
+            : won ? card.next_gauge
+            : card.lost_gauge;
         int cap = Trail?.gauge_max > 0 ? Trail.gauge_max : 100;
         int left =
             !completed ? card.pity
-            : duel.Rival == 0 ? card.next_pity
+            : won ? card.next_pity
             : card.lost_pity;
-        int boost = completed ? card.next_boost : card.boost;
+        int boost =
+            !completed ? card.boost
+            : won ? card.next_boost
+            : card.lost_boost;
         string mode =
             card.tries > 0 ? $"{JourneyState.RushName(card.chance)} {card.tries}"
             : !string.IsNullOrEmpty(card.rush) ? $"{JourneyState.RushName(card.rush)} {card.turns}"
             : boost > 0 ? $"ブースト {boost}"
             : card.blessing > 0 ? $"祝福 +{card.blessing * (Trail?.blessing_turns ?? 5)}"
             : "";
-        if (completed && duel.Rival == 0 && !string.IsNullOrEmpty(card.starts))
+        if (completed && won && !string.IsNullOrEmpty(card.starts))
             mode = JourneyState.RushName(card.starts);
         explorationMeter.text = $"探索 {gauge}";
         explorationGauge.style.width = Length.Percent(100f * gauge / cap);

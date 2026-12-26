@@ -81,6 +81,9 @@ public static partial class BattleCheck
                 yield return null;
             if (
                 !root.Q<Label>("activeMultipliers").text.Contains("連鎖 ×4")
+                || !root.Query<Label>()
+                    .ToList()
+                    .Any(label => label.text.Contains("探索ゲージも10倍"))
                 || !root.Q<Button>("odds1").text.Contains("8.695")
             )
                 throw new Exception("Atlas omitted the configured multipliers");
@@ -109,6 +112,7 @@ public static partial class BattleCheck
                 screen.CurrentFoe?.Experience != 100
                 || screen.CurrentFoe?.JobPoints != 10
                 || screen.CurrentFoe?.Gold != 160
+                || root.Q<Label>("explorationMeter").text != "探索 90"
             )
                 throw new Exception("Unity ignored the issued rewards");
             foreach (char move in trip.acts)
@@ -128,6 +132,8 @@ public static partial class BattleCheck
                 || root.Q<Label>("rewardJob").text != "ジョブPT +10"
                 || root.Q<Label>("rewardExp").text != "+105 EXP"
                 || root.Q<Label>("rewardGold").text != "+160 G"
+                || root.Q<Label>("explorationMeter").text != "探索 0"
+                || root.Q<Label>("explorationMode").text != "ブースト 10"
             )
                 throw new Exception("Boosted victory display mismatch");
             Capture("settings-victory");
@@ -144,6 +150,8 @@ public static partial class BattleCheck
                 || bag.Stamina != 99
                 || bag.Gold != 210
                 || bag.Journey.battle_count != 10
+                || bag.Journey.gauge != 0
+                || bag.Journey.boost != 10
                 || bag.Stats.Training.Available != 10
             )
                 throw new Exception(

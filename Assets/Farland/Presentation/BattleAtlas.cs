@@ -227,6 +227,11 @@ public sealed partial class BattleScreen
                 "journalAccent",
                 "activeMultipliers"
             );
+        if (atlas.settings is { battle_multiplier: > 1 } boosted)
+            Note(
+                journalPage,
+                $"勝利時の探索ゲージも{boosted.battle_multiplier}倍。ブーストの残りは1戦ずつ減ります。"
+            );
         Note(journalPage, "入口の気配", "journalHeading");
         Note(
             journalPage,

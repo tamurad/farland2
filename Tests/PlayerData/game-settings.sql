@@ -79,12 +79,16 @@ do $$declare d jsonb; b jsonb; opened jsonb; paid jsonb; op uuid:=gen_random_uui
 live_atlas jsonb;
 begin
  update game.game_settings set battle_multiplier=10,special_encounter_multiplier=10,chain_multiplier=4;
+ insert into game.journey(user_id) values(game.uid()) on conflict do nothing;
+ update game.journey set path.gauge=90 where user_id=game.uid();
  live_atlas:=public.atlas();
  b:=public.load();
  d:=public.depart(op,0);
  assert d#>'{battles,0,foe}' @> '{"species":1,"gold":160,"xp":100,"job_points":10}';
  assert (d#>>'{battles,0,next_pity}')::int=29990;
  assert (d#>>'{battles,0,gold}')::int=160;
+ assert d#>'{battles,0}' @> '{"gauge":90,"next_gauge":0,"next_boost":10,"lost_gauge":91,"lost_boost":0}';
+ assert d#>'{battles,1}' @> '{"gauge":0,"boost":10,"next_gauge":10,"next_boost":9}';
  opened:=public.load();
  select * into strict f from game.run;
  select repeat('S',n) into strict acts from generate_series(1,12) n
@@ -97,14 +101,14 @@ begin
  assert paid=public.settle(op,1,f.id,array[acts]);
  assert paid @> '{"level":2,"reward":160,"xp":105,"job_gain":10,"battles":1}';
  assert public.load()#>>'{stamina,current}'='99';
- assert public.load()->'journey' @> '{"battle_count":10,"pity":10,"dry":10}';
+ assert public.load()->'journey' @> '{"battle_count":10,"pity":10,"dry":10,"gauge":0,"boost":10}';
  assert public.bestiary()#>>'{sections,0,entries,0,defeats}'='1';
  insert into boost_sample select jsonb_build_object('before',b::text,'opened',opened::text,'issued',d::text,
    'paid',paid::text,'after',public.load()::text,'acts',acts,'atlas',live_atlas::text);
  d:=public.depart(gen_random_uuid(),2);
  assert d#>'{battles,0,foe}' @> '{"species":1,"gold":16,"xp":10,"job_points":1}';
  perform public.settle(gen_random_uuid(),3,(d->>'run_id')::uuid,array[acts]);
- assert public.load()->'journey' @> '{"battle_count":11,"pity":11}';
+ assert public.load()->'journey' @> '{"battle_count":11,"pity":11,"gauge":1,"boost":9}';
  update game.game_settings set battle_multiplier=5;
  select * into strict a from game.account;
  c:=game.plan_turn(s,'mine',1643,2,a);
@@ -123,8 +127,52 @@ begin
  s:=game.empty_trail(); s.destination:='fairy';
  c:=game.plan_turn(s,'mine',1643,2,a);
  assert (c->'enemy'->>'job_points')::int=2;
- raise notice 'OK: settings frozen at departure, 1 fight = 1 stamina and 1 kill, 10x EXP/Gold/PT/count, no stale rolls';
+ assert c->'card' @> '{"battle_count":1,"next_gauge":1,"next_boost":0}';
+ s:=game.empty_trail(); s.destination:='lake'; s.source:='spring'; s.gauge:=74; s.boost:=7;
+ c:=game.plan_turn(s,'mine',99,2,a);
+ assert c->'card' @> '{"next_gauge":74,"next_boost":306,"lost_gauge":4,"lost_boost":16}';
+ assert c->'won' @> '{"gauge":74,"boost":306}' and c->'lost' @> '{"gauge":4,"boost":16}';
+ s.destination:='forest'; s.source:=''; s.turns:=5; s.rush:='gold';
+ c:=game.plan_turn(s,'mine',95,2,a);
+ assert c->'won' @> '{"gauge":74,"boost":107,"turns":4}';
+ s.turns:=0; s.rush:=''; s.destination:='tower'; s.floor:=3;
+ c:=game.plan_turn(s,'grassland',100,1,a);
+ assert c->'won' @> '{"gauge":74,"boost":17}';
+ raise notice 'OK: settings frozen at departure, 1 fight = 1 stamina and 1 kill, 10x EXP/Gold/PT/count/meter, multi-boost and overflow, no stale rolls';
 end $$;
+-- Read a pre-upgrade reservation without rerolling its seeds, destination,
+-- treasure or route. Only the meter projections and old rare artwork change.
+savepoint old_reservation;
+do $$declare a game.account; s game.trail:=game.empty_trail(); first_ jsonb; last_ jsonb;
+ saved jsonb; issued jsonb; path_ game.trail;
+begin
+ select * into strict a from game.account;
+ update game.game_settings set battle_multiplier=10;
+ s.gauge:=91;
+ first_:=game.plan_turn(s,'grassland',1643,1,a);
+ first_:=first_||jsonb_build_object('seed',1643,
+   'card',((first_->'card')-'lost_gauge'-'lost_boost')||'{"next_gauge":92,"next_boost":0}'::jsonb,
+   'won',(first_->'won')||'{"gauge":92,"boost":0}'::jsonb);
+ path_:=jsonb_populate_record(null::game.trail,first_->'won');
+ path_.destination:='lake'; path_.source:='spring';
+ last_:=game.plan_turn(path_,'grassland',99,1,a);
+ last_:=last_||jsonb_build_object('seed',99,
+   'enemy',(last_->'enemy')||'{"guise":12,"name":"星影の大鹿"}'::jsonb,
+   'card',(last_->'card')-'lost_gauge'-'lost_boost');
+ saved:=jsonb_build_object('settings',(select to_jsonb(g)-'id' from game.game_settings g),
+   'path',s,'job',a.job,'rolls',jsonb_build_array(first_,last_));
+ update game.journey set path=s,pending=saved,area='grassland' where user_id=a.user_id;
+ issued:=public.depart(gen_random_uuid(),a.revision,'grassland');
+ assert issued->'seeds'='[1643,99]'::jsonb;
+ assert issued#>'{battles,0}' @> '{"gauge":91,"next_gauge":1,"next_boost":10,"lost_gauge":92}';
+ assert issued#>'{battles,1}' @> '{"site":"lake","gauge":1,"boost":10,"next_gauge":1,"next_boost":39,"lost_gauge":31,"lost_boost":9,"foe":{"species":114,"guise":22}}';
+ assert issued#>'{battles,1,gold}'=last_#>'{card,gold}' and issued#>'{battles,1,jewels}'=last_#>'{card,jewels}';
+ assert (select plans#>'{1,won,gauge}'='1'::jsonb and plans#>'{1,won,boost}'='39'::jsonb
+         and plans#>'{1,lost,boost}'='9'::jsonb and (plans#>'{1,won}')-'boost'-'gauge'=(last_->'won')-'boost'-'gauge'
+         from game.run where id=(issued->>'run_id')::uuid);
+ raise notice 'OK: pre-upgrade reservations preserve rolls, route and loot with new meter projections and guardian art';
+end $$;
+rollback to old_reservation;
 \if :{?fixtures}
 \pset format unaligned
 \pset tuples_only on

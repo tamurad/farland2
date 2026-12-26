@@ -12,6 +12,40 @@ create or replace function game.issue_seeds() returns int[] language sql volatil
 $$;
 update game.gear set power=5000 where item='sword';
 insert into game.journey(user_id) values(game.uid());
+-- Force the same two field tickets through every destination, including
+-- chained locations and phantoms. They must never borrow the shared rare art.
+do $$declare f game.field_pool; loc game.place; s game.trail; a game.account; c jsonb; seed_ int; n int:=0;
+begin
+ select * into strict a from game.account;
+ for f in select * from game.field_pool loop
+   foreach seed_ in array array[95,99] loop
+     s:=game.empty_trail();
+     c:=game.plan_turn(s,f.area,seed_,1,a);
+     assert c#>>'{card,site}' is null;
+     assert (c#>>'{enemy,species}')::int=case seed_ when 95 then 11 else 12 end;
+     for loc in select * from game.place loop
+       s.destination:=loc.id;
+       c:=game.plan_turn(s,f.area,seed_,1,a);
+       assert c#>>'{card,site}'=loc.id and (c#>>'{enemy,species}')::int=loc.species;
+       assert (c#>>'{enemy,species}')::int not in (11,12) and (c#>>'{enemy,guise}')::int not in (11,12);
+       assert not (c#>>'{card,gilded}')::boolean;
+       n:=n+1;
+     end loop;
+   end loop;
+ end loop;
+ assert n=258;
+ assert not has_function_privilege('authenticated','game.advance_meter(game.trail,jsonb,integer,game.explore_rule)','execute');
+ begin
+   update game.place set species=11 where id='forest';
+   raise exception 'site accepted a field rare';
+ exception when check_violation then null; end;
+ begin
+   update game.opponent set guise=12 where species=114;
+   raise exception 'site accepted a field rare appearance';
+ exception when check_violation then null; end;
+ raise notice 'OK: % field/site/ticket combinations and regular field rares',n;
+end $$;
+
 -- Repeated use of either the same RPC or the same departure must not roll
 -- a new reward. At the pity limit a pending tower floor remains intact.
 savepoint retry_sky;

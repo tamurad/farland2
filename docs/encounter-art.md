@@ -100,7 +100,7 @@ Breathtaking, atmospheric high fantasy landscape matte painting with a refined h
 
 ### [Mirrors.png](../Assets/Farland/Presentation/Resources/Art/Encounter/Mirrors.png)　全景
 
-逆さの森 ／ もう一人の自分 ／ ミミックの王 ／ 時の止まった戦場
+逆さの森 ／ もう一人の自分 ／ 十箱の守護王 ／ 時の止まった戦場
 
 ```text
 Use case: stylized-concept.
@@ -218,7 +218,7 @@ Polished breathtaking, richly textured hand-painted Japanese animation backgroun
 
 ### [Treasury.png](../Assets/Farland/Presentation/Resources/Art/Encounter/Treasury.png)　戦闘
 
-黄金の宮殿 ／ 亡国の隠し蔵 ／ 宝物庫 ／ ミミックの王
+黄金の宮殿 ／ 亡国の隠し蔵 ／ 宝物庫 ／ 十箱の守護王
 
 ```text
 Use case: stylized-concept. Single production battle background texture sheet for a hand-painted HD-2D Japanese fantasy adventure RPG. A WIDE landscape image in aspect ratio 3:2. A perfectly straight 2 by 2 grid. Four DIFFERENT full bleed, equally sized WIDE illustrations precisely edge to edge. Vertical and horizontal center cuts exactly at 50%, no borders, frames, text, logos, seams, UI, or gutters.
