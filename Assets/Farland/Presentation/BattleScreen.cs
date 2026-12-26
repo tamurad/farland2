@@ -207,8 +207,6 @@ public sealed partial class BattleScreen : MonoBehaviour
         Settle();
         guide.LeaveResult();
         town.Return(duel, departureStats, departureGold, wins, note);
-        if (guide.ShowingTip)
-            StopAuto();
         ShowTown(true);
         // Guide progress made during the sortie is sent after the settlement.
         inventory.Save();
@@ -228,7 +226,7 @@ public sealed partial class BattleScreen : MonoBehaviour
         }
         inTown = false;
         // Leaving the save for the home screen ends the choice with the session.
-        autoWanted = false;
+        autoMode = AutoMode.Off;
         duel = null;
         sequence = null;
         sound.Stop();
@@ -360,7 +358,7 @@ public sealed partial class BattleScreen : MonoBehaviour
         inventory.Deployed = !visible;
         if (visible)
         {
-            SetAuto(false);
+            PauseAuto();
             EndExploration();
             activeField = null;
         }
@@ -510,6 +508,10 @@ public sealed partial class BattleScreen : MonoBehaviour
         displayHero = combat.Hero;
         Attributes("hero", displayHero, duel.Player.Level);
         Attributes("rival", combat.Rival, foe.Level);
+        // A successful continuation or new sortie releases the previous stop.
+        // The new encounter can immediately pause again (e.g. a phantom).
+        if (autoWanted)
+            SetAuto(AutoMode.Running);
         BeginExploration();
         Finish();
         if (foe.Special)
@@ -718,7 +720,7 @@ public sealed partial class BattleScreen : MonoBehaviour
         // Finish the fight on auto, but never count down past a special result.
         // Peaceful visits keep their own exploration choices.
         if (duel.Finished && !duel.Foe.Visit && (duel.Foe.Special || card?.Special == true))
-            StopAuto();
+            PauseAuto();
         RefreshBattleStamina(newTurn: true);
         Button("next").text = "街に戻る";
         Button("next").style.visibility = duel.RivalOpens
@@ -734,7 +736,7 @@ public sealed partial class BattleScreen : MonoBehaviour
         if (!explainingSkill)
             ShowBattleGuide();
         if (explainingSkill || (duel.Finished && guide.ShowingTip))
-            StopAuto();
+            PauseAuto();
         FinishExploration();
         if (duel.Rival == 0)
             VictorySound();

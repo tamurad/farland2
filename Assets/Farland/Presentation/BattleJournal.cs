@@ -199,7 +199,7 @@ public sealed partial class BattleScreen
         Busy(false);
         if (string.IsNullOrEmpty(reply))
         {
-            StopAuto();
+            PauseAuto();
             if (journal == null)
                 OpenPage("探索記録", CloseJournal);
             Notice(
@@ -272,8 +272,8 @@ public sealed partial class BattleScreen
                             Label("info").text = msg;
                             if (!tower && res.prize is "gold" or "jewels")
                                 ShowLoot(new VictoryLoot(res.coins, res.jewels));
-                            if (automatic && autoWanted)
-                                SetAuto(true);
+                            if (automatic && autoEnabled)
+                                SetAuto(AutoMode.Running);
                             done?.Invoke();
                         }
                     }
@@ -292,7 +292,7 @@ public sealed partial class BattleScreen
             );
         }
         if (!automatic)
-            StopAuto();
+            PauseAuto();
         OpenPage(tower ? $"修行者の塔   /   {s.floor}階" : "女神像の間", null);
         if (tower)
         {
@@ -487,7 +487,10 @@ public sealed partial class BattleScreen
             JourneyOptions.Pause ? "オートを止める" : "オートを続ける",
             () => JourneyOptions.Pause = !JourneyOptions.Pause
         );
-        Note(journalPage, "幻の遭遇時と特殊戦の終了時はオートが止まります。魔女の店は印だけが付きます。");
+        Note(
+            journalPage,
+            "幻の遭遇時と特殊戦の終了時は一時停止します。オートONのまま「戦闘を続ける」で再開できます。魔女の店は印だけが付きます。"
+        );
         if (
             !string.IsNullOrEmpty(Trail.tint)
             || !string.IsNullOrEmpty(Trail.frame)

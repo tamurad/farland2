@@ -56,6 +56,7 @@ public static partial class BattleCheck
         Button B(string id) => root.Q<Button>(id);
         string Text(string id) => root.Q<Label>(id).text;
         bool Active() => B("auto").ClassListContains("running");
+        bool Paused() => B("auto").ClassListContains("paused") && B("auto").text == "オートON";
         bool Waiting() => B("continue").ClassListContains("counting");
         string Save(
             int xp = 90,
@@ -214,14 +215,14 @@ public static partial class BattleCheck
                 yield return f;
             foreach (var f in Act("next"))
                 yield return f;
-            foreach (var f in Start(117))
+            foreach (var f in Start(117, carried: true))
                 yield return f;
-            foreach (var f in Act("auto", 105))
+            foreach (var f in Hold(105))
                 yield return f;
             if (!Active() || !Waiting() || root.Q("lessonTip") != null)
                 throw new Exception("A repeated double blow stopped auto or repeated its lesson");
 
-            // A regular result tip alone must also clear the player's auto choice.
+            // A result tip holds the result without forgetting the player's choice.
             foreach (var f in ReloadFromSnapshot(Save(tips: 8)))
                 yield return f;
             foreach (var f in Start(2))
@@ -242,8 +243,8 @@ public static partial class BattleCheck
                 yield return f;
             foreach (var f in Act("continue"))
                 yield return f;
-            if (Active() || Waiting() || arena.Active)
-                throw new Exception("Auto restarted after manual continue");
+            if (!Active() || Paused() || Waiting() || arena.Active)
+                throw new Exception("Manual continue after a lesson did not resume auto");
 
             // In a longer battle the player must also have time to read the lesson.
             foreach (var f in ReloadFromSnapshot(Save(0, tips: 8)))
@@ -260,7 +261,7 @@ public static partial class BattleCheck
                 yield return f;
             foreach (var f in Act("skipLesson", 32))
                 yield return f;
-            if (Active() || arena.Active || root.Q("lessonTip") != null)
+            if (!Paused() || Active() || arena.Active || root.Q("lessonTip") != null)
                 throw new Exception("Skipping the branch tip resumed auto");
             // A pending route choice would otherwise cover the first branch lesson.
             foreach (var f in ReloadFromSnapshot(Save(tips: 8)))
@@ -325,15 +326,21 @@ public static partial class BattleCheck
             );
         }
 
-        IEnumerable RequireManualResult()
+        IEnumerable RequireManualResult(bool paused = true)
         {
             var round = Text("round");
             CheckAutoStopAudio(true);
-            if (Active() || Waiting() || B("continue").text != "戦闘を続ける")
-                throw new Exception("A stop left the countdown running");
+            if (Active() || Paused() != paused || Waiting() || B("continue").text != "戦闘を続ける")
+                throw new Exception("Unexpected auto state at a stop: " + B("auto").text);
             foreach (var f in Hold(100))
                 yield return f;
-            if (Active() || Waiting() || arena.Active || Text("round") != round)
+            if (
+                Active()
+                || Paused() != paused
+                || Waiting()
+                || arena.Active
+                || Text("round") != round
+            )
                 throw new Exception("The next fight started after an automatic stop");
         }
 
@@ -518,14 +525,16 @@ public static partial class BattleCheck
             || arena.Active
             || !B("continue").enabledInHierarchy
         )
-            throw new Exception("Disabled auto continued after 3 seconds");
-        foreach (var f in Act("auto", 30))
-            yield return f;
-        CheckAutoStopAudio(false);
+            throw new Exception("Paused auto continued after 3 seconds");
+        if (!Paused())
+            throw new Exception("Mimic result lost the auto preference");
+        // A single tap on paused ON must switch it off, never start the timer.
         foreach (var f in Act("auto"))
             yield return f;
-        foreach (var f in RequireManualResult())
+        foreach (var f in RequireManualResult(paused: false))
             yield return f;
+        if (B("auto").text != "オート")
+            throw new Exception("Manual OFF was ignored");
         foreach (var f in Act("auto", 30))
             yield return f;
         screen.ReplaySeed = 1181120838;
@@ -625,9 +634,13 @@ public static partial class BattleCheck
             screen.ReplaySeed = 2;
             foreach (var f in Act("continue"))
                 yield return f;
-            if (Active() || Waiting() || screen.CurrentFoe.Kind != Species.Slime)
-                throw new Exception("Auto restarted after continuing a special result");
+            if (!Active() || Paused() || Waiting() || screen.CurrentFoe.Kind != Species.Slime)
+                throw new Exception("Auto did not resume after continuing a special result");
             CheckAutoStopAudio(false);
+            for (int i = 0; i < 300 && Active() && !Waiting(); i++)
+                yield return null;
+            if (!Waiting() || screen.Player.Training.Earned != 12)
+                throw new Exception("The next ordinary battle did not play and settle on auto");
         }
         Debug.Log("Auto and gong checks passed for mimic, star stag and forest");
         foreach (var f in ReloadFromSnapshot(Save(0, 89, 0)))

@@ -10,11 +10,19 @@ public sealed partial class BattleScreen
         continueButton;
     VisualElement countdownBar;
     bool autoStopPending;
-    bool autoEnabled,
-        // The player's choice. It survives returning to town and resumes on the
-        // next sortie unless a player action or a tutorial turns it off.
-        autoWanted,
-        applicationPaused,
+
+    // A stop holds the current encounter. Only an explicit change turns auto off.
+    enum AutoMode
+    {
+        Off,
+        Running,
+        Paused,
+    }
+
+    AutoMode autoMode;
+    bool autoEnabled => autoMode == AutoMode.Running;
+    bool autoWanted => autoMode != AutoMode.Off;
+    bool applicationPaused,
         lostFocus;
     int autoStartFrame,
         countdownNumber;
@@ -24,13 +32,13 @@ public sealed partial class BattleScreen
 
     void BindAuto()
     {
-        autoEnabled = autoWanted = false;
+        autoMode = AutoMode.Off;
         autoToggle = Button("auto");
         continueButton = Button("continue");
         autoToggle.clicked += () =>
         {
             if (!inTown && duel != null && skillMenu == null && !intro.Showing)
-                SetAuto(autoWanted = !autoEnabled);
+                SetAuto(autoWanted ? AutoMode.Off : AutoMode.Running);
         };
         var mark = new VisualElement { name = "autoMark", pickingMode = PickingMode.Ignore };
         mark.generateVisualContent += ctx =>
@@ -43,7 +51,13 @@ public sealed partial class BattleScreen
                 float x = i * 10;
                 pen.BeginPath();
                 pen.MoveTo(new Vector2(x, y - 8));
-                pen.LineTo(new Vector2(x + 10, y));
+                if (autoMode == AutoMode.Paused)
+                {
+                    pen.LineTo(new Vector2(x + 5, y - 8));
+                    pen.LineTo(new Vector2(x + 5, y + 8));
+                }
+                else
+                    pen.LineTo(new Vector2(x + 10, y));
                 pen.LineTo(new Vector2(x, y + 8));
                 pen.ClosePath();
                 pen.Fill();
@@ -72,11 +86,12 @@ public sealed partial class BattleScreen
         if (newTurn || continueButton.enabledSelf != available)
         {
             continueButton.SetEnabled(available);
-            if (!available)
-                autoWanted = false;
             bool mayAutomate = !duel.Finished || (CanContinue && available);
             autoToggle.SetEnabled(mayAutomate && !(waitingVisit && card?.Phantom == true));
-            SetAuto(mayAutomate && autoWanted);
+            if (!mayAutomate)
+                PauseAuto();
+            else
+                SetAuto(autoMode);
             shownRecovery = -1;
         }
         if (available)
@@ -91,15 +106,24 @@ public sealed partial class BattleScreen
 
     // All actions, including continuing early, go
     // through the manual battle paths. Timers stop in town; only the choice remains.
-    void SetAuto(bool enabled)
+    void PauseAuto() => SetAuto(autoWanted ? AutoMode.Paused : AutoMode.Off);
+
+    void SetAuto(AutoMode mode)
     {
+        bool enabled = mode == AutoMode.Running;
         if (inTown || (enabled && !autoEnabled))
             CancelAutoStopSound();
         else if (autoEnabled && !enabled)
             autoStopPending = true;
-        autoEnabled = enabled;
-        autoToggle.text = enabled ? "オート中" : "オート";
+        if (autoMode != mode)
+            autoToggle.Q("autoMark").MarkDirtyRepaint();
+        autoMode = mode;
+        autoToggle.text =
+            enabled ? "オート中"
+            : autoWanted ? "オートON"
+            : "オート";
         autoToggle.EnableInClassList("running", enabled);
+        autoToggle.EnableInClassList("paused", mode == AutoMode.Paused);
         autoStartFrame = Time.frameCount;
         bool waiting = enabled && sequence == null && CanContinue;
         autoRemaining = waiting ? AutoContinueDelay : AutoTurnDelay;
@@ -169,9 +193,8 @@ public sealed partial class BattleScreen
 
     void StopAuto()
     {
-        autoWanted = false;
-        if (autoEnabled)
-            SetAuto(false);
+        if (autoWanted)
+            SetAuto(AutoMode.Off);
     }
 
     void ManualMove(Move move)

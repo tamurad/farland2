@@ -140,7 +140,9 @@ public static partial class BattleCheck
         foreach (var f in WorldViews(false, "stamina-exhausted", 0, "continue", "next", "round"))
             yield return f;
         Expect(
-            !auto.enabledSelf && !auto.ClassListContains("running")
+            !auto.enabledSelf
+                && !auto.ClassListContains("running")
+                && auto.ClassListContains("paused")
                 && !again.ClassListContains("counting")
                 && again.text.Contains("スタミナ不足") && again.text.Contains("回復まで 2:")
                 && Text("round").EndsWith("スタミナ 0") && root.Q<Button>("next").enabledInHierarchy,
@@ -155,15 +157,27 @@ public static partial class BattleCheck
         for (int i = 0; i < 5; i++)
             yield return null;
         Expect(
-            again.enabledInHierarchy && again.text == "戦闘を続ける" && auto.enabledInHierarchy
-                && !auto.ClassListContains("running") && Text("round").EndsWith("スタミナ 1"),
+            again.enabledInHierarchy
+                && again.text == "戦闘を続ける"
+                && auto.enabledInHierarchy
+                && !auto.ClassListContains("running")
+                && auto.ClassListContains("paused")
+                && Text("round").EndsWith("スタミナ 1"),
             "recovery: " + again.text + " / " + Text("round")
         );
         Capture("stamina-restored");
+        for (int i = 0; i < 100; i++)
+            yield return null;
+        Expect(
+            again.text == "戦闘を続ける" && auto.ClassListContains("paused"),
+            "auto resumed on stamina recovery"
+        );
         Press("continue");
         for (int i = 0; i < 5; i++)
             yield return null;
         Expect(Text("round").Contains("第2戦"), "manual continuation: " + Text("round"));
+        Expect(auto.ClassListContains("running"), "continue did not resume auto");
+        Press("auto");
         WaitForPoint(0);
         for (int i = 0; i < 15 && again.enabledSelf; i++)
         {
@@ -174,7 +188,7 @@ public static partial class BattleCheck
                 yield return null;
         }
         Expect(!again.enabledSelf, "manual exhaustion");
-        CheckAutoStopAudio(false);
+        CheckAutoStopAudio(true);
         Press("next");
         for (int i = 0; i < 5; i++)
             yield return null;

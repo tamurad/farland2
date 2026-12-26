@@ -406,7 +406,7 @@ public sealed partial class BattleScreen
             resolvingTurn = false;
             if (!ok)
             {
-                StopAuto();
+                PauseAuto();
                 ShowConnection(
                     "戦闘結果を確認できませんでした。タップして再接続",
                     () => StartCoroutine(Open(Cloud))

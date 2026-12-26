@@ -174,7 +174,7 @@ public sealed partial class BattleScreen
         if (!fieldCard)
             return;
         if (card.Phantom || card.BigMoment && JourneyOptions.Pause)
-            StopAuto();
+            PauseAuto();
         roadLength = 0;
         if (card.Special)
         {

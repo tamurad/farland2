@@ -120,7 +120,7 @@ PTを使っても累計と職名は維持されます。別の職に転職して
 
 - 一撃目と同じダメージをもう一度与えます。会心の強打なら二撃とも会心です。弱体化の判定は、二撃を受けても敵が生き残ったときに1回だけ行います。
 - 消費するMPと宝石、行動回数は強打1回分です。次に使えるまでの3ターンも変わりません。
-- 初めて派生したときは[案内](tutorial.md#強打を覚えて使う)が出て、オートが解除されます。
+- 初めて派生したときは[案内](tutorial.md#強打を覚えて使う)が出て、オートが一時停止します。
 
 [<img src="jobs/double-blow.png" alt="強打から二連強打に派生" width="203">](jobs/double-blow.png) [<img src="jobs/double-finish.png" alt="残りHPが6でも二撃目の34ダメージを表示" width="203">](jobs/double-finish.png) [<img src="tutorial/double-blow.png" alt="勝利後に派生を説明" width="203">](tutorial/double-blow.png)
 

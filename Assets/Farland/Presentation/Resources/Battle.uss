@@ -317,10 +317,12 @@ Button:disabled { opacity:.61; }
 }
 #auto { width:142px; padding:0 3px 0 28px; font-size:24px; letter-spacing:0; }
 #autoMark { position:absolute; top:50%; translate:0 -50%; left:10px; width:21px; height:23px; color:#e7c58a; }
-#auto.running { background-color:#14504d; border-color:#7bf0ce; color:#ebfff3; }
-#auto.running #autoMark { color:#87ffde; }
-#auto.running:hover { background-color:#206761; }
-#auto.running:active { background-color:#13534e; }
+#auto.paused { padding-left:23px; padding-right:1px; }
+#auto.paused #autoMark { left:6px; }
+#auto.running, #auto.paused { background-color:#14504d; border-color:#7bf0ce; color:#ebfff3; }
+#auto.running #autoMark, #auto.paused #autoMark { color:#87ffde; }
+#auto.running:hover, #auto.paused:hover { background-color:#206761; }
+#auto.running:active, #auto.paused:active { background-color:#13534e; }
 #hud #endActions #continue.counting { font-size:28px; letter-spacing:1px; border-color:#f4ca84; }
 #autoProgress { display:none; position:absolute; left:0; bottom:0; height:5px; background-color:#ffdb88; }
 #continue.counting #autoProgress { display:flex; }

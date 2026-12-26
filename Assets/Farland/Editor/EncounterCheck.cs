@@ -123,7 +123,11 @@ public static partial class BattleCheck
                     $"Client state diverged after settlement: {ends} {loads} {owned.Relics.Length} {owned.CurrentHp} {owned.Gold} {owned.Stamina} {owned.Journey.Remaining}"
                 );
             CheckAutoStopAudio(true);
-            if (root.Q("auto").ClassListContains("running") || root.Q("continue").ClassListContains("counting"))
+            if (
+                !root.Q("auto").ClassListContains("paused")
+                || root.Q("auto").ClassListContains("running")
+                || root.Q("continue").ClassListContains("counting")
+            )
                 throw new Exception("Auto continued past the night sky chest");
             Capture("exploration-chest");
             Press("openChest");
